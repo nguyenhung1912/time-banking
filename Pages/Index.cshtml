@@ -1,36 +1,36 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home";
+    ViewData["Title"] = "Trang chủ";
 }
 
 @if (!Model.IsAuthenticated)
 {
     <section class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
-        <p class="font-mono text-sm text-primary">TIME EXCHANGE, ZERO CASH</p>
-        <h1 class="mt-3 font-display text-4xl font-bold text-secondary">Trade Skills. Build Trust. Grow Time Together.</h1>
+        <p class="font-mono text-sm text-primary">TRAO ĐỔI THỜI GIAN, KHÔNG DÙNG TIỀN MẶT</p>
+        <h1 class="mt-3 font-display text-4xl font-bold text-secondary">Trao đổi kỹ năng. Xây dựng niềm tin. Cùng nhau tích lũy thời gian.</h1>
         <p class="mt-4 max-w-2xl text-base text-text/80">
-            TimeBanking lets neighbors help each other using hours as currency. Post a request, accept a task,
-            and complete exchanges with escrow protection and transparent history.
+            TimeBanking giúp các thành viên trong cộng đồng hỗ trợ lẫn nhau bằng cách sử dụng giờ làm đơn vị trao đổi.
+            Đăng yêu cầu, nhận công việc và hoàn thành giao dịch với hệ thống bảo vệ ký quỹ minh bạch.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-            <a asp-page="/Account/Register" class="rounded-md border-2 border-primary bg-primary px-5 py-3 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Create Account</a>
-            <a asp-page="/Account/Login" class="rounded-md border-2 border-secondary bg-white px-5 py-3 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Sign In</a>
+            <a asp-page="/Account/Register" class="rounded-md border-2 border-primary bg-primary px-5 py-3 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Đăng ký tài khoản</a>
+            <a asp-page="/Account/Login" class="rounded-md border-2 border-secondary bg-white px-5 py-3 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Đăng nhập</a>
         </div>
     </section>
 
     <section class="mt-8 grid gap-4 sm:grid-cols-3">
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <h2 class="font-display text-lg font-bold text-secondary">1. Post a Request</h2>
-            <p class="mt-2 text-sm text-text/75">Your requested hours are escrowed so every commitment is backed.</p>
+            <h2 class="font-display text-lg font-bold text-secondary">1. Đăng yêu cầu</h2>
+            <p class="mt-2 text-sm text-text/75">Số giờ yêu cầu của bạn sẽ được giữ ký quỹ để đảm bảo thực hiện cam kết.</p>
         </article>
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <h2 class="font-display text-lg font-bold text-secondary">2. Get Help Done</h2>
-            <p class="mt-2 text-sm text-text/75">A helper accepts and completes the task through a clear workflow.</p>
+            <h2 class="font-display text-lg font-bold text-secondary">2. Nhận hỗ trợ</h2>
+            <p class="mt-2 text-sm text-text/75">Người giúp đỡ sẽ chấp nhận và hoàn thành công việc theo quy trình rõ ràng.</p>
         </article>
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <h2 class="font-display text-lg font-bold text-secondary">3. Confirm & Rate</h2>
-            <p class="mt-2 text-sm text-text/75">Hours transfer securely and both sides leave ratings.</p>
+            <h2 class="font-display text-lg font-bold text-secondary">3. Xác nhận & Đánh giá</h2>
+            <p class="mt-2 text-sm text-text/75">Số giờ sẽ được chuyển giao an toàn và cả hai bên cùng gửi đánh giá.</p>
         </article>
     </section>
 }
@@ -38,29 +38,29 @@ else if (Model.Profile is not null && Model.Stats is not null)
 {
     <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <p class="text-sm text-text/70">Available Hours</p>
+            <p class="text-sm text-text/70">Số giờ khả dụng</p>
             <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.Profile.User.AvailableHours.ToString("0.##")</p>
         </article>
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <p class="text-sm text-text/70">Frozen Hours</p>
+            <p class="text-sm text-text/70">Số giờ đóng băng (ký quỹ)</p>
             <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.Profile.User.FrozenHours.ToString("0.##")</p>
         </article>
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <p class="text-sm text-text/70">Tasks Created</p>
+            <p class="text-sm text-text/70">Yêu cầu đã tạo</p>
             <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.TasksCreatedTotal</p>
         </article>
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <p class="text-sm text-text/70">Average Rating</p>
+            <p class="text-sm text-text/70">Đánh giá trung bình</p>
             <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.Profile.AverageRating.ToString("0.0")</p>
         </article>
     </section>
 
     <section class="mt-8 grid gap-6 lg:grid-cols-3">
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7] lg:col-span-2">
-            <h2 class="font-display text-xl font-bold text-secondary">Recent Activity</h2>
+            <h2 class="font-display text-xl font-bold text-secondary">Hoạt động gần đây</h2>
             @if (Model.RecentActivity.Count == 0)
             {
-                <p class="mt-4 text-sm text-text/75">No activity yet.</p>
+                <p class="mt-4 text-sm text-text/75">Chưa có hoạt động nào.</p>
             }
             else
             {
@@ -77,16 +77,16 @@ else if (Model.Profile is not null && Model.Stats is not null)
         </article>
 
         <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <h2 class="font-display text-xl font-bold text-secondary">Quick Stats</h2>
+            <h2 class="font-display text-xl font-bold text-secondary">Thống kê nhanh</h2>
             <dl class="mt-4 space-y-2 text-sm">
-                <div class="flex justify-between"><dt>Open Created</dt><dd class="font-semibold">@Model.Stats.OpenRequestsCreated</dd></div>
-                <div class="flex justify-between"><dt>In Progress Created</dt><dd class="font-semibold">@Model.Stats.InProgressRequestsCreated</dd></div>
-                <div class="flex justify-between"><dt>Completed Created</dt><dd class="font-semibold">@Model.Stats.CompletedRequestsCreated</dd></div>
-                <div class="flex justify-between"><dt>Tasks Helped</dt><dd class="font-semibold">@Model.TasksHelpedTotal</dd></div>
+                <div class="flex justify-between"><dt>Đang mở (đã tạo)</dt><dd class="font-semibold">@Model.Stats.OpenRequestsCreated</dd></div>
+                <div class="flex justify-between"><dt>Đang thực hiện (đã tạo)</dt><dd class="font-semibold">@Model.Stats.InProgressRequestsCreated</dd></div>
+                <div class="flex justify-between"><dt>Đã hoàn thành (đã tạo)</dt><dd class="font-semibold">@Model.Stats.CompletedRequestsCreated</dd></div>
+                <div class="flex justify-between"><dt>Công việc đã hỗ trợ</dt><dd class="font-semibold">@Model.TasksHelpedTotal</dd></div>
             </dl>
             <div class="mt-6 space-y-2">
-                <a asp-page="/Requests/Create" class="block rounded-md border-2 border-primary bg-primary px-4 py-2 text-center text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Create Request</a>
-                <a asp-page="/Requests/Index" class="block rounded-md border-2 border-secondary bg-white px-4 py-2 text-center text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Browse Requests</a>
+                <a asp-page="/Requests/Create" class="block rounded-md border-2 border-primary bg-primary px-4 py-2 text-center text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Tạo yêu cầu mới</a>
+                <a asp-page="/Requests/Index" class="block rounded-md border-2 border-secondary bg-white px-4 py-2 text-center text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Duyệt các yêu cầu</a>
             </div>
         </article>
     </section>

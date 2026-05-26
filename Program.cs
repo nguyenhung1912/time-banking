@@ -1,13 +1,20 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using time_banking.Data;
 using time_banking.Models;
 using time_banking.Pages.Account;
+using time_banking.Pages.Requests;
 using time_banking.Services;
 using time_banking.Validation;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.ClearProviders();
+builder.Logging.AddConfiguration(builder.Configuration.GetSection("Logging"));
+builder.Logging.AddConsole();
+builder.Logging.AddDebug();
 
 // Add services to the container.
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -50,18 +57,39 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddScoped<IValidator<RegisterModel.InputModel>, RegisterInputValidator>();
 builder.Services.AddScoped<IValidator<LoginModel.InputModel>, LoginInputValidator>();
+builder.Services.AddScoped<IValidator<CreateModel.InputModel>, CreateRequestInputValidator>();
+builder.Services.AddScoped<IValidator<RateModel.InputModel>, RateRequestInputValidator>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<IRequestService, RequestService>();
 builder.Services.AddScoped<IRatingService, RatingService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddHostedService<AutoApproveBackgroundService>();
-builder.Services.AddRazorPages();
+builder.Services.AddRazorPages(options =>
+{
+    options.Conventions.AuthorizeFolder("/Admin", "RequireAdminRole");
+})
+.AddMvcOptions(options =>
+{
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    await IdentitySeeder.SeedAsync(scope.ServiceProvider);
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<AppDbContext>();
+        await context.Database.MigrateAsync();
+        await IdentitySeeder.SeedAsync(services);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Đã xảy ra lỗi trong quá trình migration hoặc seed cơ sở dữ liệu");
+        throw;
+    }
 }
 
 // Configure the HTTP request pipeline.
@@ -71,6 +99,7 @@ if (!app.Environment.IsDevelopment())
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
+app.UseStatusCodePagesWithReExecute("/Status", "?code={0}");
 
 app.UseHttpsRedirection();
 

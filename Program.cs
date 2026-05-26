@@ -4,6 +4,7 @@ using FluentValidation;
 using time_banking.Data;
 using time_banking.Models;
 using time_banking.Pages.Account;
+using time_banking.Services;
 using time_banking.Validation;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -49,6 +50,9 @@ builder.Services.AddAuthorization(options =>
 
 builder.Services.AddScoped<IValidator<RegisterModel.InputModel>, RegisterInputValidator>();
 builder.Services.AddScoped<IValidator<LoginModel.InputModel>, LoginInputValidator>();
+builder.Services.AddScoped<ITransactionService, TransactionService>();
+builder.Services.AddScoped<IRequestService, RequestService>();
+builder.Services.AddHostedService<AutoApproveBackgroundService>();
 builder.Services.AddRazorPages();
 
 var app = builder.Build();

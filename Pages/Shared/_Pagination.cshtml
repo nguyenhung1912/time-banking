@@ -1,0 +1,25 @@
+﻿@{
+    var currentPage = int.TryParse(ViewData["CurrentPage"]?.ToString(), out var cp) ? cp : 1;
+    var totalPages = int.TryParse(ViewData["TotalPages"]?.ToString(), out var tp) ? tp : 1;
+    var baseUrl = ViewData["BaseUrl"]?.ToString() ?? "?page=";
+
+    if (!baseUrl.Contains("page=", StringComparison.OrdinalIgnoreCase))
+    {
+        baseUrl = baseUrl.Contains('?') ? $"{baseUrl}&page=" : $"{baseUrl}?page=";
+    }
+}
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Pagination" class="mt-6 flex items-center justify-center gap-2">
+        @for (var i = 1; i <= totalPages; i++)
+        {
+            var active = i == currentPage;
+            var classes = active
+                ? "border-primary bg-primary text-white"
+                : "border-secondary bg-white text-secondary hover:bg-secondary/10";
+
+            <a href="@(baseUrl + i)" class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border-2 px-3 text-sm font-semibold @classes">@i</a>
+        }
+    </nav>
+}

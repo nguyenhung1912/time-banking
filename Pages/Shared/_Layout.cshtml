@@ -4,72 +4,82 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - time_banking</title>
+    <title>@ViewData["Title"] - TimeBanking</title>
     <script type="importmap"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-    href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap"
-    rel="stylesheet" />
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/time_banking.styles.css" asp-append-version="true" />
 </head>
 
-<body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">time_banking</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse"
-                        aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
+<body class="min-h-screen bg-surface text-text">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,rgba(242,55,161,0.12),transparent_38%),radial-gradient(circle_at_80%_20%,rgba(44,64,167,0.16),transparent_35%)]"></div>
+
+    <header class="border-b-2 border-secondary/20 bg-white/80 backdrop-blur">
+        <nav class="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8" x-data="{ menuOpen: false, profileOpen: false }">
+            <div class="flex items-center justify-between">
+                <a asp-page="/Index" class="font-display text-2xl font-bold text-secondary">TimeBanking</a>
+
+                <button type="button" class="rounded-md border-2 border-secondary p-2 text-secondary sm:hidden" x-on:click="menuOpen = !menuOpen" aria-label="Toggle menu">
+                    <i data-lucide="menu" class="h-5 w-5"></i>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
-                    </ul>
-                    <ul class="navbar-nav">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item d-flex align-items-center me-2">
-                                <span class="nav-link text-dark">Hello, @User.Identity.Name</span>
-                            </li>
-                            <li class="nav-item">
-                                <form method="post" asp-page="/Account/Logout" class="d-inline">
+
+                <div class="hidden items-center gap-6 sm:flex">
+                    <a asp-page="/Index" class="text-sm font-semibold text-text hover:text-primary">Home</a>
+                    <a asp-page="/Privacy" class="text-sm font-semibold text-text hover:text-primary">Privacy</a>
+
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <div class="relative" x-on:keydown.escape.window="profileOpen = false">
+                            <button type="button" class="inline-flex items-center gap-2 rounded-md border-2 border-secondary bg-white px-3 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]" x-on:click="profileOpen = !profileOpen">
+                                <i data-lucide="circle-user-round" class="h-4 w-4"></i>
+                                <span>@User.Identity.Name</span>
+                            </button>
+                            <div x-show="profileOpen" x-transition class="absolute right-0 mt-2 w-48 rounded-md border-2 border-secondary bg-white p-2 shadow-[6px_6px_0_0_#2C40A7]">
+                                <form method="post" asp-page="/Account/Logout">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="btn btn-link nav-link text-dark">Logout</button>
+                                    <button type="submit" class="w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Logout</button>
                                 </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page="/Account/Login">Login</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page="/Account/Register">Register</a>
-                            </li>
-                        }
-                    </ul>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-page="/Account/Login" class="text-sm font-semibold text-text hover:text-primary">Login</a>
+                        <a asp-page="/Account/Register" class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Register</a>
+                    }
                 </div>
+            </div>
+
+            <div x-show="menuOpen" x-transition class="mt-4 space-y-2 border-t-2 border-secondary/10 pt-4 sm:hidden">
+                <a asp-page="/Index" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Home</a>
+                <a asp-page="/Privacy" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Privacy</a>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <form method="post" asp-page="/Account/Logout">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Logout</button>
+                    </form>
+                }
+                else
+                {
+                    <a asp-page="/Account/Login" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Login</a>
+                    <a asp-page="/Account/Register" class="block rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Register</a>
+                }
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @RenderBody()
-        </main>
-    </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - time_banking - <a asp-area="" asp-page="/Privacy">Privacy</a>
+    <partial name="_Toast" />
+
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        @RenderBody()
+    </main>
+
+    <footer class="border-t-2 border-secondary/15 bg-white/70">
+        <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-text/70 sm:px-6 lg:px-8">
+            <p class="font-mono">© 2026 TimeBanking. Built for fair, auditable time exchange.</p>
         </div>
     </footer>
 

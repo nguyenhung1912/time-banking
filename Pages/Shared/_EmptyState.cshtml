@@ -1,0 +1,11 @@
+﻿@{
+    var title = ViewData["Title"]?.ToString() ?? "Nothing here yet";
+    var message = ViewData["Message"]?.ToString() ?? "Try adjusting your filters or create a new request.";
+    var icon = ViewData["Icon"]?.ToString() ?? "package";
+}
+
+<div class="rounded-xl border-2 border-dashed border-secondary/40 bg-white/80 px-6 py-10 text-center shadow-[6px_6px_0_0_#2C40A7]">
+    <i data-lucide="@icon" class="mx-auto h-10 w-10 text-secondary"></i>
+    <h3 class="mt-4 font-display text-xl font-bold text-secondary">@title</h3>
+    <p class="mt-2 text-sm text-text/75">@message</p>
+</div>

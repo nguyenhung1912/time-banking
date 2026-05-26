@@ -1,0 +1,16 @@
+﻿@{
+    var status = (ViewData["Status"]?.ToString() ?? "Open").ToLowerInvariant();
+
+    var (label, classes) = status switch
+    {
+        "inprogress" => ("In Progress", "bg-secondary text-white"),
+        "completed" => ("Completed", "bg-success text-white"),
+        "canceled" => ("Canceled", "bg-slate-400 text-white"),
+        "disputed" => ("Disputed", "bg-danger text-white"),
+        _ => ("Open", "bg-primary text-white")
+    };
+}
+
+<span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold tracking-wide @classes">
+    @label
+</span>

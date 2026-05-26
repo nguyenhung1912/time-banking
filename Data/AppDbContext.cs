@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using time_banking.Models;
+using time_banking.Models.Enums;
 
 namespace time_banking.Data;
 
@@ -15,6 +16,18 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
     public DbSet<TransactionHistory> TransactionHistories => Set<TransactionHistory>();
     public DbSet<Rating> Ratings => Set<Rating>();
+
+    public override int SaveChanges()
+    {
+        ApplyInitialBonusForNewUsers();
+        return base.SaveChanges();
+    }
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        ApplyInitialBonusForNewUsers();
+        return base.SaveChangesAsync(cancellationToken);
+    }
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
@@ -84,5 +97,40 @@ public class AppDbContext : IdentityDbContext<AppUser>
             new Category { Id = 5, Name = "Language Practice", Description = "Conversation and language learning exchange.", IconName = "languages", IsActive = true },
             new Category { Id = 6, Name = "Errands", Description = "Local errands and practical day-to-day help.", IconName = "shopping-bag", IsActive = true }
         );
+    }
+
+    private void ApplyInitialBonusForNewUsers()
+    {
+        var newUsers = ChangeTracker.Entries<AppUser>()
+            .Where(x => x.State == EntityState.Added)
+            .Select(x => x.Entity)
+            .ToList();
+
+        foreach (var user in newUsers)
+        {
+            const decimal initialBonusHours = 10m;
+            var before = user.AvailableHours;
+            user.AvailableHours = before + initialBonusHours;
+
+            var hasExistingBonus = ChangeTracker.Entries<TransactionHistory>()
+                .Any(x => x.Entity.UserId == user.Id && x.Entity.Type == TransactionType.InitialBonus);
+
+            if (hasExistingBonus)
+            {
+                continue;
+            }
+
+            TransactionHistories.Add(new TransactionHistory
+            {
+                UserId = user.Id,
+                RequestId = null,
+                Type = TransactionType.InitialBonus,
+                Hours = initialBonusHours,
+                BalanceBefore = before,
+                BalanceAfter = user.AvailableHours,
+                Description = "Welcome bonus for new account registration.",
+                CreatedAt = DateTime.UtcNow
+            });
+        }
     }
 }

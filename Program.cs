@@ -52,6 +52,7 @@ builder.Services.AddScoped<IValidator<RegisterModel.InputModel>, RegisterInputVa
 builder.Services.AddScoped<IValidator<LoginModel.InputModel>, LoginInputValidator>();
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<IRequestService, RequestService>();
+builder.Services.AddScoped<IRatingService, RatingService>();
 builder.Services.AddHostedService<AutoApproveBackgroundService>();
 builder.Services.AddRazorPages();
 

@@ -1,6 +1,9 @@
-﻿@{
-    var toastMessage = TempData["Toast.Message"]?.ToString();
-    var toastType = (TempData["Toast.Type"]?.ToString() ?? "info").ToLowerInvariant();
+@{
+    var toastMessage = TempData["Toast.Message"]?.ToString()
+        ?? TempData["ToastMessage"]?.ToString();
+    var toastType = (TempData["Toast.Type"]?.ToString()
+        ?? TempData["ToastType"]?.ToString()
+        ?? "info").ToLowerInvariant();
 
     var toastClasses = toastType switch
     {
@@ -13,10 +16,11 @@
 
 @if (!string.IsNullOrWhiteSpace(toastMessage))
 {
-    <div x-data="{ show: true }" x-show="show" x-transition class="fixed right-4 top-4 z-[60] max-w-sm rounded-lg border-2 px-4 py-3 shadow-[6px_6px_0_0_#2C40A7] @toastClasses">
+    <div x-data="{ show: true }" x-cloak x-init="setTimeout(() => show = false, 4000)" x-show="show" x-transition class="fixed right-4 top-4 z-[60] max-w-sm rounded-lg border-2 px-4 py-3 shadow-[6px_6px_0_0_#2C40A7] @toastClasses" role="status" aria-live="polite">
         <div class="flex items-start justify-between gap-3">
             <p class="text-sm font-medium">@toastMessage</p>
-            <button type="button" class="text-xs font-bold" x-on:click="show = false">X</button>
+            <button type="button" class="text-xs font-bold" x-on:click="show = false" aria-label="Dismiss notification">X</button>
         </div>
     </div>
 }
+

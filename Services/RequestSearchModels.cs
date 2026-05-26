@@ -1,0 +1,23 @@
+﻿using time_banking.Models;
+using time_banking.Models.Enums;
+
+namespace time_banking.Services;
+
+public sealed class RequestSearchFilter
+{
+    public string? Keyword { get; init; }
+    public int? CategoryId { get; init; }
+    public RequestStatus? Status { get; init; }
+    public string? CreatorId { get; init; }
+    public string? HelperId { get; init; }
+    public int Page { get; init; } = 1;
+    public int PageSize { get; init; } = 10;
+}
+
+public sealed class RequestSearchResult
+{
+    public required IReadOnlyList<ServiceRequest> Items { get; init; }
+    public required int TotalCount { get; init; }
+    public required int Page { get; init; }
+    public required int PageSize { get; init; }
+}

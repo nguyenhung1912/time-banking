@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using FluentValidation;
 using time_banking.Data;
 using time_banking.Models;
+using time_banking.Pages.Account;
+using time_banking.Validation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +47,8 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
 });
 
+builder.Services.AddScoped<IValidator<RegisterModel.InputModel>, RegisterInputValidator>();
+builder.Services.AddScoped<IValidator<LoginModel.InputModel>, LoginInputValidator>();
 builder.Services.AddRazorPages();
 
 var app = builder.Build();

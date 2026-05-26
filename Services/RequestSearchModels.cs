@@ -10,6 +10,7 @@ public sealed class RequestSearchFilter
     public RequestStatus? Status { get; init; }
     public string? CreatorId { get; init; }
     public string? HelperId { get; init; }
+    public string? SortBy { get; init; } = "newest";
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 10;
 }

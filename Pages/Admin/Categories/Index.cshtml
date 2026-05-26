@@ -1,0 +1,67 @@
+@page
+@model time_banking.Pages.Admin.Categories.IndexModel
+@{
+    ViewData["Title"] = "Categories";
+}
+
+<section class="mb-4 flex items-center justify-between">
+    <h2 class="font-display text-2xl font-bold text-secondary">Category Management</h2>
+    <a asp-page="/Admin/Categories/Create" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Add Category</a>
+</section>
+
+<section class="overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-secondary/10">
+                <tr>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Name</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Description</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Icon</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Status</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Categories.Count == 0)
+            {
+                <tr>
+                    <td colspan="5" class="px-4 py-8 text-center text-text/70">No categories found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var category in Model.Categories)
+                {
+                    <tr class="border-t border-secondary/10">
+                        <td class="px-4 py-3 font-semibold text-text">@category.Name</td>
+                        <td class="px-4 py-3 text-text/80">@category.Description</td>
+                        <td class="px-4 py-3 font-mono text-xs text-text/80">@category.IconName</td>
+                        <td class="px-4 py-3">
+                            @if (category.IsActive)
+                            {
+                                <span class="rounded-full border border-success/40 bg-success/10 px-2 py-1 text-xs font-semibold text-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="rounded-full border border-text/25 bg-text/10 px-2 py-1 text-xs font-semibold text-text/70">Inactive</span>
+                            }
+                        </td>
+                        <td class="px-4 py-3">
+                            <div class="flex flex-wrap gap-2">
+                                <a asp-page="/Admin/Categories/Edit" asp-route-id="@category.Id" class="rounded-md border border-secondary/40 px-2 py-1 text-xs font-semibold text-secondary hover:bg-secondary/10">Edit</a>
+                                @if (category.IsActive)
+                                {
+                                    <form method="post" asp-page-handler="Deactivate">
+                                        <input type="hidden" name="id" value="@category.Id" />
+                                        <button type="submit" class="rounded-md border border-warning/40 px-2 py-1 text-xs font-semibold text-warning hover:bg-warning/10">Deactivate</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</section>

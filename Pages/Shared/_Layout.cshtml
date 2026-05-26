@@ -1,11 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - TimeBanking</title>
-    <script type="importmap"></script>
+    <title>TimeBanking</title>
+    <style>[x-cloak] { display: none !important; }</style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -22,50 +22,56 @@
                 <a asp-page="/Index" class="font-display text-2xl font-bold text-secondary">TimeBanking</a>
 
                 <button type="button" class="rounded-md border-2 border-secondary p-2 text-secondary sm:hidden" x-on:click="menuOpen = !menuOpen" aria-label="Toggle menu">
-                    <i data-lucide="menu" class="h-5 w-5"></i>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                    </svg>
                 </button>
 
                 <div class="hidden items-center gap-6 sm:flex">
-                    <a asp-page="/Index" class="text-sm font-semibold text-text hover:text-primary">Home</a>
-                    <a asp-page="/Privacy" class="text-sm font-semibold text-text hover:text-primary">Privacy</a>
+                    <a asp-page="/Index" class="text-sm font-semibold text-text hover:text-primary">Trang chủ</a>
+                    <a asp-page="/Privacy" class="text-sm font-semibold text-text hover:text-primary">Chính sách</a>
 
                     @if (User.Identity?.IsAuthenticated == true)
                     {
                         <div class="relative" x-on:keydown.escape.window="profileOpen = false">
                             <button type="button" class="inline-flex items-center gap-2 rounded-md border-2 border-secondary bg-white px-3 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]" x-on:click="profileOpen = !profileOpen">
-                                <i data-lucide="circle-user-round" class="h-4 w-4"></i>
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                </svg>
                                 <span>@User.Identity.Name</span>
                             </button>
-                            <div x-show="profileOpen" x-transition class="absolute right-0 mt-2 w-48 rounded-md border-2 border-secondary bg-white p-2 shadow-[6px_6px_0_0_#2C40A7]">
+                            <div x-cloak x-show="profileOpen" x-transition class="absolute right-0 mt-2 w-48 rounded-md border-2 border-secondary bg-white p-2 shadow-[6px_6px_0_0_#2C40A7]">
+                                <a asp-page="/Account/Profile" class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-text hover:bg-secondary/10">Trang cá nhân</a>
                                 <form method="post" asp-page="/Account/Logout">
                                     @Html.AntiForgeryToken()
-                                    <button type="submit" class="w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Logout</button>
+                                    <button type="submit" class="w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Đăng xuất</button>
                                 </form>
                             </div>
                         </div>
                     }
                     else
                     {
-                        <a asp-page="/Account/Login" class="text-sm font-semibold text-text hover:text-primary">Login</a>
-                        <a asp-page="/Account/Register" class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Register</a>
+                        <a asp-page="/Account/Login" class="text-sm font-semibold text-text hover:text-primary">Đăng nhập</a>
+                        <a asp-page="/Account/Register" class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Đăng ký</a>
                     }
                 </div>
             </div>
 
-            <div x-show="menuOpen" x-transition class="mt-4 space-y-2 border-t-2 border-secondary/10 pt-4 sm:hidden">
-                <a asp-page="/Index" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Home</a>
-                <a asp-page="/Privacy" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Privacy</a>
+            <div x-cloak x-show="menuOpen" x-transition class="mt-4 space-y-2 border-t-2 border-secondary/10 pt-4 sm:hidden">
+                <a asp-page="/Index" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Trang chủ</a>
+                <a asp-page="/Privacy" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Chính sách</a>
                 @if (User.Identity?.IsAuthenticated == true)
                 {
+                    <a asp-page="/Account/Profile" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Trang cá nhân</a>
                     <form method="post" asp-page="/Account/Logout">
                         @Html.AntiForgeryToken()
-                        <button type="submit" class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Logout</button>
+                        <button type="submit" class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Đăng xuất</button>
                     </form>
                 }
                 else
                 {
-                    <a asp-page="/Account/Login" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Login</a>
-                    <a asp-page="/Account/Register" class="block rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Register</a>
+                    <a asp-page="/Account/Login" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Đăng nhập</a>
+                    <a asp-page="/Account/Register" class="block rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Đăng ký</a>
                 }
             </div>
         </nav>
@@ -79,17 +85,37 @@
 
     <footer class="border-t-2 border-secondary/15 bg-white/70">
         <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-text/70 sm:px-6 lg:px-8">
-            <p class="font-mono">© 2026 TimeBanking. Built for fair, auditable time exchange.</p>
+            <p class="font-mono">© 2026 TimeBanking. Được xây dựng để trao đổi thời gian công bằng và minh bạch.</p>
         </div>
     </footer>
 
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        lucide.createIcons();
+        document.addEventListener("submit", function (event) {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement)) {
+                return;
+            }
+
+            const submitButton = form.querySelector("button[type='submit']");
+            if (!(submitButton instanceof HTMLButtonElement) || submitButton.disabled) {
+                return;
+            }
+
+            const originalText = submitButton.innerHTML;
+            submitButton.dataset.originalText = originalText;
+            submitButton.innerHTML = "Đang xử lý...";
+            submitButton.disabled = true;
+            submitButton.classList.add("opacity-60", "cursor-not-allowed");
+        });
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 
 </html>
+
+
+
+
+

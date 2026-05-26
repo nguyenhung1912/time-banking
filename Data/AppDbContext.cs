@@ -33,8 +33,15 @@ public class AppDbContext : IdentityDbContext<AppUser>
     {
         base.OnModelCreating(builder);
 
+        builder.Entity<AppUser>(entity =>
+        {
+            entity.Property(x => x.AvailableHours).HasPrecision(18, 2);
+            entity.Property(x => x.FrozenHours).HasPrecision(18, 2);
+        });
+
         builder.Entity<ServiceRequest>(entity =>
         {
+            entity.Property(x => x.RequiredHours).HasPrecision(18, 2);
             entity.Property(x => x.RowVersion).IsRowVersion();
             entity.HasIndex(x => x.Status);
 
@@ -56,6 +63,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<TransactionHistory>(entity =>
         {
+            entity.Property(x => x.Hours).HasPrecision(18, 2);
+            entity.Property(x => x.BalanceBefore).HasPrecision(18, 2);
+            entity.Property(x => x.BalanceAfter).HasPrecision(18, 2);
             entity.HasIndex(x => new { x.UserId, x.CreatedAt });
 
             entity.HasOne(x => x.User)
@@ -88,15 +98,6 @@ public class AppDbContext : IdentityDbContext<AppUser>
                 .HasForeignKey(x => x.RevieweeId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
-
-        builder.Entity<Category>().HasData(
-            new Category { Id = 1, Name = "Tutoring", Description = "Academic support and mentoring.", IconName = "graduation-cap", IsActive = true },
-            new Category { Id = 2, Name = "Home Repair", Description = "Basic home maintenance and repair help.", IconName = "hammer", IsActive = true },
-            new Category { Id = 3, Name = "Technology Help", Description = "Device, software, and online setup assistance.", IconName = "laptop", IsActive = true },
-            new Category { Id = 4, Name = "Elder Support", Description = "Companionship and light support for seniors.", IconName = "heart-handshake", IsActive = true },
-            new Category { Id = 5, Name = "Language Practice", Description = "Conversation and language learning exchange.", IconName = "languages", IsActive = true },
-            new Category { Id = 6, Name = "Errands", Description = "Local errands and practical day-to-day help.", IconName = "shopping-bag", IsActive = true }
-        );
     }
 
     private void ApplyInitialBonusForNewUsers()

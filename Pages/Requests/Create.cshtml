@@ -1,0 +1,65 @@
+@page
+@model time_banking.Pages.Requests.CreateModel
+@{
+    ViewData["Title"] = "Tạo yêu cầu";
+}
+
+<section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+    <h1 class="font-display text-3xl font-bold text-secondary">Tạo yêu cầu dịch vụ</h1>
+    <p class="mt-2 text-sm text-text/75">Đăng những gì bạn cần giúp đỡ. Số giờ tương ứng sẽ được giữ ký quỹ để bảo vệ giao dịch.</p>
+
+    <div class="mt-4 rounded-md border-2 border-primary/40 bg-primary/10 p-3 text-sm text-text">
+        <span class="font-semibold">Số giờ khả dụng:</span> @Model.AvailableHours.ToString("0.##") giờ
+    </div>
+
+    @if (Model.Input.RequiredHours > Model.AvailableHours && Model.AvailableHours > 0)
+    {
+        <div class="mt-3 rounded-md border-2 border-warning/50 bg-warning/10 p-3 text-sm text-warning">
+            Cảnh báo: số giờ yêu cầu hiện vượt quá số dư khả dụng của bạn.
+        </div>
+    }
+
+    <form method="post" class="mt-6 space-y-4" x-data="{ submitting: false }" x-on:submit="submitting = true">
+        <div asp-validation-summary="ModelOnly" class="text-sm text-danger"></div>
+
+        <div>
+            <label asp-for="Input.Title" class="mb-1 block text-sm font-semibold text-text">Tiêu đề yêu cầu</label>
+            <input asp-for="Input.Title" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
+            <span asp-validation-for="Input.Title" class="text-sm text-danger"></span>
+        </div>
+
+        <div>
+            <label asp-for="Input.Description" class="mb-1 block text-sm font-semibold text-text">Mô tả chi tiết công việc</label>
+            <textarea asp-for="Input.Description" rows="5" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none"></textarea>
+            <span asp-validation-for="Input.Description" class="text-sm text-danger"></span>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+            <div>
+                <label asp-for="Input.CategoryId" class="mb-1 block text-sm font-semibold text-text">Danh mục dịch vụ</label>
+                <select asp-for="Input.CategoryId" asp-items="Model.CategoryOptions" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none">
+                    <option value="">Chọn danh mục</option>
+                </select>
+                <span asp-validation-for="Input.CategoryId" class="text-sm text-danger"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.RequiredHours" class="mb-1 block text-sm font-semibold text-text">Số giờ cần chi trả (1-24 giờ)</label>
+                <input asp-for="Input.RequiredHours" type="number" min="1" max="24" step="1" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
+                <span asp-validation-for="Input.RequiredHours" class="text-sm text-danger"></span>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-2">
+            <a asp-page="/Requests/Index" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary">Hủy bỏ</a>
+            <button type="submit" :disabled="submitting" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7] disabled:opacity-60">
+                <span x-show="!submitting">Tạo yêu cầu</span>
+                <span x-show="submitting">Đang tạo...</span>
+            </button>
+        </div>
+    </form>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

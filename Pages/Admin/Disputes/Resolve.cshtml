@@ -1,0 +1,105 @@
+@page "{id:int}"
+@model time_banking.Pages.Admin.Disputes.ResolveModel
+@{
+    ViewData["Title"] = "Resolve Dispute";
+}
+
+<section class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
+    <h2 class="font-display text-xl font-bold text-secondary">Request #@Model.RequestItem.Id</h2>
+    <p class="mt-1 text-sm text-text/80">@Model.RequestItem.Title</p>
+
+    <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
+            <dt class="text-xs text-text/70">Creator</dt>
+            <dd class="font-semibold text-text">@Model.RequestItem.Creator.FirstName @Model.RequestItem.Creator.LastName</dd>
+        </div>
+        <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
+            <dt class="text-xs text-text/70">Helper</dt>
+            <dd class="font-semibold text-text">@(Model.RequestItem.Helper is null ? "-" : $"{Model.RequestItem.Helper.FirstName} {Model.RequestItem.Helper.LastName}")</dd>
+        </div>
+        <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
+            <dt class="text-xs text-text/70">Hours</dt>
+            <dd class="font-semibold text-text">@Model.RequestItem.RequiredHours.ToString("0.##")</dd>
+        </div>
+        <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
+            <dt class="text-xs text-text/70">Status</dt>
+            <dd class="font-semibold text-danger">@Model.RequestItem.Status</dd>
+        </div>
+    </dl>
+
+    <div class="mt-4 rounded-md border border-secondary/20 bg-surface p-3 text-sm text-text/85">
+        @Model.RequestItem.Description
+    </div>
+</section>
+
+<section class="mt-5 rounded-xl border-2 border-danger bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
+    <h3 class="font-display text-lg font-bold text-secondary">Resolution</h3>
+    <p class="mt-1 text-sm text-text/70">Admin note is required and saved to the request record.</p>
+    <div asp-validation-summary="ModelOnly" class="mt-2 text-sm text-danger"></div>
+
+    <div class="mt-3 grid gap-4 lg:grid-cols-2">
+        <form method="post" asp-page-handler="Refund" class="rounded-md border border-secondary/20 p-4">
+            <input type="hidden" asp-for="Id" />
+            <label asp-for="Input.AdminNote" class="mb-1 block text-sm font-semibold text-text"></label>
+            <textarea asp-for="Input.AdminNote" rows="4" class="w-full rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none"></textarea>
+            <span asp-validation-for="Input.AdminNote" class="text-sm text-danger"></span>
+            <button type="submit" class="mt-3 rounded-md border-2 border-warning bg-warning px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Refund to Creator</button>
+        </form>
+
+        <form method="post" asp-page-handler="ForceComplete" class="rounded-md border border-secondary/20 p-4">
+            <input type="hidden" asp-for="Id" />
+            <label asp-for="Input.AdminNote" class="mb-1 block text-sm font-semibold text-text"></label>
+            <textarea asp-for="Input.AdminNote" rows="4" class="w-full rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none"></textarea>
+            <span asp-validation-for="Input.AdminNote" class="text-sm text-danger"></span>
+            <button type="submit" class="mt-3 rounded-md border-2 border-success bg-success px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Force Complete to Helper</button>
+        </form>
+    </div>
+</section>
+
+<section class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
+    <div class="border-b border-secondary/10 px-4 py-3">
+        <h3 class="font-display text-lg font-bold text-secondary">Transaction Ledger</h3>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-secondary/10">
+                <tr>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Date (UTC)</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">User</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Type</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Hours</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Before</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">After</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.LedgerEntries.Count == 0)
+            {
+                <tr>
+                    <td colspan="7" class="px-4 py-8 text-center text-text/70">No ledger entries for this request.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var row in Model.LedgerEntries)
+                {
+                    <tr class="border-t border-secondary/10">
+                        <td class="px-4 py-3 font-mono text-xs">@row.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="px-4 py-3 font-mono text-xs">@row.UserId</td>
+                        <td class="px-4 py-3">@row.Type</td>
+                        <td class="px-4 py-3">@row.Hours.ToString("0.##")</td>
+                        <td class="px-4 py-3">@row.BalanceBefore.ToString("0.##")</td>
+                        <td class="px-4 py-3">@row.BalanceAfter.ToString("0.##")</td>
+                        <td class="px-4 py-3 text-text/80">@row.Description</td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

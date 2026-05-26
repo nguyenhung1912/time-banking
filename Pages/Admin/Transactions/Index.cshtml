@@ -1,0 +1,109 @@
+@page
+@model time_banking.Pages.Admin.Transactions.IndexModel
+@using time_banking.Models.Enums
+@{
+    ViewData["Title"] = "Transaction Ledger";
+}
+
+<section class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
+    <form method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+        <input asp-for="UserKeyword" placeholder="User id/name/email" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        <select asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
+            <option value="">All types</option>
+        </select>
+        <input asp-for="DateFrom" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        <input asp-for="DateTo" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Filter</button>
+        <a asp-page="/Admin/Transactions/Index"
+           asp-page-handler="ExportCsv"
+           asp-route-UserKeyword="@Model.UserKeyword"
+           asp-route-Type="@Model.Type"
+           asp-route-DateFrom="@Model.DateFrom"
+           asp-route-DateTo="@Model.DateTo"
+           class="rounded-md border-2 border-secondary px-4 py-2 text-center text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">
+            Export CSV
+        </a>
+    </form>
+</section>
+
+<section class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-secondary/10">
+                <tr>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Date (UTC)</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">User</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Type</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Hours</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Before</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">After</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Request</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Description</th>
+                </tr>
+            </thead>
+            <tbody>
+            @if (Model.Transactions.Count == 0)
+            {
+                <tr>
+                    <td colspan="8" class="px-4 py-8 text-center text-text/70">No transactions found.</td>
+                </tr>
+            }
+            else
+            {
+                @foreach (var row in Model.Transactions)
+                {
+                    <tr class="border-t border-secondary/10">
+                        <td class="px-4 py-3 font-mono text-xs">@row.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td class="px-4 py-3 text-xs">
+                            <div>@row.User.FirstName @row.User.LastName</div>
+                            <div class="font-mono text-text/70">@row.User.Email</div>
+                            <div class="font-mono text-text/70">@row.UserId</div>
+                        </td>
+                        <td class="px-4 py-3">@row.Type</td>
+                        <td class="px-4 py-3">@row.Hours.ToString("0.##")</td>
+                        <td class="px-4 py-3">@row.BalanceBefore.ToString("0.##")</td>
+                        <td class="px-4 py-3">@row.BalanceAfter.ToString("0.##")</td>
+                        <td class="px-4 py-3">
+                            @if (row.RequestId.HasValue)
+                            {
+                                <a asp-page="/Requests/Detail" asp-route-id="@row.RequestId.Value" class="rounded-md border border-secondary/40 px-2 py-1 text-xs font-semibold text-secondary hover:bg-secondary/10">#@row.RequestId</a>
+                            }
+                            else
+                            {
+                                <span class="text-text/60">-</span>
+                            }
+                        </td>
+                        <td class="px-4 py-3 text-text/80">@row.Description</td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="mt-4 flex items-center justify-between text-sm">
+    <p class="text-text/70">Page @Model.PageNumber of @Model.TotalPages (@Model.TotalCount records)</p>
+    <div class="flex items-center gap-2">
+        @if (Model.PageNumber > 1)
+        {
+            <a asp-page="/Admin/Transactions/Index"
+               asp-route-UserKeyword="@Model.UserKeyword"
+               asp-route-Type="@Model.Type"
+               asp-route-DateFrom="@Model.DateFrom"
+               asp-route-DateTo="@Model.DateTo"
+               asp-route-PageNumber="@(Model.PageNumber - 1)"
+               class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Previous</a>
+        }
+        @if (Model.PageNumber < Model.TotalPages)
+        {
+            <a asp-page="/Admin/Transactions/Index"
+               asp-route-UserKeyword="@Model.UserKeyword"
+               asp-route-Type="@Model.Type"
+               asp-route-DateFrom="@Model.DateFrom"
+               asp-route-DateTo="@Model.DateTo"
+               asp-route-PageNumber="@(Model.PageNumber + 1)"
+               class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Next</a>
+        }
+    </div>
+</section>

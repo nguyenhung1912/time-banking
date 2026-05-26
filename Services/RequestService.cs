@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
 using time_banking.Models;
 using time_banking.Models.Enums;
@@ -28,10 +28,14 @@ public class RequestService : IRequestService
             throw new ArgumentException("Creator id is required.", nameof(creatorId));
         }
 
-        var creatorExists = await _dbContext.Users.AnyAsync(x => x.Id == creatorId, cancellationToken);
-        if (!creatorExists)
+        var creator = await _dbContext.Users
+            .AsTracking()
+            .SingleOrDefaultAsync(x => x.Id == creatorId, cancellationToken)
+            ?? throw new InvalidOperationException("Creator does not exist.");
+
+        if (creator.AvailableHours < requiredHours)
         {
-            throw new InvalidOperationException("Creator does not exist.");
+            throw new InvalidOperationException("Insufficient available hours for escrow hold.");
         }
 
         var categoryExists = await _dbContext.Categories.AnyAsync(x => x.Id == categoryId && x.IsActive, cancellationToken);
@@ -54,7 +58,16 @@ public class RequestService : IRequestService
         _dbContext.ServiceRequests.Add(request);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        await _transactionService.CreateEscrowHold(creatorId, request.Id, requiredHours, cancellationToken);
+        try
+        {
+            await _transactionService.CreateEscrowHold(creatorId, request.Id, requiredHours, cancellationToken);
+        }
+        catch
+        {
+            _dbContext.ServiceRequests.Remove(request);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            throw;
+        }
 
         return request;
     }
@@ -222,8 +235,10 @@ public class RequestService : IRequestService
         var query = _dbContext.ServiceRequests
             .AsNoTracking()
             .Include(x => x.Creator)
+                .ThenInclude(x => x.ReceivedRatings)
             .Include(x => x.Helper)
             .Include(x => x.Category)
+            .Where(x => !x.IsRemoved)
             .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(filter.Keyword))
@@ -252,9 +267,15 @@ public class RequestService : IRequestService
             query = query.Where(x => x.HelperId == filter.HelperId);
         }
 
+        query = (filter.SortBy ?? "newest").ToLowerInvariant() switch
+        {
+            "hours_asc" => query.OrderBy(x => x.RequiredHours).ThenByDescending(x => x.CreatedAt),
+            "hours_desc" => query.OrderByDescending(x => x.RequiredHours).ThenByDescending(x => x.CreatedAt),
+            _ => query.OrderByDescending(x => x.CreatedAt)
+        };
+
         var totalCount = await query.CountAsync(cancellationToken);
         var items = await query
-            .OrderByDescending(x => x.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

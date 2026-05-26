@@ -1,0 +1,80 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using time_banking.Data;
+using time_banking.Models;
+using time_banking.Services;
+
+namespace time_banking.Pages.Requests;
+
+public class IndexModel : PageModel
+{
+    private readonly IRequestService _requestService;
+    private readonly AppDbContext _dbContext;
+
+    public IndexModel(IRequestService requestService, AppDbContext dbContext)
+    {
+        _requestService = requestService;
+        _dbContext = dbContext;
+    }
+
+    [BindProperty(SupportsGet = true)]
+    public string? Keyword { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public int? CategoryId { get; set; }
+
+    [BindProperty(SupportsGet = true)]
+    public string SortBy { get; set; } = "newest";
+
+    [BindProperty(SupportsGet = true, Name = "page")]
+    public int PageNumber { get; set; } = 1;
+
+    public IReadOnlyList<ServiceRequest> Requests { get; private set; } = [];
+    public IReadOnlyList<Category> Categories { get; private set; } = [];
+    public int TotalCount { get; private set; }
+    public int TotalPages { get; private set; }
+    public const int PageSize = 9;
+
+    public async Task OnGetAsync()
+    {
+        Categories = _dbContext.Categories
+            .Where(x => x.IsActive)
+            .OrderBy(x => x.Name)
+            .ToList();
+
+        var result = await _requestService.GetFilteredRequests(new RequestSearchFilter
+        {
+            Keyword = Keyword,
+            CategoryId = CategoryId,
+            SortBy = SortBy,
+            Page = PageNumber,
+            PageSize = PageSize
+        });
+
+        Requests = result.Items;
+        TotalCount = result.TotalCount;
+        TotalPages = (int)Math.Ceiling((double)TotalCount / PageSize);
+    }
+
+    public string BuildPageUrl(int page)
+    {
+        var query = new List<string> { $"page={page}" };
+
+        if (!string.IsNullOrWhiteSpace(Keyword))
+        {
+            query.Add($"keyword={Uri.EscapeDataString(Keyword)}");
+        }
+
+        if (CategoryId.HasValue)
+        {
+            query.Add($"categoryId={CategoryId.Value}");
+        }
+
+        if (!string.IsNullOrWhiteSpace(SortBy))
+        {
+            query.Add($"sortBy={Uri.EscapeDataString(SortBy)}");
+        }
+
+        return $"/Requests/Index?{string.Join("&", query)}";
+    }
+}

@@ -167,6 +167,7 @@ namespace time_banking.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("AvailableHours")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<string>("AvatarUrl")
@@ -196,6 +197,7 @@ namespace time_banking.Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("FrozenHours")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<bool>("IsBanned")
@@ -279,56 +281,6 @@ namespace time_banking.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Description = "Academic support and mentoring.",
-                            IconName = "graduation-cap",
-                            IsActive = true,
-                            Name = "Tutoring"
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Description = "Basic home maintenance and repair help.",
-                            IconName = "hammer",
-                            IsActive = true,
-                            Name = "Home Repair"
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Description = "Device, software, and online setup assistance.",
-                            IconName = "laptop",
-                            IsActive = true,
-                            Name = "Technology Help"
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Description = "Companionship and light support for seniors.",
-                            IconName = "heart-handshake",
-                            IsActive = true,
-                            Name = "Elder Support"
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Description = "Conversation and language learning exchange.",
-                            IconName = "languages",
-                            IsActive = true,
-                            Name = "Language Practice"
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Description = "Local errands and practical day-to-day help.",
-                            IconName = "shopping-bag",
-                            IsActive = true,
-                            Name = "Errands"
-                        });
                 });
 
             modelBuilder.Entity("time_banking.Models.Rating", b =>
@@ -404,10 +356,28 @@ namespace time_banking.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
+                    b.Property<string>("DisputeResolutionNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("DisputeResolvedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("HelperId")
                         .HasColumnType("nvarchar(450)");
 
+                    b.Property<bool>("IsRemoved")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("RemovedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RemovedReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<decimal>("RequiredHours")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<byte[]>("RowVersion")
@@ -446,9 +416,11 @@ namespace time_banking.Data.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
                     b.Property<decimal>("BalanceAfter")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<decimal>("BalanceBefore")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("CreatedAt")
@@ -460,6 +432,7 @@ namespace time_banking.Data.Migrations
                         .HasColumnType("nvarchar(1000)");
 
                     b.Property<decimal>("Hours")
+                        .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<int?>("RequestId")

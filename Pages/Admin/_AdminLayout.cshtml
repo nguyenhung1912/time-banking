@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Dashboard - TimeBanking</title>
+    <style>
+            [x-cloak] {
+                display: none !important;
+            }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+    href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/time_banking.styles.css" asp-append-version="true" />
+</head>
+
+<body class="min-h-screen bg-surface text-text">
+    <partial name="_Toast" />
+
+    <div class="grid min-h-screen lg:grid-cols-[260px_1fr]">
+        <aside class="border-r-2 border-secondary/20 bg-white/90 p-5">
+            <a asp-page="/Admin/Index" class="font-display text-2xl font-bold text-secondary">Admin</a>
+            <p class="mt-1 text-xs font-mono text-text/60">TimeBanking Dashboard</p>
+
+            <nav class="mt-6 space-y-2">
+                <a asp-page="/Admin/Index"
+                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                    Bảng điều khiển
+                </a>
+                <a asp-page="/Admin/Disputes/Index"
+                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                    Tranh chấp
+                </a>
+                <a asp-page="/Admin/Users/Index"
+                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                    Người dùng
+                </a>
+                <a asp-page="/Admin/Categories/Index"
+                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                    Danh mục
+                </a>
+                <a asp-page="/Admin/Requests/Index"
+                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                    Yêu cầu
+                </a>
+                <a asp-page="/Admin/Transactions/Index"
+                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                    Giao dịch
+                </a>
+                <a asp-page="/Index"
+                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">
+                    Về trang web
+                </a>
+            </nav>
+        </aside>
+
+        <div class="flex min-h-screen flex-col">
+            <header class="border-b-2 border-secondary/15 bg-white/80 px-5 py-4">
+                <h1 class="font-display text-2xl font-bold text-secondary">@ViewData["Title"]</h1>
+            </header>
+
+            <main class="flex-1 p-5 lg:p-8">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script>
+        document.addEventListener("submit", function (event) {
+        const form = event.target;
+        if (!(form instanceof HTMLFormElement)) return;
+
+        const submitButton = form.querySelector("button[type='submit']");
+        if (!(submitButton instanceof HTMLButtonElement) || submitButton.disabled) return;
+
+        submitButton.innerHTML = "Đang xử lý...";
+        submitButton.disabled = true;
+        submitButton.classList.add("opacity-60", "cursor-not-allowed");
+        });
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

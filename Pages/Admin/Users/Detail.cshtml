@@ -1,0 +1,150 @@
+@page
+@model time_banking.Pages.Admin.Users.DetailModel
+@{
+    ViewData["Title"] = "Chi tiết người dùng";
+    var user = Model.Profile?.User;
+    const int pageSize = 25;
+    var totalPages = Model.TotalTransactions == 0 ? 1 : (int)Math.Ceiling((double)Model.TotalTransactions / pageSize);
+}
+
+@if (user is null)
+{
+    <div class="rounded-md border-2 border-danger bg-danger/10 p-4 text-danger">
+        Không tìm thấy người dùng.
+    </div>
+}
+else
+{
+    <section class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="font-display text-2xl font-bold text-secondary">
+                    @user.FirstName @user.LastName
+                </h2>
+                <p class="text-sm text-text/70">@user.Email</p>
+            </div>
+
+            <a asp-page="/Admin/Users/Index"
+               class="rounded-md border border-secondary/40 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                Quay lại danh sách người dùng
+            </a>
+        </div>
+
+        <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
+                <dt class="text-xs font-semibold text-text/70">Số giờ khả dụng</dt>
+                <dd class="mt-1 font-display text-xl font-bold text-secondary">
+                    @user.AvailableHours.ToString("0.##")
+                </dd>
+            </div>
+
+            <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
+                <dt class="text-xs font-semibold text-text/70">Số giờ bị khóa</dt>
+                <dd class="mt-1 font-display text-xl font-bold text-secondary">
+                    @user.FrozenHours.ToString("0.##")
+                </dd>
+            </div>
+
+            <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
+                <dt class="text-xs font-semibold text-text/70">Đánh giá trung bình</dt>
+                <dd class="mt-1 font-display text-xl font-bold text-secondary">
+                    @Model.Profile!.AverageRating.ToString("0.0") / 5
+                </dd>
+            </div>
+
+            <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
+                <dt class="text-xs font-semibold text-text/70">Trạng thái</dt>
+                <dd class="mt-1">
+                    @if (user.IsBanned)
+                    {
+                        <span
+                            class="rounded-full border border-danger/40 bg-danger/10 px-2 py-1 text-xs font-semibold text-danger">
+                            Đã bị khóa
+                        </span>
+                    }
+                    else
+                    {
+                        <span
+                            class="rounded-full border border-success/40 bg-success/10 px-2 py-1 text-xs font-semibold text-success">
+                            Đang hoạt động
+                        </span>
+                    }
+                </dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
+        <div class="border-b border-secondary/10 px-4 py-3">
+            <h3 class="font-display text-xl font-bold text-secondary">
+                Lịch sử giao dịch
+            </h3>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-secondary/10">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Ngày (UTC)</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Loại</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Số giờ</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Trước</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Sau</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Mô tả</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (Model.Transactions.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="px-4 py-8 text-center text-text/70">
+                                Không có giao dịch nào.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var row in Model.Transactions)
+                        {
+                            <tr class="border-t border-secondary/10">
+                                <td class="px-4 py-3 font-mono text-xs">
+                                    @row.CreatedAt.ToString("yyyy-MM-dd HH:mm")
+                                </td>
+                                <td class="px-4 py-3">@row.Type</td>
+                                <td class="px-4 py-3">@row.Hours.ToString("0.##")</td>
+                                <td class="px-4 py-3">@row.BalanceBefore.ToString("0.##")</td>
+                                <td class="px-4 py-3">@row.BalanceAfter.ToString("0.##")</td>
+                                <td class="px-4 py-3 text-text/80">@row.Description</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="mt-4 flex items-center justify-between text-sm">
+        <p class="text-text/70">Trang @Model.PageNumber / @totalPages</p>
+
+        <div class="flex items-center gap-2">
+            @if (Model.PageNumber > 1)
+            {
+                <a asp-page="/Admin/Users/Detail" asp-route-userId="@Model.UserId"
+                   asp-route-pageNumber="@(Model.PageNumber - 1)"
+                   class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">
+                    Trước
+                </a>
+            }
+
+            @if (Model.PageNumber < totalPages)
+            {
+                <a asp-page="/Admin/Users/Detail" asp-route-userId="@Model.UserId"
+                   asp-route-pageNumber="@(Model.PageNumber + 1)"
+                   class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">
+                    Sau
+                </a>
+            }
+        </div>
+    </section>
+}

@@ -190,6 +190,7 @@ public class RequestService : IRequestService
     {
         return await _dbContext.ServiceRequests
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(x => x.Creator)
             .Include(x => x.Helper)
             .Include(x => x.Category)
@@ -206,8 +207,8 @@ public class RequestService : IRequestService
 
         var query = _dbContext.ServiceRequests
             .AsNoTracking()
+            .AsSplitQuery()
             .Include(x => x.Creator)
-                .ThenInclude(x => x.ReceivedRatings)
             .Include(x => x.Helper)
             .Include(x => x.Category)
             .Where(x => !x.IsRemoved)

@@ -41,6 +41,7 @@ public class IndexModel : PageModel
         TotalUsers = await _dbContext.Users.AsNoTracking().CountAsync();
         TotalRequests = await _dbContext.ServiceRequests.AsNoTracking().CountAsync();
         ActiveTasks = await _dbContext.ServiceRequests
+            .AsNoTracking()
             .CountAsync(x => x.Status == RequestStatus.InProgress);
 
         // Actual TimeBanking stats
@@ -50,36 +51,70 @@ public class IndexModel : PageModel
         PreviousUsers = await _dbContext.Users.AsNoTracking().CountAsync(x => x.CreatedAt < sevenDaysAgo);
         PreviousRequests = await _dbContext.ServiceRequests.AsNoTracking().CountAsync(x => x.CreatedAt < sevenDaysAgo);
 
-        // Fallbacks for growth baseline
         if (PreviousUsers == 0) PreviousUsers = Math.Max(1, TotalUsers - 2);
         if (PreviousRequests == 0) PreviousRequests = Math.Max(1, TotalRequests - 4);
 
-        // Categories breakdown for "Platform Budgets" layout
-        var totalOpenRequests = await _dbContext.ServiceRequests
+        var openRequestCountsByCategory = await _dbContext.ServiceRequests
             .AsNoTracking()
-            .CountAsync(x => x.Status == RequestStatus.Open);
+            .Where(x => x.Status == RequestStatus.Open)
+            .GroupBy(x => x.CategoryId)
+            .Select(x => new
+            {
+                CategoryId = x.Key,
+                Count = x.Count()
+            })
+            .ToListAsync();
+
+        var totalOpenRequests = openRequestCountsByCategory.Sum(x => x.Count);
+        var openRequestCountsByCategoryMap = openRequestCountsByCategory
+            .ToDictionary(x => x.CategoryId, x => x.Count);
 
         var categories = await _dbContext.Categories
             .AsNoTracking()
             .ToListAsync();
 
-        var metrics = new List<CategoryMetric>();
-        foreach (var cat in categories)
-        {
-            var count = await _dbContext.ServiceRequests
-                .AsNoTracking()
-                .CountAsync(x => x.CategoryId == cat.Id && x.Status == RequestStatus.Open);
-
-            metrics.Add(new CategoryMetric
+        var metrics = categories
+            .Select(cat =>
             {
-                Name = cat.Name,
-                Count = count,
-                Percentage = totalOpenRequests > 0 ? (double)count / totalOpenRequests * 100 : 0
-            });
-        }
+                openRequestCountsByCategoryMap.TryGetValue(cat.Id, out var count);
+                return new CategoryMetric
+                {
+                    Name = cat.Name,
+                    Count = count,
+                    Percentage = totalOpenRequests > 0 ? (double)count / totalOpenRequests * 100 : 0
+                };
+            })
+            .ToList();
         CategoryMetrics = metrics.OrderByDescending(x => x.Count).Take(5).ToList();
 
         var startDate = DateTime.UtcNow.Date.AddDays(-6);
+        var endDateExclusive = DateTime.UtcNow.Date.AddDays(1);
+
+        var requestCountsByDay = await _dbContext.ServiceRequests
+            .AsNoTracking()
+            .Where(x => x.CreatedAt >= startDate && x.CreatedAt < endDateExclusive)
+            .GroupBy(x => x.CreatedAt.Date)
+            .Select(x => new
+            {
+                Day = x.Key,
+                Count = x.Count()
+            })
+            .ToDictionaryAsync(x => x.Day, x => x.Count);
+
+        var transferHoursByDay = await _dbContext.TransactionHistories
+            .AsNoTracking()
+            .Where(x =>
+                x.CreatedAt >= startDate &&
+                x.CreatedAt < endDateExclusive &&
+                x.Type == TransactionType.PaymentTransfer)
+            .GroupBy(x => x.CreatedAt.Date)
+            .Select(x => new
+            {
+                Day = x.Key,
+                Hours = x.Sum(t => t.Hours)
+            })
+            .ToDictionaryAsync(x => x.Day, x => x.Hours);
+
         var labels = new List<string>();
         var requestData = new List<int>();
         var transactionData = new List<decimal>();
@@ -87,21 +122,9 @@ public class IndexModel : PageModel
         for (var i = 0; i < 7; i++)
         {
             var dayStart = startDate.AddDays(i);
-            var dayEnd = dayStart.AddDays(1);
-
             labels.Add(dayStart.ToString("MMM d"));
-
-            var requestCount = await _dbContext.ServiceRequests
-                .AsNoTracking()
-                .CountAsync(x => x.CreatedAt >= dayStart && x.CreatedAt < dayEnd);
-
-            var transferHours = await _dbContext.TransactionHistories
-                .AsNoTracking()
-                .Where(x => x.CreatedAt >= dayStart && x.CreatedAt < dayEnd && x.Type == TransactionType.PaymentTransfer)
-                .SumAsync(x => (decimal?)x.Hours) ?? 0m;
-
-            requestData.Add(requestCount);
-            transactionData.Add(transferHours);
+            requestData.Add(requestCountsByDay.GetValueOrDefault(dayStart, 0));
+            transactionData.Add(transferHoursByDay.GetValueOrDefault(dayStart, 0m));
         }
 
         RequestChartLabels = labels;

@@ -83,7 +83,14 @@ else
                     <div class="flex justify-between"><dt class="text-text/60">Ngân sách thời gian</dt><dd class="font-semibold text-primary">@request.RequiredHours.ToString("0.##")h</dd></div>
                     <div class="flex justify-between"><dt class="text-text/60">Người đăng</dt><dd class="font-semibold">@request.Creator.FirstName @request.Creator.LastName</dd></div>
                     <div class="flex justify-between"><dt class="text-text/60">Số điện thoại</dt><dd class="font-semibold">@(string.IsNullOrWhiteSpace(request.ContactPhone) ? "Chưa cập nhật" : request.ContactPhone)</dd></div>
-                    <div class="flex justify-between"><dt class="text-text/60">Uy tín người đăng</dt><dd class="font-semibold">@(request.Creator.ReceivedRatings.Any() ? request.Creator.ReceivedRatings.Average(x => x.Score).ToString("0.0") : "Chưa có sao")</dd></div>
+                    <div class="flex justify-between">
+                        <dt class="text-text/60">Uy tín người đăng</dt>
+                        <dd class="font-semibold">
+                            @(Model.CreatorAverageRatings.TryGetValue(request.CreatorId, out var avgScore)
+                                ? avgScore.ToString("0.0")
+                                : "Chưa có sao")
+                        </dd>
+                    </div>
                     <div class="flex justify-between"><dt class="text-text/60">Đã đăng lúc</dt><dd class="font-semibold">@request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
                 </dl>
 

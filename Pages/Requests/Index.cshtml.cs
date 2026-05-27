@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
 using time_banking.Models;
 using time_banking.Models.Enums;
@@ -32,15 +33,17 @@ public class IndexModel : PageModel
 
     public IReadOnlyList<ServiceRequest> Requests { get; private set; } = [];
     public IReadOnlyList<Category> Categories { get; private set; } = [];
+    public IReadOnlyDictionary<string, double> CreatorAverageRatings { get; private set; } = new Dictionary<string, double>();
     public int TotalCount { get; private set; }
     public int TotalPages { get; private set; }
     public const int PageSize = 9;
 
     public async Task OnGetAsync()
     {
-        Categories = _dbContext.Categories
+        Categories = await _dbContext.Categories
+            .AsNoTracking()
             .OrderBy(x => x.Name)
-            .ToList();
+            .ToListAsync();
 
         var result = await _requestService.GetFilteredRequests(new RequestSearchFilter
         {
@@ -55,6 +58,25 @@ public class IndexModel : PageModel
         Requests = result.Items;
         TotalCount = result.TotalCount;
         TotalPages = (int)Math.Ceiling((double)TotalCount / PageSize);
+
+        var creatorIds = Requests
+            .Select(x => x.CreatorId)
+            .Distinct()
+            .ToList();
+
+        if (creatorIds.Count > 0)
+        {
+            CreatorAverageRatings = await _dbContext.Ratings
+                .AsNoTracking()
+                .Where(x => creatorIds.Contains(x.RevieweeId))
+                .GroupBy(x => x.RevieweeId)
+                .Select(x => new
+                {
+                    UserId = x.Key,
+                    AverageScore = x.Average(r => (double)r.Score)
+                })
+                .ToDictionaryAsync(x => x.UserId, x => x.AverageScore);
+        }
     }
 
     public string BuildPageUrl(int page)

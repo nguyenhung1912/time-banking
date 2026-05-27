@@ -82,12 +82,12 @@ public class CreateModel : PageModel
 
         var request = await _requestService.CreateRequest(
             user.Id,
-            Input.CategoryId.Value,
+            Input.CategoryId!.Value,
             Input.Title!,
             Input.Description!,
             Input.ContactPhone!,
             Input.Address!,
-            Input.RequiredHours.Value);
+            Input.RequiredHours!.Value);
 
         return RedirectToPage("/Requests/Detail", new { id = request.Id });
     }
@@ -109,19 +109,19 @@ public class CreateModel : PageModel
     {
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập tiêu đề yêu cầu.")]
         public string? Title { get; set; }
-        
+
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập mô tả chi tiết công việc.")]
         public string? Description { get; set; }
-        
+
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập số điện thoại liên hệ.")]
         public string? ContactPhone { get; set; }
-        
+
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập địa chỉ cụ thể.")]
         public string? Address { get; set; }
-        
+
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng chọn danh mục dịch vụ.")]
         public int? CategoryId { get; set; }
-        
+
         [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập số giờ ngân sách.")]
         public decimal? RequiredHours { get; set; } = 1;
     }

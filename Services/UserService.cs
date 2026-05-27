@@ -43,17 +43,33 @@ public class UserService : IUserService
             throw new ArgumentException("User id is required.", nameof(userId));
         }
 
-        var openCreated = await _dbContext.ServiceRequests.CountAsync(
-            x => x.CreatorId == userId && x.Status == RequestStatus.Open,
-            cancellationToken);
+        var createdCountsByStatus = await _dbContext.ServiceRequests
+            .AsNoTracking()
+            .Where(x =>
+                x.CreatorId == userId &&
+                (x.Status == RequestStatus.Open ||
+                 x.Status == RequestStatus.InProgress ||
+                 x.Status == RequestStatus.Completed))
+            .GroupBy(x => x.Status)
+            .Select(x => new
+            {
+                Status = x.Key,
+                Count = x.Count()
+            })
+            .ToListAsync(cancellationToken);
 
-        var inProgressCreated = await _dbContext.ServiceRequests.CountAsync(
-            x => x.CreatorId == userId && x.Status == RequestStatus.InProgress,
-            cancellationToken);
-
-        var completedCreated = await _dbContext.ServiceRequests.CountAsync(
-            x => x.CreatorId == userId && x.Status == RequestStatus.Completed,
-            cancellationToken);
+        var openCreated = createdCountsByStatus
+            .Where(x => x.Status == RequestStatus.Open)
+            .Select(x => x.Count)
+            .FirstOrDefault();
+        var inProgressCreated = createdCountsByStatus
+            .Where(x => x.Status == RequestStatus.InProgress)
+            .Select(x => x.Count)
+            .FirstOrDefault();
+        var completedCreated = createdCountsByStatus
+            .Where(x => x.Status == RequestStatus.Completed)
+            .Select(x => x.Count)
+            .FirstOrDefault();
 
         var tasksHelpedTotal = await _dbContext.ServiceRequests.CountAsync(
             x => x.HelperId == userId,

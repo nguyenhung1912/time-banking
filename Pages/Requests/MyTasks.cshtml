@@ -7,15 +7,15 @@
 <section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-            <h1 class="font-display text-3xl font-bold text-secondary">Công việc hỗ trợ của tôi</h1>
-            <p class="mt-1 text-sm text-text/70">Các yêu cầu bạn đã nhận giúp đỡ, có thể lọc theo trạng thái.</p>
+            <h1 class="font-display text-3xl font-bold text-secondary">Công việc đã nhận</h1>
+            <p class="mt-1 text-sm text-text/70">Danh sách các công việc bạn đã nhận hỗ trợ.</p>
         </div>
-        <p class="text-sm font-semibold text-text/70">@Model.TotalCount công việc</p>
+        <p class="text-sm font-semibold text-text/70">Tổng cộng @Model.TotalCount yêu cầu</p>
     </div>
 
     <div class="mt-5 inline-flex rounded-lg border-2 border-secondary/30 p-1">
         <a asp-page="/Requests/MyRequests" class="rounded-md px-4 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">Yêu cầu của tôi</a>
-        <a asp-page="/Requests/MyTasks" class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white">Công việc nhận hỗ trợ</a>
+        <a asp-page="/Requests/MyTasks" class="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white">Công việc đã nhận</a>
     </div>
 
     <form method="get" class="mt-5 flex flex-wrap items-end gap-3">
@@ -27,11 +27,11 @@
                 <option value="InProgress" selected="@(Model.Status?.Equals("InProgress", StringComparison.OrdinalIgnoreCase) == true)">Đang thực hiện</option>
                 <option value="Completed" selected="@(Model.Status?.Equals("Completed", StringComparison.OrdinalIgnoreCase) == true)">Đã hoàn thành</option>
                 <option value="Canceled" selected="@(Model.Status?.Equals("Canceled", StringComparison.OrdinalIgnoreCase) == true)">Đã hủy</option>
-                <option value="Disputed" selected="@(Model.Status?.Equals("Disputed", StringComparison.OrdinalIgnoreCase) == true)">Đang tranh chấp</option>
+                <option value="Disputed" selected="@(Model.Status?.Equals("Disputed", StringComparison.OrdinalIgnoreCase) == true)">Đang có tranh chấp</option>
             </select>
         </div>
-        <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Áp dụng</button>
-        <a asp-page="/Requests/MyTasks" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary">Đặt lại</a>
+        <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Lọc dữ liệu</button>
+        <a asp-page="/Requests/MyTasks" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary">Xóa bộ lọc</a>
     </form>
 </section>
 
@@ -39,8 +39,8 @@
 {
     <section class="mt-6">
         @{
-            ViewData["Title"] = "Bạn chưa nhận hỗ trợ công việc nào";
-            ViewData["Message"] = "Hãy nhận các yêu cầu đang cần hỗ trợ từ cộng đồng để chúng xuất hiện ở đây.";
+            ViewData["Title"] = "Chưa nhận công việc nào";
+            ViewData["Message"] = "Bạn chưa nhận hỗ trợ bất kỳ yêu cầu nào.";
             ViewData["Icon"] = "list-checks";
         }
         <partial name="_EmptyState" />
@@ -61,8 +61,8 @@ else
                 </div>
                 <p class="mt-2 line-clamp-3 text-sm text-text/75">@request.Description</p>
                 <div class="mt-3 text-sm">
-                    <p><span class="text-text/60">Số giờ:</span> <span class="font-semibold">@request.RequiredHours.ToString("0.##") giờ</span></p>
-                    <p><span class="text-text/60">Nhận ngày:</span> <span class="font-semibold">@(request.AcceptedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</span></p>
+                    <p><span class="text-text/60">Ngân sách:</span> <span class="font-semibold text-primary">@request.RequiredHours.ToString("0.##")h</span></p>
+                    <p><span class="text-text/60">Nhận lúc:</span> <span class="font-semibold">@(request.AcceptedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "-")</span></p>
                 </div>
                 <div class="mt-4">
                     <a asp-page="/Requests/Detail" asp-route-id="@request.Id" class="inline-flex rounded-md border-2 border-secondary bg-white px-3 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Xem chi tiết</a>

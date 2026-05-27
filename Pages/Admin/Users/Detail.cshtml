@@ -1,7 +1,7 @@
 @page
 @model time_banking.Pages.Admin.Users.DetailModel
 @{
-    ViewData["Title"] = "Chi tiết người dùng";
+    ViewData["Title"] = "Chi tiết thành viên";
     var user = Model.Profile?.User;
     const int pageSize = 25;
     var totalPages = Model.TotalTransactions == 0 ? 1 : (int)Math.Ceiling((double)Model.TotalTransactions / pageSize);
@@ -10,7 +10,7 @@
 @if (user is null)
 {
     <div class="rounded-md border-2 border-danger bg-danger/10 p-4 text-danger">
-        Không tìm thấy người dùng.
+        Không tìm thấy thành viên.
     </div>
 }
 else
@@ -26,20 +26,20 @@ else
 
             <a asp-page="/Admin/Users/Index"
                class="rounded-md border border-secondary/40 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
-                Quay lại danh sách người dùng
+                Quay về danh sách
             </a>
         </div>
 
         <dl class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
-                <dt class="text-xs font-semibold text-text/70">Số giờ khả dụng</dt>
+                <dt class="text-xs font-semibold text-text/70">Ngân sách khả dụng</dt>
                 <dd class="mt-1 font-display text-xl font-bold text-secondary">
                     @user.AvailableHours.ToString("0.##")
                 </dd>
             </div>
 
             <div class="rounded-md border border-secondary/20 bg-secondary/5 p-3">
-                <dt class="text-xs font-semibold text-text/70">Số giờ bị khóa</dt>
+                <dt class="text-xs font-semibold text-text/70">Đang đóng băng</dt>
                 <dd class="mt-1 font-display text-xl font-bold text-secondary">
                     @user.FrozenHours.ToString("0.##")
                 </dd>
@@ -59,7 +59,7 @@ else
                     {
                         <span
                             class="rounded-full border border-danger/40 bg-danger/10 px-2 py-1 text-xs font-semibold text-danger">
-                            Đã bị khóa
+                            Đã khóa
                         </span>
                     }
                     else
@@ -77,7 +77,7 @@ else
     <section class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
         <div class="border-b border-secondary/10 px-4 py-3">
             <h3 class="font-display text-xl font-bold text-secondary">
-                Lịch sử giao dịch
+                Lịch sử biến động số dư
             </h3>
         </div>
 
@@ -86,11 +86,11 @@ else
                 <thead class="bg-secondary/10">
                     <tr>
                         <th class="px-4 py-3 text-left font-semibold text-secondary">Ngày (UTC)</th>
-                        <th class="px-4 py-3 text-left font-semibold text-secondary">Loại</th>
-                        <th class="px-4 py-3 text-left font-semibold text-secondary">Số giờ</th>
-                        <th class="px-4 py-3 text-left font-semibold text-secondary">Trước</th>
-                        <th class="px-4 py-3 text-left font-semibold text-secondary">Sau</th>
-                        <th class="px-4 py-3 text-left font-semibold text-secondary">Mô tả</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Loại GD</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Số giờ (+/-)</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Số dư cũ</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Số dư mới</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Mô tả chi tiết</th>
                     </tr>
                 </thead>
 
@@ -99,7 +99,7 @@ else
                     {
                         <tr>
                             <td colspan="6" class="px-4 py-8 text-center text-text/70">
-                                Không có giao dịch nào.
+                                Chưa có giao dịch nào.
                             </td>
                         </tr>
                     }
@@ -133,7 +133,7 @@ else
                 <a asp-page="/Admin/Users/Detail" asp-route-userId="@Model.UserId"
                    asp-route-pageNumber="@(Model.PageNumber - 1)"
                    class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">
-                    Trước
+                    Trang trước
                 </a>
             }
 
@@ -142,7 +142,7 @@ else
                 <a asp-page="/Admin/Users/Detail" asp-route-userId="@Model.UserId"
                    asp-route-pageNumber="@(Model.PageNumber + 1)"
                    class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">
-                    Sau
+                    Trang sau
                 </a>
             }
         </div>

@@ -23,9 +23,9 @@
     <partial name="_Toast" />
 
     <div class="grid min-h-screen lg:grid-cols-[260px_1fr]">
-        <aside class="border-r-2 border-secondary/20 bg-white/90 p-5">
-            <a asp-page="/Admin/Index" class="font-display text-2xl font-bold text-secondary">Admin</a>
-            <p class="mt-1 text-xs font-mono text-text/60">TimeBanking Dashboard</p>
+        <aside class="relative z-20 border-r-2 border-secondary/20 bg-white/90 p-5 shadow-[4px_0_15px_rgba(44,64,167,0.03)]">
+            <a asp-page="/Admin/Index" class="font-display text-2xl font-bold text-secondary">TimeBanking</a>
+            <p class="mt-1 text-xs font-mono text-text/60">Bảng điều khiển Admin</p>
 
             <nav class="mt-6 space-y-2">
                 <a asp-page="/Admin/Index"
@@ -34,27 +34,27 @@
                 </a>
                 <a asp-page="/Admin/Disputes/Index"
                    class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
-                    Tranh chấp
+                    Quản lý tranh chấp
                 </a>
                 <a asp-page="/Admin/Users/Index"
                    class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
-                    Người dùng
+                    Quản lý thành viên
                 </a>
                 <a asp-page="/Admin/Categories/Index"
                    class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
-                    Danh mục
+                    Danh mục dịch vụ
                 </a>
                 <a asp-page="/Admin/Requests/Index"
                    class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
-                    Yêu cầu
+                    Quản lý yêu cầu
                 </a>
                 <a asp-page="/Admin/Transactions/Index"
                    class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
-                    Giao dịch
+                    Lịch sử giao dịch
                 </a>
                 <a asp-page="/Index"
                    class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">
-                    Về trang web
+                    Về Trang chủ
                 </a>
             </nav>
         </aside>

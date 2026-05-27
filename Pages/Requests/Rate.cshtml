@@ -5,12 +5,12 @@
 }
 
 <section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
-    <h1 class="font-display text-3xl font-bold text-secondary">Đánh giá trải nghiệm của bạn</h1>
+    <h1 class="font-display text-3xl font-bold text-secondary">Đánh giá chất lượng</h1>
     <p class="mt-2 text-sm text-text/75">
-        Yêu cầu #@Model.RequestItem.Id: <span class="font-semibold">@Model.RequestItem.Title</span>
+        Mã yêu cầu #@Model.RequestItem.Id: <span class="font-semibold">@Model.RequestItem.Title</span>
     </p>
     <p class="mt-1 text-sm text-text/75">
-        Bạn đang thực hiện đánh giá cho thành viên <span class="font-semibold">@Model.RevieweeName</span>.
+        Bạn đang đánh giá cho <span class="font-semibold">@Model.RevieweeName</span>.
     </p>
 
     <form method="post" class="mt-6 space-y-4" x-data="{ score: @Model.Input.Score }">
@@ -18,7 +18,7 @@
         <div asp-validation-summary="ModelOnly" class="text-sm text-danger"></div>
 
         <div>
-            <label class="mb-2 block text-sm font-semibold text-text">Điểm số đánh giá (sao)</label>
+            <label class="mb-2 block text-sm font-semibold text-text">Đánh giá (1-5 sao)</label>
             <input asp-for="Input.Score" type="hidden" x-model="score" />
             <div class="flex items-center gap-2">
                 @for (var i = 1; i <= 5; i++)
@@ -35,13 +35,13 @@
         </div>
 
         <div>
-            <label asp-for="Input.Comment" class="mb-1 block text-sm font-semibold text-text">Ý kiến đóng góp (không bắt buộc)</label>
-            <textarea asp-for="Input.Comment" rows="4" maxlength="2000" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none"></textarea>
+            <label asp-for="Input.Comment" class="mb-1 block text-sm font-semibold text-text">Bình luận (không bắt buộc)</label>
+            <textarea asp-for="Input.Comment" rows="4" maxlength="2000" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" placeholder="Chia sẻ trải nghiệm của bạn về người này..."></textarea>
             <span asp-validation-for="Input.Comment" class="text-sm text-danger"></span>
         </div>
 
         <div class="flex justify-end gap-2">
-            <a asp-page="/Requests/Detail" asp-route-id="@Model.RequestItem.Id" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary">Quay lại</a>
+            <a asp-page="/Requests/Detail" asp-route-id="@Model.RequestItem.Id" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary">Hủy</a>
             <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Gửi đánh giá</button>
         </div>
     </form>

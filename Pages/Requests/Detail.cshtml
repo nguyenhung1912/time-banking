@@ -9,7 +9,7 @@
 <section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <p class="text-xs uppercase tracking-wide text-text/60">Yêu cầu #@Model.RequestItem.Id</p>
+            <p class="text-xs uppercase tracking-wide text-text/60">Mã yêu cầu #@Model.RequestItem.Id</p>
             <h1 class="mt-1 font-display text-3xl font-bold text-secondary">@Model.RequestItem.Title</h1>
         </div>
         @{
@@ -21,97 +21,128 @@
     <p class="mt-4 text-base text-text/80">@Model.RequestItem.Description</p>
 
     <dl class="mt-6 grid gap-3 text-sm md:grid-cols-2">
-        <div class="rounded-md border border-secondary/20 bg-surface p-3"><dt class="text-text/60">Danh mục</dt><dd class="font-semibold">@Model.RequestItem.Category.Name</dd></div>
-        <div class="rounded-md border border-secondary/20 bg-surface p-3"><dt class="text-text/60">Số giờ tích lũy (Escrow)</dt><dd class="font-semibold">@Model.RequestItem.RequiredHours.ToString("0.##") giờ</dd></div>
-        <div class="rounded-md border border-secondary/20 bg-surface p-3"><dt class="text-text/60">Người tạo yêu cầu</dt><dd class="font-semibold">@Model.RequestItem.Creator.FirstName @Model.RequestItem.Creator.LastName</dd></div>
-        <div class="rounded-md border border-secondary/20 bg-surface p-3"><dt class="text-text/60">Người hỗ trợ thực hiện</dt><dd class="font-semibold">@(Model.RequestItem.Helper is null ? "Chưa chỉ định" : $"{Model.RequestItem.Helper.FirstName} {Model.RequestItem.Helper.LastName}")</dd></div>
-        <div class="rounded-md border border-secondary/20 bg-surface p-3"><dt class="text-text/60">Ngày đăng yêu cầu</dt><dd class="font-semibold">@Model.RequestItem.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
-        <div class="rounded-md border border-secondary/20 bg-surface p-3"><dt class="text-text/60">Báo cáo hoàn thành</dt><dd class="font-semibold">@(Model.RequestItem.CompletionReportedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "Chưa báo cáo")</dd></div>
-    </dl>
-
-    <div class="mt-6 flex flex-wrap gap-2">
-        @if (Model.CanCancelOpen)
-        {
-            <form method="post" asp-page-handler="Cancel">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.RequestItem.Id" />
-                <button type="submit" class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Hủy yêu cầu</button>
-            </form>
-        }
-
-        @if (Model.CanAccept)
-        {
-            <form method="post" asp-page-handler="Accept">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.RequestItem.Id" />
-                <input type="hidden" name="rowVersion" value="@rowVersion" />
-                <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Nhận công việc này</button>
-            </form>
-        }
-
-        @if (Model.CanMarkFinished)
-        {
-            <form method="post" asp-page-handler="MarkFinished">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.RequestItem.Id" />
-                <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Báo cáo hoàn thành (Đã xong)</button>
-            </form>
-        }
-
-        @if (Model.CanConfirmCompletion)
-        {
-            <form method="post" asp-page-handler="ConfirmCompletion">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.RequestItem.Id" />
-                <button type="submit" class="rounded-md border-2 border-success bg-success px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Xác nhận & Giải phóng giờ</button>
-            </form>
-        }
-
-        @if (Model.CanDispute)
-        {
-            <form method="post" asp-page-handler="Dispute">
-                @Html.AntiForgeryToken()
-                <input type="hidden" name="id" value="@Model.RequestItem.Id" />
-                <button type="submit" class="rounded-md border-2 border-warning bg-warning px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Báo khiếu nại / Tranh chấp</button>
-            </form>
-        }
-    </div>
-
-    @if (Model.CanRequestCancelInProgress)
-    {
-        <p class="mt-3 text-sm text-warning">
-            Yêu cầu này đang được thực hiện. Bạn không thể tự ý hủy trực tiếp; vui lòng thực hiện quy trình giải quyết với người giúp đỡ (hệ thống sẽ điều hướng qua luồng tranh chấp để Admin can thiệp).
-        </p>
-    }
-</section>
-
-@if (Model.RequestItem.Status == RequestStatus.Completed)
-{
-    <section class="mt-6 rounded-2xl border-2 border-secondary/20 bg-white p-6 shadow-[6px_6px_0_0_#2C40A7]">
-        <div class="flex items-center justify-between gap-3">
-            <h2 class="font-display text-2xl font-bold text-secondary">Đánh giá dịch vụ</h2>
-            @if (Model.CurrentUserId is not null && (Model.IsCreator || Model.IsHelper))
-            {
-                <a asp-page="/Requests/Rate" asp-route-id="@Model.RequestItem.Id" class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
-                    Gửi đánh giá
-                </a>
-            }
+        <div class="rounded-md border border-secondary/20 bg-surface p-3">
+            <dt class="text-text/60">Danh mục</dt>
+            <dd class="font-semibold">@Model.RequestItem.Category.Name</dd>
         </div>
-        @if (Model.RequestItem.Ratings.Count == 0)
-        {
-            <p class="mt-3 text-sm text-text/70">Chưa có đánh giá nào.</p>
-        }
-        else
-        {
-            <ul class="mt-4 space-y-3">
-                @foreach (var rating in Model.RequestItem.Ratings.OrderByDescending(x => x.CreatedAt))
-                {
-                    <li class="rounded-md border border-secondary/20 bg-surface p-3">
-                        <p class="text-sm font-semibold text-text">Điểm số: @rating.Score / 5 sao</p>
-                        <p class="mt-1 text-sm text-text/70">@(string.IsNullOrWhiteSpace(rating.Comment) ? "Không có bình luận." : rating.Comment)</p>
-                    </li>
+        <div class="rounded-md border border-secondary/20 bg-surface p-3">
+            <dt class="text-text/60">Ngân sách (Giờ)</dt>
+            <dd class="font-semibold text-primary">@Model.RequestItem.RequiredHours.ToString("0.##") giờ</dd>
+        </div>
+        <div class="rounded-md border border-secondary/20 bg-surface p-3">
+            <dt class="text-text/60">Người đăng</dt>
+            <dd class="font-semibold">@Model.RequestItem.Creator.FirstName @Model.RequestItem.Creator.LastName</dd>
+        </div>
+        <div class="rounded-md border border-secondary/20 bg-surface p-3">
+            <dt class="text-text/60">Người nhận</dt>
+            <dd class="font-semibold">@(Model.RequestItem.Helper is null ? "Chưa có người nhận" :
+                                $"{Model.RequestItem.Helper.FirstName} {Model.RequestItem.Helper.LastName}")</dd>
+            </div>
+            <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                <dt class="text-text/60">Ngày tạo</dt>
+                <dd class="font-semibold">@Model.RequestItem.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+            </div>
+            <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                <dt class="text-text/60">Thời gian hoàn thành</dt>
+                <dd class="font-semibold">@(Model.RequestItem.CompletionReportedAt?.ToLocalTime().ToString("dd/MM/yyyy HH:mm") ?? "Chưa xong")</dd>
+            </div>
+        </dl>
+
+        <div class="mt-6 flex flex-wrap gap-2">
+            @if (Model.CanCancelOpen)
+            {
+                <form method="post" asp-page-handler="Cancel">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.RequestItem.Id" />
+                    <button type="submit"
+                            class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Hủy
+                        yêu cầu</button>
+                    </form>
                 }
-            </ul>
-        }
-    </section>
-}
+
+                @if (Model.CanAccept)
+                {
+                    <form method="post" asp-page-handler="Accept">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@Model.RequestItem.Id" />
+                        <input type="hidden" name="rowVersion" value="@rowVersion" />
+                        <button type="submit"
+                                class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Nhận
+                            công việc</button>
+                        </form>
+                    }
+
+                    @if (Model.CanMarkFinished)
+                    {
+                        <form method="post" asp-page-handler="MarkFinished">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@Model.RequestItem.Id" />
+                            <button type="submit"
+                                    class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Báo
+                                cáo hoàn thành</button>
+                            </form>
+                        }
+
+                        @if (Model.CanConfirmCompletion)
+                        {
+                            <form method="post" asp-page-handler="ConfirmCompletion">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.RequestItem.Id" />
+                                <button type="submit"
+                                        class="rounded-md border-2 border-success bg-success px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Nghiệm
+                                    thu & Thanh toán</button>
+                                </form>
+                            }
+
+                            @if (Model.CanDispute)
+                            {
+                                <form method="post" asp-page-handler="Dispute">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@Model.RequestItem.Id" />
+                                    <button type="submit"
+                                            class="rounded-md border-2 border-warning bg-warning px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Báo
+                                        cáo sự cố (Tranh chấp)</button>
+                                    </form>
+                                }
+                            </div>
+
+                            @if (Model.CanRequestCancelInProgress)
+                            {
+                                <p class="mt-3 text-sm text-warning">
+                                    Công việc đang được thực hiện. Bạn không thể tự ý hủy yêu cầu. Vui lòng báo cáo nếu có sự cố xảy ra.
+                                </p>
+                            }
+                        </section>
+
+                        @if (Model.RequestItem.Status == RequestStatus.Completed)
+                        {
+                            <section class="mt-6 rounded-2xl border-2 border-secondary/20 bg-white p-6 shadow-[6px_6px_0_0_#2C40A7]">
+                                <div class="flex items-center justify-between gap-3">
+                                    <h2 class="font-display text-2xl font-bold text-secondary">Đánh giá chất lượng</h2>
+                                    @if (Model.CurrentUserId is not null && (Model.IsCreator || Model.IsHelper))
+                                    {
+                                        <a asp-page="/Requests/Rate" asp-route-id="@Model.RequestItem.Id"
+                                           class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
+                                            Gửi đánh giá
+                                        </a>
+                                    }
+                                </div>
+                                @if (Model.RequestItem.Ratings.Count == 0)
+                                {
+                                    <p class="mt-3 text-sm text-text/70">Chưa có đánh giá nào.</p>
+                                }
+                                else
+                                {
+                                    <ul class="mt-4 space-y-3">
+                                        @foreach (var rating in Model.RequestItem.Ratings.OrderByDescending(x => x.CreatedAt))
+                                        {
+                                            <li class="rounded-md border border-secondary/20 bg-surface p-3">
+                                                <p class="text-sm font-semibold text-text">Điểm số: @rating.Score / 5 sao</p>
+                                                <p class="mt-1 text-sm text-text/70">@(string.IsNullOrWhiteSpace(rating.Comment) ? "Không có bình luận." :
+                                                                    rating.Comment)</p>
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                </section>
+                            }

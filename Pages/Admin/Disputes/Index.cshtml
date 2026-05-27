@@ -1,7 +1,7 @@
 @page
 @model time_banking.Pages.Admin.Disputes.IndexModel
 @{
-    ViewData["Title"] = "Disputes";
+    ViewData["Title"] = "Quản lý tranh chấp";
 }
 
 <section class="overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
@@ -9,19 +9,19 @@
         <table class="min-w-full text-sm">
             <thead class="bg-secondary/10">
                 <tr>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Request</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Category</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Creator</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Helper</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Created</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Action</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Yêu cầu</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Danh mục</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Người đăng</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Người nhận</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Ngày tạo</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Thao tác</th>
                 </tr>
             </thead>
             <tbody>
             @if (Model.Disputes.Count == 0)
             {
                 <tr>
-                    <td colspan="6" class="px-4 py-8 text-center text-text/70">No active disputes.</td>
+                    <td colspan="6" class="px-4 py-8 text-center text-text/70">Không có tranh chấp nào cần xử lý.</td>
                 </tr>
             }
             else
@@ -38,7 +38,7 @@
                         <td class="px-4 py-3">@(item.Helper is null ? "-" : $"{item.Helper.FirstName} {item.Helper.LastName}")</td>
                         <td class="px-4 py-3 font-mono text-xs">@item.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
                         <td class="px-4 py-3">
-                            <a asp-page="/Admin/Disputes/Resolve" asp-route-id="@item.Id" class="rounded-md border border-danger/40 px-2 py-1 text-xs font-semibold text-danger hover:bg-danger/10">Resolve</a>
+                            <a asp-page="/Admin/Disputes/Resolve" asp-route-id="@item.Id" class="rounded-md border border-danger/40 px-2 py-1 text-xs font-semibold text-danger hover:bg-danger/10">Xử lý</a>
                         </td>
                     </tr>
                 }

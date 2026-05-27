@@ -1,17 +1,17 @@
 @page
 @model time_banking.Pages.Requests.IndexModel
 @{
-    ViewData["Title"] = "Duyệt các yêu cầu";
+    ViewData["Title"] = "Danh sách yêu cầu";
 }
 
 <section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
     <div class="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-            <p class="font-mono text-sm text-primary">BẢNG CÔNG VIỆC CỘNG ĐỒNG</p>
-            <h1 class="mt-2 font-display text-3xl font-bold text-secondary">Yêu cầu đang cần hỗ trợ</h1>
-            <p class="mt-2 text-sm text-text/75">Tìm cách giúp đỡ người khác và tích lũy giờ hỗ trợ bằng cách hoàn thành yêu cầu.</p>
+            <p class="font-mono text-sm text-primary">CỘNG ĐỒNG TIMEBANKING</p>
+            <h1 class="mt-2 font-display text-3xl font-bold text-secondary">Các công việc đang cần người hỗ trợ</h1>
+            <p class="mt-2 text-sm text-text/75">Đóng góp thời gian để giúp đỡ cộng đồng và tích lũy số dư thời gian cho bản thân.</p>
         </div>
-        <p class="text-sm font-semibold text-text/70">Tìm thấy @Model.TotalCount yêu cầu</p>
+        <p class="text-sm font-semibold text-text/70">Đang có @Model.TotalCount yêu cầu</p>
     </div>
 
     <form method="get" class="mt-6 grid gap-3 md:grid-cols-4">
@@ -48,8 +48,8 @@
         </div>
 
         <div class="md:col-span-4 flex justify-end gap-2">
-            <a asp-page="/Requests/Index" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary">Đặt lại</a>
-            <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Áp dụng</button>
+            <a asp-page="/Requests/Index" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary">Xóa bộ lọc</a>
+            <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Lọc dữ liệu</button>
         </div>
     </form>
 </section>
@@ -58,8 +58,8 @@
 {
     <section class="mt-6">
         @{
-            ViewData["Title"] = "Không tìm thấy yêu cầu phù hợp";
-            ViewData["Message"] = "Hãy thử thay đổi bộ lọc tìm kiếm hoặc quay lại sau nhé.";
+            ViewData["Title"] = "Chưa có yêu cầu nào phù hợp";
+            ViewData["Message"] = "Vui lòng thử từ khóa khác hoặc quay lại sau.";
             ViewData["Icon"] = "search-x";
         }
         <partial name="_EmptyState" />
@@ -79,11 +79,11 @@ else
                 <p class="mt-2 text-sm text-text/75 line-clamp-3">@request.Description</p>
 
                 <dl class="mt-4 space-y-2 text-sm">
-                    <div class="flex justify-between"><dt class="text-text/60">Danh mục</dt><dd class="font-semibold">@request.Category.Name</dd></div>
-                    <div class="flex justify-between"><dt class="text-text/60">Số giờ yêu cầu</dt><dd class="font-semibold">@request.RequiredHours.ToString("0.##") giờ</dd></div>
+                    <div class="flex justify-between"><dt class="text-text/60">Category</dt><dd class="font-semibold">@request.Category.Name</dd></div>
+                    <div class="flex justify-between"><dt class="text-text/60">Ngân sách thời gian</dt><dd class="font-semibold text-primary">@request.RequiredHours.ToString("0.##")h</dd></div>
                     <div class="flex justify-between"><dt class="text-text/60">Người đăng</dt><dd class="font-semibold">@request.Creator.FirstName @request.Creator.LastName</dd></div>
-                    <div class="flex justify-between"><dt class="text-text/60">Đánh giá người tạo</dt><dd class="font-semibold">@(request.Creator.ReceivedRatings.Any() ? request.Creator.ReceivedRatings.Average(x => x.Score).ToString("0.0") : "Chưa có")</dd></div>
-                    <div class="flex justify-between"><dt class="text-text/60">Ngày đăng</dt><dd class="font-semibold">@request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
+                    <div class="flex justify-between"><dt class="text-text/60">Uy tín người đăng</dt><dd class="font-semibold">@(request.Creator.ReceivedRatings.Any() ? request.Creator.ReceivedRatings.Average(x => x.Score).ToString("0.0") : "Chưa có sao")</dd></div>
+                    <div class="flex justify-between"><dt class="text-text/60">Đã đăng lúc</dt><dd class="font-semibold">@request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd></div>
                 </dl>
 
                 <div class="mt-4">

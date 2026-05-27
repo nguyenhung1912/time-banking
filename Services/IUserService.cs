@@ -1,4 +1,4 @@
-﻿using time_banking.Models;
+using time_banking.Models;
 using time_banking.Models.Enums;
 
 namespace time_banking.Services;
@@ -23,9 +23,7 @@ public sealed class UserDashboardStatsDto
     public required int OpenRequestsCreated { get; init; }
     public required int InProgressRequestsCreated { get; init; }
     public required int CompletedRequestsCreated { get; init; }
-    public required int OpenTasksAccepted { get; init; }
-    public required int InProgressTasksAccepted { get; init; }
-    public required int CompletedTasksAccepted { get; init; }
+    public required int TasksHelpedTotal { get; init; }
 }
 
 public sealed class UserSearchFilter

@@ -67,7 +67,7 @@
                             <section class="py-16 max-w-6xl mx-auto px-6">
                                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
                                     <div class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
-                                        <p class="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-2">Cộng đồng</p>
+                                        <p class="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-2">Cộng đồng mọi người</p>
                                         <p class="text-5xl font-display font-black text-secondary">1,200+</p>
                                     </div>
                                     <div class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
@@ -144,11 +144,6 @@
                                                     @Model.Profile.User.AvailableHours.ToString("0.##")</p>
                                                 </div>
                                                 <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
-                                                    <p class="text-sm font-bold text-text/70 mb-2">Đang ký quỹ</p>
-                                                    <p class="text-4xl font-display font-black text-secondary">@Model.Profile.User.FrozenHours.ToString("0.##")
-                                                    </p>
-                                                </div>
-                                                <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
                                                     <p class="text-sm font-bold text-text/70 mb-2">Yêu cầu đã đăng</p>
                                                     <p class="text-4xl font-display font-black text-secondary">@Model.TasksCreatedTotal</p>
                                                 </div>
@@ -159,56 +154,7 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="grid lg:grid-cols-3 gap-8">
-                                                    <!-- Main Content: Recent Activity -->
-                                                    <div class="lg:col-span-2">
-                                                        <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
-                                                            <h2 class="text-xl font-display font-bold text-secondary mb-6">
-                                                                Nhật ký giao dịch ví thời gian
-                                                            </h2>
-
-                                                            @if (Model.RecentActivity.Count == 0)
-                                                            {
-                                                                <div
-                                                                    class="rounded-xl border-2 border-dashed border-secondary/30 bg-surface py-12 text-center text-text/60">
-                                                                    <p class="font-bold text-secondary mb-1">Tài khoản chưa ghi nhận hoạt động nào.</p>
-                                                                    <p class="text-sm">Đăng yêu cầu dịch vụ hoặc duyệt tìm một việc để thực hiện nhé!</p>
-                                                                </div>
-                                                            }
-                                                            else
-                                                            {
-                                                                <div class="space-y-4">
-                                                                    @foreach (var item in Model.RecentActivity)
-                                                                    {
-                                                                        <div
-                                                                            class="rounded-xl border-2 border-secondary/20 bg-surface p-4 shadow-[4px_4px_0_0_#2C40A7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                                            <div>
-                                                                                <p class="font-bold text-secondary text-sm mb-1">@item.Description</p>
-                                                                                <div class="flex items-center gap-3 text-xs font-semibold text-text/60 font-mono">
-                                                                                    <span>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
-                                                                                    <span>•</span>
-                                                                                    <span>Số dư sau: @item.BalanceAfter.ToString("0.##")h</span>
-                                                                                </div>
-                                                                            </div>
-                                                                            <div class="font-mono font-bold text-right text-sm">
-                                                                                @if (item.Hours > 0)
-                                                                                {
-                                                                                    <span
-                                                                                    class="rounded-md border border-secondary bg-success/20 px-2 py-1 text-success">+@item.Hours.ToString("0.##")</span>
-                                                                                }
-                                                                                else
-                                                                                {
-                                                                                    <span
-                                                                                    class="rounded-md border border-secondary bg-danger/20 px-2 py-1 text-danger">@item.Hours.ToString("0.##")</span>
-                                                                                }
-                                                                            </div>
-                                                                        </div>
-                                                                    }
-                                                                </div>
-                                                            }
-                                                        </div>
-                                                    </div>
-
+                                                <div class="gap-8">
                                                     <!-- Sidebar: Stats & Actions -->
                                                     <div class="space-y-6">
                                                         <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">

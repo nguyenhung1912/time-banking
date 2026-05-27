@@ -44,7 +44,7 @@ public class IndexModel : PageModel
         Stats = await _userService.GetUserDashboardStats(user.Id);
 
         TasksCreatedTotal = Stats.OpenRequestsCreated + Stats.InProgressRequestsCreated + Stats.CompletedRequestsCreated;
-        TasksHelpedTotal = Stats.OpenTasksAccepted + Stats.InProgressTasksAccepted + Stats.CompletedTasksAccepted;
+        TasksHelpedTotal = Stats.TasksHelpedTotal;
 
         RecentActivity = await _dbContext.TransactionHistories
             .AsNoTracking()

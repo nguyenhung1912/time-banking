@@ -125,6 +125,7 @@ public class ResolveModel : PageModel
 
         LedgerEntries = await _dbContext.TransactionHistories
             .AsNoTracking()
+            .Include(x => x.User)
             .Where(x => x.RequestId == Id)
             .OrderByDescending(x => x.CreatedAt)
             .ToListAsync(cancellationToken);

@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
 using time_banking.Models.Enums;
 
@@ -55,16 +55,8 @@ public class UserService : IUserService
             x => x.CreatorId == userId && x.Status == RequestStatus.Completed,
             cancellationToken);
 
-        var openAccepted = await _dbContext.ServiceRequests.CountAsync(
-            x => x.HelperId == userId && x.Status == RequestStatus.Open,
-            cancellationToken);
-
-        var inProgressAccepted = await _dbContext.ServiceRequests.CountAsync(
-            x => x.HelperId == userId && x.Status == RequestStatus.InProgress,
-            cancellationToken);
-
-        var completedAccepted = await _dbContext.ServiceRequests.CountAsync(
-            x => x.HelperId == userId && x.Status == RequestStatus.Completed,
+        var tasksHelpedTotal = await _dbContext.ServiceRequests.CountAsync(
+            x => x.HelperId == userId,
             cancellationToken);
 
         return new UserDashboardStatsDto
@@ -72,9 +64,7 @@ public class UserService : IUserService
             OpenRequestsCreated = openCreated,
             InProgressRequestsCreated = inProgressCreated,
             CompletedRequestsCreated = completedCreated,
-            OpenTasksAccepted = openAccepted,
-            InProgressTasksAccepted = inProgressAccepted,
-            CompletedTasksAccepted = completedAccepted
+            TasksHelpedTotal = tasksHelpedTotal
         };
     }
 

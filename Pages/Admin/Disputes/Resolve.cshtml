@@ -86,7 +86,7 @@
                 {
                     <tr class="border-t border-secondary/10">
                         <td class="px-4 py-3 font-mono text-xs">@row.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
-                        <td class="px-4 py-3 font-mono text-xs">@row.UserId</td>
+                        <td class="px-4 py-3 text-sm font-semibold">@row.User.FirstName @row.User.LastName</td>
                         <td class="px-4 py-3">@row.Type</td>
                         <td class="px-4 py-3">@row.Hours.ToString("0.##")</td>
                         <td class="px-4 py-3">@row.BalanceBefore.ToString("0.##")</td>

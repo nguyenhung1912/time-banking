@@ -56,16 +56,22 @@ public class LoginModel : PageModel
                 return LocalRedirect(ReturnUrl);
             }
 
+            var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email);
+            if (user != null && await _signInManager.UserManager.IsInRoleAsync(user, "Admin"))
+            {
+                return RedirectToPage("/Admin/Index");
+            }
+
             return RedirectToPage("/Index");
         }
 
         if (signInResult.IsLockedOut)
         {
-            ModelState.AddModelError(string.Empty, "Your account is locked. Please try again later.");
+            ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị khóa tạm thời. Thử lại sau nhé!");
             return Page();
         }
 
-        ModelState.AddModelError(string.Empty, "Invalid login attempt.");
+        ModelState.AddModelError(string.Empty, "Sai thông tin đăng nhập.");
         return Page();
     }
 

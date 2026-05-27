@@ -38,10 +38,10 @@ public class RequestService : IRequestService
             throw new InvalidOperationException("Insufficient available hours for escrow hold.");
         }
 
-        var categoryExists = await _dbContext.Categories.AnyAsync(x => x.Id == categoryId && x.IsActive, cancellationToken);
+        var categoryExists = await _dbContext.Categories.AnyAsync(x => x.Id == categoryId, cancellationToken);
         if (!categoryExists)
         {
-            throw new InvalidOperationException("Category does not exist or is inactive.");
+            throw new InvalidOperationException("Category does not exist.");
         }
 
         var request = new ServiceRequest

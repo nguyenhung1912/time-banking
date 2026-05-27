@@ -23,24 +23,7 @@ public class IndexModel : PageModel
     {
         Categories = await _dbContext.Categories
             .AsNoTracking()
-            .OrderByDescending(x => x.IsActive)
-            .ThenBy(x => x.Name)
+            .OrderBy(x => x.Name)
             .ToListAsync(cancellationToken);
-    }
-
-    public async Task<IActionResult> OnPostDeactivateAsync(int id, CancellationToken cancellationToken)
-    {
-        var category = await _dbContext.Categories
-            .SingleOrDefaultAsync(x => x.Id == id, cancellationToken);
-
-        if (category is null)
-        {
-            return NotFound();
-        }
-
-        category.IsActive = false;
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
-        return RedirectToPage();
     }
 }

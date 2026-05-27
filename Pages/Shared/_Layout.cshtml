@@ -5,10 +5,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TimeBanking</title>
-    <style>[x-cloak] { display: none !important; }</style>
+    <style>
+            [x-cloak] {
+                display: none !important;
+            }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link
+    href="https://fonts.googleapis.com/css2?family=Overpass+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/time_banking.styles.css" asp-append-version="true" />
 </head>
@@ -19,134 +25,182 @@
 
 
 <body class="min-h-screen bg-surface text-text">
-    <div class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,rgba(242,55,161,0.12),transparent_38%),radial-gradient(circle_at_80%_20%,rgba(44,64,167,0.16),transparent_35%)]"></div>
+    <div
+        class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_20%_10%,rgba(242,55,161,0.12),transparent_38%),radial-gradient(circle_at_80%_20%,rgba(44,64,167,0.16),transparent_35%)]">
+    </div>
 
     <header class="border-b-2 border-secondary/20 bg-white/80 backdrop-blur">
         <nav class="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8" x-data="{ menuOpen: false, profileOpen: false }">
             <div class="flex items-center justify-between">
                 <a asp-page="/Index" class="font-display text-2xl font-bold text-secondary">TimeBanking</a>
 
-                <button type="button" class="rounded-md border-2 border-secondary p-2 text-secondary sm:hidden" x-on:click="menuOpen = !menuOpen" aria-label="Toggle menu">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-5 w-5">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                <button type="button" class="rounded-md border-2 border-secondary p-2 text-secondary sm:hidden"
+                        x-on:click="menuOpen = !menuOpen" aria-label="Toggle menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                         stroke="currentColor" class="h-5 w-5">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                              d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
                     </svg>
                 </button>
 
                 <div class="hidden items-center gap-6 sm:flex">
                     <a asp-page="/Index" class="text-sm font-semibold text-text hover:text-primary">Trang chủ</a>
-                    <a asp-page="/Requests/Index" class="text-sm font-semibold text-text hover:text-primary">Danh sách yêu cầu</a>
+                    <a asp-page="/Requests/Index" class="text-sm font-semibold text-text hover:text-primary">Danh sách
+                        yêu cầu</a>
 
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <a asp-page="/Requests/Create" class="text-sm font-semibold text-text hover:text-primary">Đăng yêu cầu</a>
-                        <a asp-page="/Requests/MyRequests" class="text-sm font-semibold text-text hover:text-primary">Yêu cầu của tôi</a>
-                        <a asp-page="/Requests/MyTasks" class="text-sm font-semibold text-text hover:text-primary">Công việc đã nhận</a>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a asp-page="/Requests/Create" class="text-sm font-semibold text-text hover:text-primary">Đăng yêu
+                                cầu</a>
+                                <a asp-page="/Requests/MyRequests" class="text-sm font-semibold text-text hover:text-primary">Yêu
+                                    cầu của tôi</a>
+                                    <a asp-page="/Requests/MyTasks" class="text-sm font-semibold text-text hover:text-primary">Công việc
+                                        đã nhận</a>
 
-                        <div class="relative" x-on:keydown.escape.window="profileOpen = false">
-                            @{
-                                var currentUser = await UserManager.GetUserAsync(User);
-                            }
-                            <button type="button" class="inline-flex items-center gap-2 rounded-md border-2 border-secondary bg-white px-2 py-1.5 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]" x-on:click="profileOpen = !profileOpen">
-                                @if (currentUser != null && !string.IsNullOrWhiteSpace(currentUser.AvatarUrl))
-                                {
-                                    <img src="@currentUser.AvatarUrl" alt="Avatar" class="h-6 w-6 shrink-0 rounded-full border border-secondary object-cover" />
-                                }
-                                else if (currentUser != null)
-                                {
-                                    <div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-secondary bg-primary/15 font-display text-xs font-bold text-secondary">
-                                        @((currentUser.FirstName?.FirstOrDefault().ToString() + currentUser.LastName?.FirstOrDefault().ToString()).ToUpperInvariant())
-                                    </div>
-                                }
-                                else
-                                {
-                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-4 w-4">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
-                                    </svg>
-                                }
-                                <span>@(currentUser != null ? $"{currentUser.FirstName} {currentUser.LastName}".Trim() : User.Identity.Name)</span>
-                            </button>
-                            <div x-cloak x-show="profileOpen" x-transition class="absolute right-0 mt-2 w-48 rounded-md border-2 border-secondary bg-white p-2 shadow-[6px_6px_0_0_#2C40A7]">
-                                @if (User.IsInRole("Admin"))
-                                {
-                                    <a asp-page="/Admin/Index" class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-primary hover:bg-primary/10">Trang quản trị</a>
-                                }
-                                <a asp-page="/Account/Profile" class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-text hover:bg-secondary/10">Hồ sơ cá nhân</a>
-                                <form method="post" asp-page="/Account/Logout">
-                                    @Html.AntiForgeryToken()
-                                    <button type="submit" class="w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Đăng xuất</button>
-                                </form>
-                            </div>
-                        </div>
-                    }
-                    else
-                    {
-                        <a asp-page="/Account/Login" class="text-sm font-semibold text-text hover:text-primary">Đăng nhập</a>
-                        <a asp-page="/Account/Register" class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Đăng ký</a>
-                    }
-                </div>
-            </div>
+                                        <div class="relative" x-on:keydown.escape.window="profileOpen = false">
+                                            @{
+                                                var currentUser = await UserManager.GetUserAsync(User);
+                                            }
+                                            <button type="button"
+                                                    class="inline-flex items-center gap-2 rounded-md border-2 border-secondary bg-white px-2 py-1.5 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]"
+                                                    x-on:click="profileOpen = !profileOpen">
+                                                @if (currentUser != null && !string.IsNullOrWhiteSpace(currentUser.AvatarUrl))
+                                                {
+                                                    <img src="@currentUser.AvatarUrl" alt="Avatar"
+                                                         class="h-6 w-6 shrink-0 rounded-full border border-secondary object-cover" />
+                                                }
+                                                else if (currentUser != null)
+                                                {
+                                                    <div
+                                                        class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-secondary bg-primary/15 font-display text-xs font-bold text-secondary">
+                                                        @((currentUser.FirstName?.FirstOrDefault().ToString() +
+                                                currentUser.LastName?.FirstOrDefault().ToString()).ToUpperInvariant())
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                                                         stroke="currentColor" class="h-4 w-4">
+                                                        <path stroke-linecap="round" stroke-linejoin="round"
+                                                              d="M17.982 18.725A7.488 7.488 0 0 0 12 15.75a7.488 7.488 0 0 0-5.982 2.975m11.963 0a9 9 0 1 0-11.963 0m11.963 0A8.966 8.966 0 0 1 12 21a8.966 8.966 0 0 1-5.982-2.275M15 9.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                                                    </svg>
+                                                }
+                                                <span>@(currentUser != null ? $"{currentUser.FirstName} {currentUser.LastName}".Trim() :
+                                                                                    User.Identity.Name)</span>
+                                                </button>
+                                                <div x-cloak x-show="profileOpen" x-transition
+                                                     class="absolute right-0 mt-2 w-48 rounded-md border-2 border-secondary bg-white p-2 shadow-[6px_6px_0_0_#2C40A7]">
+                                                    @if (User.IsInRole("Admin"))
+                                                    {
+                                                        <a asp-page="/Admin/Index"
+                                                           class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-primary hover:bg-primary/10">Trang
+                                                            quản trị</a>
+                                                        }
+                                                        <a asp-page="/Account/Profile"
+                                                           class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-text hover:bg-secondary/10">Hồ
+                                                            sơ cá nhân</a>
+                                                            <form method="post" asp-page="/Account/Logout">
+                                                                @Html.AntiForgeryToken()
+                                                                <button type="submit"
+                                                                        class="w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Đăng
+                                                                    xuất</button>
+                                                                </form>
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <a asp-page="/Account/Login" class="text-sm font-semibold text-text hover:text-primary">Đăng
+                                                            nhập</a>
+                                                            <a asp-page="/Account/Register"
+                                                               class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Đăng
+                                                                ký</a>
+                                                            }
+                                                        </div>
+                                                    </div>
 
-            <div x-cloak x-show="menuOpen" x-transition class="mt-4 space-y-2 border-t-2 border-secondary/10 pt-4 sm:hidden">
-                <a asp-page="/Index" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Trang chủ</a>
-                <a asp-page="/Requests/Index" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Danh sách yêu cầu</a>
-                @if (User.Identity?.IsAuthenticated == true)
-                {
-                    <a asp-page="/Requests/Create" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Đăng yêu cầu</a>
-                    <a asp-page="/Requests/MyRequests" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Yêu cầu của tôi</a>
-                    <a asp-page="/Requests/MyTasks" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Công việc đã nhận</a>
-                    @if (User.IsInRole("Admin"))
-                    {
-                        <a asp-page="/Admin/Index" class="block rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Trang quản trị</a>
-                    }
-                    <a asp-page="/Account/Profile" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Hồ sơ cá nhân</a>
-                    <form method="post" asp-page="/Account/Logout">
-                        @Html.AntiForgeryToken()
-                        <button type="submit" class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Đăng xuất</button>
-                    </form>
-                }
+                                                    <div x-cloak x-show="menuOpen" x-transition
+                                                         class="mt-4 space-y-2 border-t-2 border-secondary/10 pt-4 sm:hidden">
+                                                        <a asp-page="/Index"
+                                                           class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Trang
+                                                            chủ</a>
+                                                            <a asp-page="/Requests/Index"
+                                                               class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Danh sách
+                                                                yêu cầu</a>
+                                                                @if (User.Identity?.IsAuthenticated == true)
+                                                                {
+                                                                    <a asp-page="/Requests/Create"
+                                                                       class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Đăng yêu
+                                                                        cầu</a>
+                                                                        <a asp-page="/Requests/MyRequests"
+                                                                           class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Yêu cầu của
+                                                                            tôi</a>
+                                                                            <a asp-page="/Requests/MyTasks"
+                                                                               class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Công việc
+                                                                                đã nhận</a>
+                                                                                @if (User.IsInRole("Admin"))
+                                                                                {
+                                                                                    <a asp-page="/Admin/Index"
+                                                                                       class="block rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Trang quản
+                                                                                        trị</a>
+                                                                                    }
+                                                                                    <a asp-page="/Account/Profile"
+                                                                                       class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Hồ sơ cá
+                                                                                        nhân</a>
+                                                                                        <form method="post" asp-page="/Account/Logout">
+                                                                                            @Html.AntiForgeryToken()
+                                                                                            <button type="submit"
+                                                                                                    class="block w-full rounded-md px-3 py-2 text-left text-sm font-semibold text-danger hover:bg-danger/10">Đăng
+                                                                                                xuất</button>
+                                                                                            </form>
+                                                                                        }
                 else
-                {
-                    <a asp-page="/Account/Login" class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Đăng nhập</a>
-                    <a asp-page="/Account/Register" class="block rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Đăng ký</a>
-                }
-            </div>
-        </nav>
-    </header>
+                                                                                        {
+                                                                                            <a asp-page="/Account/Login"
+                                                                                               class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Đăng
+                                                                                                nhập</a>
+                                                                                                <a asp-page="/Account/Register"
+                                                                                                   class="block rounded-md px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/10">Đăng
+                                                                                                    ký</a>
+                                                                                                }
+                                                                                            </div>
+                                                                                        </nav>
+                                                                                    </header>
 
-    <partial name="_Toast" />
+                                                                                    <partial name="_Toast" />
 
-    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        @RenderBody()
-    </main>
+                                                                                    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+                                                                                        @RenderBody()
+                                                                                    </main>
 
-    <footer class="border-t-2 border-secondary/15 bg-white/70">
-        <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-text/70 sm:px-6 lg:px-8">
-            <p class="font-mono">© 2026 TimeBanking. Được xây dựng để trao đổi thời gian công bằng và minh bạch.</p>
-        </div>
-    </footer>
+                                                                                    <footer class="border-t-2 border-secondary/15 bg-white/70">
+                                                                                        <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-text/70 sm:px-6 lg:px-8">
+                                                                                            <p class="font-mono">© 2026 TimeBanking | Trao khoảnh khắc, nhận giá trị.</p>
+                                                                                        </div>
+                                                                                    </footer>
 
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script>
-        document.addEventListener("submit", function (event) {
-            const form = event.target;
-            if (!(form instanceof HTMLFormElement)) {
-                return;
-            }
+                                                                                    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+                                                                                    <script>
+                                                                                        document.addEventListener("submit", function (event) {
+                                                                                        const form = event.target;
+                                                                                        if (!(form instanceof HTMLFormElement)) {
+                                                                                        return;
+                                                                                        }
 
-            const submitButton = form.querySelector("button[type='submit']");
-            if (!(submitButton instanceof HTMLButtonElement) || submitButton.disabled) {
-                return;
-            }
+                                                                                        const submitButton = form.querySelector("button[type='submit']");
+                                                                                        if (!(submitButton instanceof HTMLButtonElement) || submitButton.disabled) {
+                                                                                        return;
+                                                                                        }
 
-            const originalText = submitButton.innerHTML;
-            submitButton.dataset.originalText = originalText;
-            submitButton.innerHTML = "Đang xử lý...";
-            submitButton.disabled = true;
-            submitButton.classList.add("opacity-60", "cursor-not-allowed");
-        });
-    </script>
+                                                                                        const originalText = submitButton.innerHTML;
+                                                                                        submitButton.dataset.originalText = originalText;
+                                                                                        submitButton.innerHTML = "Đang xử lý...";
+                                                                                        submitButton.disabled = true;
+                                                                                        submitButton.classList.add("opacity-60", "cursor-not-allowed");
+                                                                                        });
+                                                                                    </script>
 
-    @await RenderSectionAsync("Scripts", required: false)
-</body>
+                                                                                    @await RenderSectionAsync("Scripts", required: false)
+                                                                                </body>
 
-</html>
+                                                                            </html>

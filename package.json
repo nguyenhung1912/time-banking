@@ -6,10 +6,7 @@
     "build:css": "tailwindcss -i ./wwwroot/css/input.css -o ./wwwroot/css/site.css --minify",
     "watch:css": "tailwindcss -i ./wwwroot/css/input.css -o ./wwwroot/css/site.css --watch"
   },
-  "dependencies": {
-    "alpinejs": "^3.14.9",
-    "chart.js": "^4.5.1"
-  },
+  "dependencies": {},
   "devDependencies": {
     "autoprefixer": "^10.4.21",
     "postcss": "^8.5.6",

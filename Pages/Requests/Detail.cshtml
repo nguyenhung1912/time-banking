@@ -34,6 +34,10 @@
             <dd class="font-semibold">@Model.RequestItem.Creator.FirstName @Model.RequestItem.Creator.LastName</dd>
         </div>
         <div class="rounded-md border border-secondary/20 bg-surface p-3">
+            <dt class="text-text/60">Số điện thoại người đăng</dt>
+            <dd class="font-semibold">@(string.IsNullOrWhiteSpace(Model.RequestItem.Creator.PhoneNumber) ? "Chưa cập nhật" : Model.RequestItem.Creator.PhoneNumber)</dd>
+        </div>
+        <div class="rounded-md border border-secondary/20 bg-surface p-3">
             <dt class="text-text/60">Người nhận</dt>
             <dd class="font-semibold">@(Model.RequestItem.Helper is null ? "Chưa có người nhận" :
                                 $"{Model.RequestItem.Helper.FirstName} {Model.RequestItem.Helper.LastName}")</dd>
@@ -137,3 +141,4 @@
                                     }
                                 </section>
                             }
+

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -16,17 +17,20 @@ public class ProfileModel : PageModel
     private readonly UserManager<AppUser> _userManager;
     private readonly IUserService _userService;
     private readonly IRatingService _ratingService;
+    private readonly IAvatarStorageService _avatarStorageService;
 
     public ProfileModel(
         AppDbContext dbContext,
         UserManager<AppUser> userManager,
         IUserService userService,
-        IRatingService ratingService)
+        IRatingService ratingService,
+        IAvatarStorageService avatarStorageService)
     {
         _dbContext = dbContext;
         _userManager = userManager;
         _userService = userService;
         _ratingService = ratingService;
+        _avatarStorageService = avatarStorageService;
     }
 
     public UserProfileDto? Profile { get; private set; }
@@ -37,6 +41,9 @@ public class ProfileModel : PageModel
 
     [BindProperty]
     public EditProfileInput Input { get; set; } = new();
+
+    [BindProperty]
+    public IFormFile? AvatarFile { get; set; }
 
     public async Task<IActionResult> OnGetAsync(string? userId, CancellationToken cancellationToken)
     {
@@ -78,7 +85,22 @@ public class ProfileModel : PageModel
 
         user.FirstName = Input.FirstName.Trim();
         user.LastName = Input.LastName?.Trim() ?? string.Empty;
-        user.AvatarUrl = string.IsNullOrWhiteSpace(Input.AvatarUrl) ? null : Input.AvatarUrl.Trim();
+        user.PhoneNumber = string.IsNullOrWhiteSpace(Input.PhoneNumber) ? null : Input.PhoneNumber.Trim();
+
+        if (AvatarFile is not null)
+        {
+            try
+            {
+                var uploaded = await _avatarStorageService.UploadAvatarAsync(AvatarFile, user.Id, cancellationToken);
+                user.AvatarUrl = uploaded.Url;
+            }
+            catch (Exception ex)
+            {
+                ModelState.AddModelError(string.Empty, $"Không thể tải ảnh lên Cloudinary: {ex.Message}");
+                await LoadProfileAsync(profileUserId, cancellationToken);
+                return Page();
+            }
+        }
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
@@ -110,7 +132,7 @@ public class ProfileModel : PageModel
             {
                 FirstName = Profile.User.FirstName,
                 LastName = Profile.User.LastName,
-                AvatarUrl = Profile.User.AvatarUrl
+                PhoneNumber = Profile.User.PhoneNumber
             };
         }
     }
@@ -135,10 +157,8 @@ public class ProfileModel : PageModel
         [MaxLength(100)]
         public string? LastName { get; set; }
 
-        [Url]
-        [MaxLength(2048)]
-        public string? AvatarUrl { get; set; }
+        [Phone(ErrorMessage = "Số điện thoại không hợp lệ.")]
+        [MaxLength(20, ErrorMessage = "Số điện thoại không được vượt quá 20 ký tự.")]
+        public string? PhoneNumber { get; set; }
     }
 }
-
-

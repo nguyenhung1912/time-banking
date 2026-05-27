@@ -13,7 +13,7 @@ namespace time_banking.Pages.Admin.Requests;
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _dbContext;
-    private const int PageSize = 20;
+    private const int PageSize = 5;
 
     public IndexModel(AppDbContext dbContext)
     {

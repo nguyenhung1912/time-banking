@@ -39,7 +39,7 @@ public class DetailModel : PageModel
 
         Profile = await _userService.GetUserProfile(UserId, cancellationToken);
 
-        const int pageSize = 25;
+        const int pageSize = 5;
         var page = PageNumber < 1 ? 1 : PageNumber;
         var query = _dbContext.TransactionHistories
             .AsNoTracking()

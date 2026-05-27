@@ -7,136 +7,163 @@
 
 <section class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
     <form method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-        <select asp-for="Status" asp-items="Html.GetEnumSelectList<RequestStatus>()" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<RequestStatus>()"
+                class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
             <option value="">Tất cả trạng thái</option>
         </select>
-        <input asp-for="DateFrom" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
-        <input asp-for="DateTo" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
-        <input asp-for="UserKeyword" placeholder="Tên người đăng/người nhận" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
-        <select asp-for="IsRemoved" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
-            <option value="">Tất cả trạng thái hiển thị</option>
+        <input asp-for="DateFrom" type="date"
+               class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        <input asp-for="DateTo" type="date"
+               class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        <input asp-for="UserKeyword" placeholder="Tên người đăng/người nhận"
+               class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        <select asp-for="IsRemoved"
+                class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
+            <option value="">Tất cả trạng thái</option>
             <option value="false">Đang hiển thị</option>
             <option value="true">Đã gỡ bài</option>
         </select>
-        <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Lọc dữ liệu</button>
-    </form>
-</section>
+        <button type="submit"
+                class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Lọc
+            dữ liệu</button>
+        </form>
+    </section>
 
-<section class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
-    <div class="overflow-x-auto">
-        <table class="min-w-full text-sm">
-            <thead class="bg-secondary/10">
-                <tr>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Yêu cầu</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Trạng thái</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Thành viên</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Ngày tạo</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Kiểm duyệt</th>
-                    <th class="px-4 py-3 text-left font-semibold text-secondary">Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-            @if (Model.Requests.Count == 0)
-            {
-                <tr>
-                    <td colspan="6" class="px-4 py-8 text-center text-text/70">Không tìm thấy yêu cầu nào.</td>
-                </tr>
-            }
-            else
-            {
-                @foreach (var req in Model.Requests)
-                {
-                    <tr class="border-t border-secondary/10">
-                        <td class="px-4 py-3">
-                            <p class="font-semibold text-text">#@req.Id @req.Title</p>
-                            <p class="text-xs text-text/70">@req.Category.Name | @req.RequiredHours.ToString("0.##")h</p>
-                        </td>
-                        <td class="px-4 py-3">@req.Status</td>
-                        <td class="px-4 py-3 text-xs">
-                            <p><span class="font-semibold">Người đăng:</span> @req.Creator.FirstName @req.Creator.LastName</p>
-                            <p><span class="font-semibold">Người nhận:</span> @(req.Helper is null ? "-" : $"{req.Helper.FirstName} {req.Helper.LastName}")</p>
-                        </td>
-                        <td class="px-4 py-3 text-xs font-mono">@req.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
-                        <td class="px-4 py-3">
-                            @if (req.IsRemoved)
-                            {
-                                <span class="rounded-full border border-danger/40 bg-danger/10 px-2 py-1 text-xs font-semibold text-danger">Đã gỡ</span>
-                                <p class="mt-1 max-w-xs text-xs text-text/70">@req.RemovedReason</p>
-                            }
-                            else
-                            {
-                                <span class="rounded-full border border-success/40 bg-success/10 px-2 py-1 text-xs font-semibold text-success">Đang hiển thị</span>
-                            }
-                        </td>
-                        <td class="px-4 py-3">
-                            <div class="flex flex-wrap gap-2">
-                                <a asp-page="/Requests/Detail" asp-route-id="@req.Id" class="rounded-md border border-secondary/40 px-2 py-1 text-xs font-semibold text-secondary hover:bg-secondary/10">Chi tiết</a>
-                                @if (!req.IsRemoved)
-                                {
-                                    <button
-                                        type="button"
-                                        class="rounded-md border border-danger/40 px-2 py-1 text-xs font-semibold text-danger hover:bg-danger/10"
-                                        onclick="openRemoveModal(@req.Id)">
-                                        Gỡ bài
-                                    </button>
-                                }
-                            </div>
-                        </td>
+    <section class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-secondary/10">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Yêu cầu</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Trạng thái</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Thành viên</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Ngày tạo</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Kiểm duyệt</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Thao tác</th>
                     </tr>
-                }
-            }
-            </tbody>
-        </table>
-    </div>
-</section>
+                </thead>
+                <tbody>
+                    @if (Model.Requests.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="6" class="px-4 py-8 text-center text-text/70">Không tìm thấy yêu cầu nào.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var req in Model.Requests)
+                        {
+                            <tr class="border-t border-secondary/10">
+                                <td class="px-4 py-3">
+                                    <p class="font-semibold text-text">#@req.Id @req.Title</p>
+                                    <p class="text-xs text-text/70">@req.Category.Name | @req.RequiredHours.ToString("0.##")h</p>
+                                </td>
+                                <td class="px-4 py-3">@req.Status</td>
+                                <td class="px-4 py-3 text-xs">
+                                    <p><span class="font-semibold">Người đăng:</span> @req.Creator.FirstName @req.Creator.LastName
+                                    </p>
+                                    <p><span class="font-semibold">Người nhận:</span> @(req.Helper is null ? "-" :
+                                                                    $"{req.Helper.FirstName} {req.Helper.LastName}")</p>
+                                    </td>
+                                    <td class="px-4 py-3 text-xs font-mono">@req.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td class="px-4 py-3">
+                                        @if (req.IsRemoved)
+                                        {
+                                            <span
+                                                class="rounded-full border border-danger/40 bg-danger/10 px-2 py-1 text-xs font-semibold text-danger">Đã
+                                                gỡ</span>
+                                                <p class="mt-1 max-w-xs text-xs text-text/70">@req.RemovedReason</p>
+                                            }
+                            else
+                                            {
+                                                <span
+                                                    class="rounded-full border border-success/40 bg-success/10 px-2 py-1 text-xs font-semibold text-success">Đang
+                                                    hiển thị</span>
+                                                }
+                                            </td>
+                                            <td class="px-4 py-3">
+                                                <div class="flex flex-wrap gap-2">
+                                                    <a asp-page="/Requests/Detail" asp-route-id="@req.Id"
+                                                       class="rounded-md border border-secondary/40 px-2 py-1 text-xs font-semibold text-secondary hover:bg-secondary/10">Chi
+                                                        tiết</a>
+                                                        @if (!req.IsRemoved)
+                                                        {
+                                                            <button type="button"
+                                                                    class="rounded-md border border-danger/40 px-2 py-1 text-xs font-semibold text-danger hover:bg-danger/10"
+                                                                    onclick="openRemoveModal(@req.Id)">
+                                                                Gỡ bài
+                                                            </button>
+                                                        }
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
 
-<section class="mt-4 flex items-center justify-between text-sm">
-    <p class="text-text/70">Trang @Model.PageNumber / @Model.TotalPages (Tổng cộng @Model.TotalCount yêu cầu)</p>
-    <div class="flex items-center gap-2">
-        @if (Model.PageNumber > 1)
-        {
-            <a asp-page="/Admin/Requests/Index" asp-route-Status="@Model.Status" asp-route-DateFrom="@Model.DateFrom" asp-route-DateTo="@Model.DateTo" asp-route-UserKeyword="@Model.UserKeyword" asp-route-IsRemoved="@Model.IsRemoved" asp-route-PageNumber="@(Model.PageNumber - 1)" class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang trước</a>
-        }
-        @if (Model.PageNumber < Model.TotalPages)
-        {
-            <a asp-page="/Admin/Requests/Index" asp-route-Status="@Model.Status" asp-route-DateFrom="@Model.DateFrom" asp-route-DateTo="@Model.DateTo" asp-route-UserKeyword="@Model.UserKeyword" asp-route-IsRemoved="@Model.IsRemoved" asp-route-PageNumber="@(Model.PageNumber + 1)" class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang sau</a>
-        }
-    </div>
-</section>
+                    <section class="mt-4 flex items-center justify-between text-sm">
+                        <p class="text-text/70">Trang @Model.PageNumber / @Model.TotalPages (Tổng cộng @Model.TotalCount yêu cầu)</p>
+                        <div class="flex items-center gap-2">
+                            @if (Model.PageNumber > 1)
+                            {
+                                <a asp-page="/Admin/Requests/Index" asp-route-Status="@Model.Status" asp-route-DateFrom="@Model.DateFrom"
+                                   asp-route-DateTo="@Model.DateTo" asp-route-UserKeyword="@Model.UserKeyword"
+                                   asp-route-IsRemoved="@Model.IsRemoved" asp-route-PageNumber="@(Model.PageNumber - 1)"
+                                   class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang
+                                    trước</a>
+                                }
+                                @if (Model.PageNumber < Model.TotalPages)
+                                {
+                                    <a asp-page="/Admin/Requests/Index" asp-route-Status="@Model.Status" asp-route-DateFrom="@Model.DateFrom"
+                                       asp-route-DateTo="@Model.DateTo" asp-route-UserKeyword="@Model.UserKeyword"
+                                       asp-route-IsRemoved="@Model.IsRemoved" asp-route-PageNumber="@(Model.PageNumber + 1)"
+                                       class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang
+                                        sau</a>
+                                    }
+                                </div>
+                            </section>
 
-<dialog id="removeModal" class="w-full max-w-md rounded-xl border-2 border-secondary p-0 shadow-[10px_10px_0_0_#2C40A7]">
-    <form method="post" asp-page-handler="Remove" class="p-5">
-        <input type="hidden" asp-for="Status" />
-        <input type="hidden" asp-for="DateFrom" />
-        <input type="hidden" asp-for="DateTo" />
-        <input type="hidden" asp-for="UserKeyword" />
-        <input type="hidden" asp-for="IsRemoved" />
-        <input type="hidden" asp-for="PageNumber" />
-        <input type="hidden" asp-for="Input.RequestId" id="removeRequestId" />
+                            <dialog id="removeModal"
+                                    class="w-full max-w-md rounded-xl border-2 border-secondary p-0 shadow-[10px_10px_0_0_#2C40A7]">
+                                <form method="post" asp-page-handler="Remove" class="p-5">
+                                    <input type="hidden" asp-for="Status" />
+                                    <input type="hidden" asp-for="DateFrom" />
+                                    <input type="hidden" asp-for="DateTo" />
+                                    <input type="hidden" asp-for="UserKeyword" />
+                                    <input type="hidden" asp-for="IsRemoved" />
+                                    <input type="hidden" asp-for="PageNumber" />
+                                    <input type="hidden" asp-for="Input.RequestId" id="removeRequestId" />
 
-        <h2 class="font-display text-xl font-bold text-secondary">Gỡ bài đăng</h2>
-        <p class="mt-1 text-sm text-text/70">Bài đăng sẽ bị gỡ khỏi trang chủ (không xóa hẳn khỏi database).</p>
+                                    <h2 class="font-display text-xl font-bold text-secondary">Gỡ bài đăng</h2>
+                                    <p class="mt-1 text-sm text-text/70">Bài đăng sẽ bị gỡ khỏi trang chủ (không xóa hẳn khỏi database).</p>
 
-        <div class="mt-3">
-            <label asp-for="Input.Reason" class="mb-1 block text-sm font-semibold text-text">Lý do gỡ bài</label>
-            <textarea asp-for="Input.Reason" rows="3" class="w-full rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none"></textarea>
-            <span asp-validation-for="Input.Reason" class="text-sm text-danger"></span>
-        </div>
+                                    <div class="mt-3">
+                                        <label asp-for="Input.Reason" class="mb-1 block text-sm font-semibold text-text">Lý do gỡ bài</label>
+                                        <textarea asp-for="Input.Reason" rows="3"
+                                                  class="w-full rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none"></textarea>
+                                        <span asp-validation-for="Input.Reason" class="text-sm text-danger"></span>
+                                    </div>
 
-        <div class="mt-4 flex items-center justify-end gap-2">
-            <button type="button" onclick="document.getElementById('removeModal').close();" class="rounded-md border border-secondary/40 px-3 py-2 text-sm font-semibold text-secondary">Hủy</button>
-            <button type="submit" class="rounded-md border-2 border-danger bg-danger px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Xác nhận gỡ</button>
-        </div>
-    </form>
-</dialog>
+                                    <div class="mt-4 flex items-center justify-end gap-2">
+                                        <button type="button" onclick="document.getElementById('removeModal').close();"
+                                                class="rounded-md border-2 border-secondary bg-white px-3 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7] hover:bg-surface transition-all">Hủy</button>
+                                        <button type="submit"
+                                                class="rounded-md border-2 border-danger bg-danger px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Xác
+                                            nhận gỡ</button>
+                                        </div>
+                                    </form>
+                                </dialog>
 
-@section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-    <script>
-        function openRemoveModal(requestId) {
-            document.getElementById("removeRequestId").value = requestId;
-            document.getElementById("removeModal").showModal();
-        }
-    </script>
-}
+                                @section Scripts {
+                                    <partial name="_ValidationScriptsPartial" />
+                                    <script>
+                                        function openRemoveModal(requestId) {
+                                            document.getElementById("removeRequestId").value = requestId;
+                                            document.getElementById("removeModal").showModal();
+                                        }
+                                    </script>
+                                }
 

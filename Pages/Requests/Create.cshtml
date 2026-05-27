@@ -61,7 +61,7 @@
         </div>
 
         <div class="flex justify-end gap-2">
-            <a asp-page="/Requests/Index" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary">Hủy</a>
+            <a asp-page="/Requests/Index" class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7] hover:bg-surface transition-all">Hủy</a>
             <button type="submit" :disabled="submitting" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7] disabled:opacity-60">
                 <span x-show="!submitting">Đăng yêu cầu</span>
                 <span x-show="submitting">Đang xử lý...</span>

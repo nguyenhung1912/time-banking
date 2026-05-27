@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
 using time_banking.Models;
 using time_banking.Models.Enums;
@@ -42,7 +42,7 @@ public class TransactionService : ITransactionService
             Hours = hours,
             BalanceBefore = before,
             BalanceAfter = user.AvailableHours,
-            Description = $"Escrow hold for request #{requestId}.",
+            Description = $"Tạm giữ cho yêu cầu #{requestId}.",
             CreatedAt = DateTime.UtcNow
         });
 
@@ -77,7 +77,7 @@ public class TransactionService : ITransactionService
             Hours = hours,
             BalanceBefore = before,
             BalanceAfter = user.AvailableHours,
-            Description = $"Escrow refund for request #{requestId}.",
+            Description = $"Hoàn trả từ yêu cầu #{requestId}.",
             CreatedAt = DateTime.UtcNow
         });
 
@@ -122,7 +122,7 @@ public class TransactionService : ITransactionService
             Hours = hours,
             BalanceBefore = creatorBefore,
             BalanceAfter = creator.AvailableHours,
-            Description = $"Payment transfer sent for request #{request.Id}.",
+            Description = $"Chuyển thanh toán cho yêu cầu #{request.Id}.",
             CreatedAt = DateTime.UtcNow
         });
 
@@ -134,7 +134,7 @@ public class TransactionService : ITransactionService
             Hours = hours,
             BalanceBefore = helperBefore,
             BalanceAfter = helper.AvailableHours,
-            Description = $"Payment transfer received for request #{request.Id}.",
+            Description = $"Nhận thanh toán từ yêu cầu #{request.Id}.",
             CreatedAt = DateTime.UtcNow
         });
 
@@ -208,7 +208,7 @@ public class TransactionService : ITransactionService
             Hours = InitialBonusHours,
             BalanceBefore = before,
             BalanceAfter = user.AvailableHours,
-            Description = "Welcome bonus for new account registration.",
+            Description = "Thưởng đăng ký dành cho người dùng mới.",
             CreatedAt = DateTime.UtcNow
         });
 

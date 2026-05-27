@@ -54,18 +54,18 @@ public class DetailModel : PageModel
         {
             var parsed = Convert.FromBase64String(rowVersion);
             await _requestService.AcceptRequest(id, currentUserId, parsed);
-            SetToast("Task accepted successfully.", "success");
+            SetToast("Đã nhận công việc thành công.", "success");
         }
         catch (FormatException)
         {
-            SetToast("Invalid request version.", "danger");
+            SetToast("Phiên bản yêu cầu không hợp lệ. Vui lòng tải lại trang.", "danger");
         }
         catch (InvalidOperationException ex)
         {
             if (ex.Message.Contains("already modified", StringComparison.OrdinalIgnoreCase) ||
                 ex.Message.Contains("already accepted", StringComparison.OrdinalIgnoreCase))
             {
-                SetToast("Task already taken.", "warning");
+                SetToast("Công việc này đã có người nhận.", "warning");
             }
             else
             {
@@ -91,7 +91,7 @@ public class DetailModel : PageModel
         try
         {
             await _requestService.CancelRequest(id, currentUserId);
-            SetToast("Request canceled.", "success");
+            SetToast("Đã hủy yêu cầu.", "success");
         }
         catch (UnauthorizedAccessException)
         {
@@ -116,7 +116,7 @@ public class DetailModel : PageModel
         try
         {
             await _requestService.ReportCompletion(id, currentUserId);
-            SetToast("Marked as finished. Waiting for creator confirmation.", "success");
+            SetToast("Đã đánh dấu hoàn thành. Đang chờ người đăng xác nhận.", "success");
         }
         catch (UnauthorizedAccessException)
         {
@@ -141,7 +141,7 @@ public class DetailModel : PageModel
         try
         {
             await _requestService.ConfirmCompletion(id, currentUserId);
-            SetToast("Completion confirmed. Hours transferred.", "success");
+            SetToast("Đã xác nhận hoàn thành. Số giờ đã được chuyển.", "success");
         }
         catch (UnauthorizedAccessException)
         {
@@ -166,7 +166,7 @@ public class DetailModel : PageModel
         try
         {
             await _requestService.DisputeRequest(id, currentUserId);
-            SetToast("Request moved to dispute.", "warning");
+            SetToast("Yêu cầu đã được chuyển sang trạng thái tranh chấp.", "warning");
         }
         catch (UnauthorizedAccessException)
         {

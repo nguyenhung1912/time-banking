@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Chi tiết thành viên";
     var user = Model.Profile?.User;
-    const int pageSize = 25;
+    const int pageSize = 5;
     var totalPages = Model.TotalTransactions == 0 ? 1 : (int)Math.Ceiling((double)Model.TotalTransactions / pageSize);
 }
 

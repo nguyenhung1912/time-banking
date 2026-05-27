@@ -87,7 +87,7 @@ public class RateModel : PageModel
         try
         {
             await _ratingService.SubmitRating(id, currentUser.Id, Input.Score, Input.Comment);
-            TempData["Toast.Message"] = "Rating submitted successfully.";
+            TempData["Toast.Message"] = "Gửi đánh giá thành công.";
             TempData["Toast.Type"] = "success";
             return RedirectToPage("/Requests/Detail", new { id });
         }

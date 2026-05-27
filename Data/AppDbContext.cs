@@ -129,7 +129,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
                 Hours = initialBonusHours,
                 BalanceBefore = before,
                 BalanceAfter = user.AvailableHours,
-                Description = "Welcome bonus for new account registration.",
+                Description = "Thưởng đăng ký dành cho người dùng mới.",
                 CreatedAt = DateTime.UtcNow
             });
         }

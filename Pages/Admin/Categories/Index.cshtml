@@ -43,3 +43,17 @@
         </table>
     </div>
 </section>
+
+<section class="mt-4 flex items-center justify-between text-sm">
+    <p class="text-text/70">Trang @Model.PageNumber / @Model.TotalPages (Tổng cộng @Model.TotalCount danh mục)</p>
+    <div class="flex items-center gap-2">
+        @if (Model.PageNumber > 1)
+        {
+            <a asp-page="/Admin/Categories/Index" asp-route-PageNumber="@(Model.PageNumber - 1)" class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang trước</a>
+        }
+        @if (Model.PageNumber < Model.TotalPages)
+        {
+            <a asp-page="/Admin/Categories/Index" asp-route-PageNumber="@(Model.PageNumber + 1)" class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang sau</a>
+        }
+    </div>
+</section>

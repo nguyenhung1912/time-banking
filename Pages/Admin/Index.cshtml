@@ -10,14 +10,14 @@
 
 <section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
     <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-        <p class="text-sm font-semibold text-text/70">Tổng thành viên</p>
+        <p class="text-sm font-semibold text-text/70">Số lượng người dùng</p>
         <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.TotalUsers</p>
     </article>
     <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
         <p class="text-sm font-semibold text-text/70">Tổng yêu cầu dịch vụ</p>
         <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.TotalRequests</p>
     </article>
-    <article class="rounded-xl border-2 border-danger bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
+    <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
         <p class="text-sm font-semibold text-text/70">Tranh chấp cần xử lý</p>
         <p class="mt-2 font-display text-3xl font-bold text-danger">@Model.ActiveDisputes</p>
     </article>
@@ -35,58 +35,45 @@
     </article>
 </section>
 
-<section class="mt-6 rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-    <h2 class="font-display text-xl font-bold text-secondary">Truy cập nhanh</h2>
-    <div class="mt-4 flex flex-wrap gap-3">
-        <a asp-page="/Admin/Disputes/Index"
-           class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Quản
-            lý tranh chấp</a>
-            <a asp-page="/Admin/Users/Index"
-               class="rounded-md border-2 border-secondary px-4 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Quản
-                lý thành viên</a>
-                <a asp-page="/Admin/Requests/Index"
-                   class="rounded-md border-2 border-secondary px-4 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Quản
-                    lý yêu cầu</a>
-                </div>
-            </section>
 
-            @section Scripts {
-                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-                <script>
-                    const labels = @Html.Raw(labelsJson);
-                    const requestData = @Html.Raw(requestsJson);
-                    const transactionData = @Html.Raw(transactionsJson);
 
-                    new Chart(document.getElementById("requestsChart"), {
-                    type: "line",
-                    data: {
-                    labels,
-                    datasets: [{
-                    label: "Số yêu cầu",
-                    data: requestData,
-                    borderColor: "#F237A1",
-                    backgroundColor: "rgba(242,55,161,0.18)",
-                    fill: true,
-                    tension: 0.3
-                    }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: true }
-                    });
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const labels = @Html.Raw(labelsJson);
+        const requestData = @Html.Raw(requestsJson);
+        const transactionData = @Html.Raw(transactionsJson);
 
-                    new Chart(document.getElementById("transactionsChart"), {
-                    type: "bar",
-                    data: {
-                    labels,
-                    datasets: [{
-                    label: "Số giờ",
-                    data: transactionData,
-                    backgroundColor: "#2C40A7"
-                    }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: true }
-                    });
-                </script>
-            }
+        new Chart(document.getElementById("requestsChart"), {
+        type: "line",
+        data: {
+        labels,
+        datasets: [{
+        label: "Số yêu cầu",
+        data: requestData,
+        borderColor: "#F237A1",
+        backgroundColor: "rgba(242,55,161,0.18)",
+        fill: true,
+        tension: 0.3
+        }]
+        },
+        options: { responsive: true, maintainAspectRatio: true }
+        });
+
+        new Chart(document.getElementById("transactionsChart"), {
+        type: "bar",
+        data: {
+        labels,
+        datasets: [{
+        label: "Số giờ",
+        data: transactionData,
+        backgroundColor: "#2C40A7"
+        }]
+        },
+        options: { responsive: true, maintainAspectRatio: true }
+        });
+    </script>
+}
 
 
 

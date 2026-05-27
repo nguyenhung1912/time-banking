@@ -44,8 +44,8 @@ public class LoginModel : PageModel
         }
 
         var signInResult = await _signInManager.PasswordSignInAsync(
-            Input.Email,
-            Input.Password,
+            Input.Email!,
+            Input.Password!,
             Input.RememberMe,
             lockoutOnFailure: true);
 
@@ -56,7 +56,7 @@ public class LoginModel : PageModel
                 return LocalRedirect(ReturnUrl);
             }
 
-            var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email);
+            var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email!);
             if (user != null && await _signInManager.UserManager.IsInRoleAsync(user, "Admin"))
             {
                 return RedirectToPage("/Admin/Index");
@@ -77,8 +77,8 @@ public class LoginModel : PageModel
 
     public class InputModel
     {
-        public string Email { get; set; } = string.Empty;
-        public string Password { get; set; } = string.Empty;
+        public string? Email { get; set; }
+        public string? Password { get; set; }
         public bool RememberMe { get; set; }
     }
 }

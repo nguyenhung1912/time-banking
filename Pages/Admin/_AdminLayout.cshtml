@@ -25,35 +25,50 @@
     <div class="grid min-h-screen lg:grid-cols-[260px_1fr]">
         <aside class="relative z-20 border-r-2 border-secondary/20 bg-white/90 p-5 shadow-[4px_0_15px_rgba(44,64,167,0.03)]">
             <a asp-page="/Admin/Index" class="font-display text-2xl font-bold text-secondary">TimeBanking</a>
-            <p class="mt-1 text-xs font-mono text-text/60">Bảng điều khiển Admin</p>
+            <p class="mt-1 text-sm font-semibold text-secondary/80">Bảng điều khiển Admin</p>
+
+            @{
+                var currentPage = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+                
+                string GetNavClass(string pagePrefix, bool exactMatch = false)
+                {
+                    bool isActive = exactMatch 
+                        ? currentPage.Equals(pagePrefix, StringComparison.OrdinalIgnoreCase)
+                        : currentPage.StartsWith(pagePrefix, StringComparison.OrdinalIgnoreCase);
+
+                    var baseClass = "block rounded-md border-2 border-secondary px-4 py-2 text-sm font-semibold transition-all ";
+                    if (isActive)
+                    {
+                        return baseClass + "bg-secondary text-white shadow-[4px_4px_0_0_#1E2E7A] translate-y-[-2px] shadow-[6px_6px_0_0_#1E2E7A]";
+                    }
+                    else
+                    {
+                        return baseClass + "bg-white text-secondary shadow-[4px_4px_0_0_#2C40A7] hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]";
+                    }
+                }
+            }
 
             <nav class="mt-6 space-y-2">
-                <a asp-page="/Admin/Index"
-                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                <a asp-page="/Admin/Index" class="@GetNavClass("/Admin/Index", true)">
                     Bảng điều khiển
                 </a>
-                <a asp-page="/Admin/Disputes/Index"
-                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                <a asp-page="/Admin/Disputes/Index" class="@GetNavClass("/Admin/Disputes")">
                     Quản lý tranh chấp
                 </a>
-                <a asp-page="/Admin/Users/Index"
-                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                <a asp-page="/Admin/Users/Index" class="@GetNavClass("/Admin/Users")">
                     Quản lý thành viên
                 </a>
-                <a asp-page="/Admin/Categories/Index"
-                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                <a asp-page="/Admin/Categories/Index" class="@GetNavClass("/Admin/Categories")">
                     Danh mục dịch vụ
                 </a>
-                <a asp-page="/Admin/Requests/Index"
-                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                <a asp-page="/Admin/Requests/Index" class="@GetNavClass("/Admin/Requests")">
                     Quản lý yêu cầu
                 </a>
-                <a asp-page="/Admin/Transactions/Index"
-                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-secondary hover:bg-secondary/10">
+                <a asp-page="/Admin/Transactions/Index" class="@GetNavClass("/Admin/Transactions")">
                     Lịch sử giao dịch
                 </a>
                 <a asp-page="/Index"
-                   class="block rounded-md border border-secondary/20 px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">
+                   class="block rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7] hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7] transition-all mt-6">
                     Về Trang chủ
                 </a>
             </nav>

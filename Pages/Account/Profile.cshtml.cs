@@ -82,7 +82,7 @@ public class ProfileModel : PageModel
 
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        TempData["Toast.Message"] = "Profile updated successfully.";
+        TempData["Toast.Message"] = "Cập nhật hồ sơ thành công.";
         TempData["Toast.Type"] = "success";
 
         return RedirectToPage(new { userId = currentUser.Id });
@@ -128,8 +128,8 @@ public class ProfileModel : PageModel
 
     public sealed class EditProfileInput
     {
-        [Required]
-        [MaxLength(100)]
+        [Required(ErrorMessage = "Vui lòng nhập tên của bạn.")]
+        [MaxLength(100, ErrorMessage = "Tên không được vượt quá 100 ký tự.")]
         public string FirstName { get; set; } = string.Empty;
 
         [MaxLength(100)]

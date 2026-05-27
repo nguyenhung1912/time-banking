@@ -60,7 +60,7 @@ public class IndexModel : PageModel
         await _transactionService.AdjustBalance(
             Adjustment.UserId,
             Adjustment.HoursDelta,
-            $"Admin adjustment: {Adjustment.Reason.Trim()}",
+            $"Admin điều chỉnh: {Adjustment.Reason.Trim()}",
             cancellationToken);
 
         return RedirectToPage(new { Keyword, IsBanned, PageNumber });
@@ -74,7 +74,7 @@ public class IndexModel : PageModel
                 Keyword = Keyword,
                 IsBanned = IsBanned,
                 Page = PageNumber,
-                PageSize = 20
+                PageSize = 5
             },
             cancellationToken);
     }

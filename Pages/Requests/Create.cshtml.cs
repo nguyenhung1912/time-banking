@@ -94,7 +94,6 @@ public class CreateModel : PageModel
     {
         CategoryOptions = await _dbContext.Categories
             .AsNoTracking()
-            .Where(x => x.IsActive)
             .OrderBy(x => x.Name)
             .Select(x => new SelectListItem
             {

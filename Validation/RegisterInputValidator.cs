@@ -12,7 +12,6 @@ public class RegisterInputValidator : AbstractValidator<RegisterModel.InputModel
             .MaximumLength(100).WithMessage("Tên không được vượt quá 100 ký tự.");
 
         RuleFor(x => x.LastName)
-            .NotEmpty().WithMessage("Vui lòng nhập họ của bạn.")
             .MaximumLength(100).WithMessage("Họ không được vượt quá 100 ký tự.");
 
         RuleFor(x => x.Email)

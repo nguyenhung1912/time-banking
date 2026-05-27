@@ -33,10 +33,7 @@ public class CreateModel : PageModel
 
         var category = new Category
         {
-            Name = Input.Name.Trim(),
-            Description = string.IsNullOrWhiteSpace(Input.Description) ? null : Input.Description.Trim(),
-            IconName = string.IsNullOrWhiteSpace(Input.IconName) ? null : Input.IconName.Trim(),
-            IsActive = true
+            Name = Input.Name.Trim()
         };
 
         _dbContext.Categories.Add(category);
@@ -49,11 +46,5 @@ public class CreateModel : PageModel
         [Required]
         [MaxLength(100)]
         public string Name { get; set; } = string.Empty;
-
-        [MaxLength(500)]
-        public string? Description { get; set; }
-
-        [MaxLength(100)]
-        public string? IconName { get; set; }
     }
 }

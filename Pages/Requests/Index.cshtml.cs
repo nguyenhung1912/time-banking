@@ -1,7 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Data;
 using time_banking.Models;
+using time_banking.Models.Enums;
 using time_banking.Services;
 
 namespace time_banking.Pages.Requests;
@@ -38,7 +39,6 @@ public class IndexModel : PageModel
     public async Task OnGetAsync()
     {
         Categories = _dbContext.Categories
-            .Where(x => x.IsActive)
             .OrderBy(x => x.Name)
             .ToList();
 
@@ -48,7 +48,8 @@ public class IndexModel : PageModel
             CategoryId = CategoryId,
             SortBy = SortBy,
             Page = PageNumber,
-            PageSize = PageSize
+            PageSize = PageSize,
+            Status = RequestStatus.Open
         });
 
         Requests = result.Items;

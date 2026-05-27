@@ -36,9 +36,7 @@ public class EditModel : PageModel
 
         Input = new InputModel
         {
-            Name = category.Name,
-            Description = category.Description,
-            IconName = category.IconName
+            Name = category.Name
         };
 
         return Page();
@@ -60,8 +58,6 @@ public class EditModel : PageModel
         }
 
         category.Name = Input.Name.Trim();
-        category.Description = string.IsNullOrWhiteSpace(Input.Description) ? null : Input.Description.Trim();
-        category.IconName = string.IsNullOrWhiteSpace(Input.IconName) ? null : Input.IconName.Trim();
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         return RedirectToPage("/Admin/Categories/Index");
@@ -72,11 +68,5 @@ public class EditModel : PageModel
         [Required]
         [MaxLength(100)]
         public string Name { get; set; } = string.Empty;
-
-        [MaxLength(500)]
-        public string? Description { get; set; }
-
-        [MaxLength(100)]
-        public string? IconName { get; set; }
     }
 }

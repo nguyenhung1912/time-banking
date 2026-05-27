@@ -1,174 +1,70 @@
 @page
 @model IndexModel
 @{
-    ViewData["Title"] = "Trang chủ";
+    ViewData["Title"] = "Bảng điều khiển";
 }
 
-@if (!Model.IsAuthenticated)
+@if (Model.Profile is not null && Model.Stats is not null)
 {
-    <!-- Hero -->
-    <section class="py-16 md:py-24 text-center max-w-4xl mx-auto px-6">
-        <span
-            class="inline-block px-3 py-1 bg-primary text-white font-mono text-sm uppercase font-bold mb-6 tracking-widest rounded-md border-2 border-secondary shadow-[3px_3px_0_0_#2C40A7]">
-            1 Giờ = 1 Giờ
-        </span>
-        <h1 class="text-5xl md:text-7xl font-display font-black text-secondary leading-tight mb-8">
-            Trao đổi kỹ năng. <br /> Tích lũy thời gian.
-        </h1>
-        <p class="text-xl text-text/80 leading-relaxed mb-10 max-w-2xl mx-auto font-semibold">
-            TimeBanking là nền tảng giúp mọi người hỗ trợ lẫn nhau bằng cách sử dụng thời gian làm đơn vị trao đổi.
-            Giúp đỡ mọi người để tích lũy giờ, và dùng số giờ đó để yêu cầu sự trợ giúp.
-        </p>
-        <div class="flex flex-col sm:flex-row justify-center gap-4">
-            <a asp-page="/Account/Register"
-               class="rounded-xl border-2 border-secondary bg-primary px-8 py-4 text-base font-bold text-white shadow-[6px_6px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7] transition-all">
-                Tham gia ngay (Tặng 10 Giờ)
-            </a>
-            <a asp-page="/Requests/Index"
-               class="rounded-xl border-2 border-secondary bg-white px-8 py-4 text-base font-bold text-secondary shadow-[6px_6px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7] transition-all">
-                Khám phá công việc
-            </a>
+    <section class="mx-auto max-w-6xl space-y-6">
+        <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7] sm:p-7">
+            <h1 class="font-display text-3xl font-black text-secondary">
+                Chào mừng trở lại, @Model.Profile.User.FirstName!
+            </h1>
+            <p class="mt-2 text-sm text-text/75">
+                Theo dõi hoạt động và bắt đầu yêu cầu hoặc nhận việc ngay hôm nay.
+            </p>
+            <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text/60">Số giờ khả dụng</p>
+                    <p class="mt-1 font-display text-2xl font-black text-secondary">@Model.Profile.User.AvailableHours.ToString("0.##")</p>
+                </div>
+                <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text/60">Đánh giá uy tín</p>
+                    <p class="mt-1 font-display text-2xl font-black text-secondary">@Model.Profile.AverageRating.ToString("0.0")</p>
+                </div>
+                <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text/60">Yêu cầu đang mở</p>
+                    <p class="mt-1 font-display text-2xl font-black text-secondary">@Model.Stats.OpenRequestsCreated</p>
+                </div>
+                <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                    <p class="text-xs font-semibold uppercase tracking-wide text-text/60">Việc đã hỗ trợ</p>
+                    <p class="mt-1 font-display text-2xl font-black text-secondary">@Model.TasksHelpedTotal</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                <h2 class="font-display text-xl font-bold text-secondary">Thống kê hoạt động</h2>
+                <dl class="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                        <dt class="text-sm text-text/70">Yêu cầu đang mở</dt>
+                        <dd class="mt-1 font-mono text-lg font-black text-secondary">@Model.Stats.OpenRequestsCreated</dd>
+                    </div>
+                    <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                        <dt class="text-sm text-text/70">Yêu cầu đang làm</dt>
+                        <dd class="mt-1 font-mono text-lg font-black text-secondary">@Model.Stats.InProgressRequestsCreated</dd>
+                    </div>
+                    <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                        <dt class="text-sm text-text/70">Yêu cầu đã hoàn tất</dt>
+                        <dd class="mt-1 font-mono text-lg font-black text-secondary">@Model.Stats.CompletedRequestsCreated</dd>
+                    </div>
+                    <div class="rounded-md border border-secondary/20 bg-surface p-3">
+                        <dt class="text-sm text-text/70">Việc đã hỗ trợ</dt>
+                        <dd class="mt-1 font-mono text-lg font-black text-secondary">@Model.TasksHelpedTotal</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <aside class="space-y-3 rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                <a asp-page="/Requests/Create" class="block rounded-md border-2 border-primary bg-primary px-4 py-3 text-center text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
+                    Tạo yêu cầu giúp đỡ
+                </a>
+                <a asp-page="/Requests/Index" class="block rounded-md border-2 border-secondary bg-white px-4 py-3 text-center text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">
+                    Tìm việc để hỗ trợ
+                </a>
+            </aside>
         </div>
     </section>
-
-    <!-- Flow -->
-    <section class="py-16 max-w-6xl mx-auto px-6">
-        <h2 class="text-3xl font-display font-bold text-secondary text-center mb-12">Quy trình giao dịch an tâm & minh bạch
-        </h2>
-        <div class="grid md:grid-cols-3 gap-8">
-            <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
-                <div
-                    class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-md border-2 border-secondary bg-primary font-display text-xl font-black text-white shadow-[3px_3px_0_0_#2C40A7]">
-                    01</div>
-                    <h3 class="text-xl font-bold text-secondary mb-2">Đăng việc & Ký quỹ</h3>
-                    <p class="text-sm font-semibold text-text/75 leading-relaxed">Bạn đăng yêu cầu hỗ trợ. Hệ thống tự động đóng
-                        băng tạm thời số giờ tương ứng từ tài khoản của bạn vào ví ký quỹ bảo an.</p>
-                    </article>
-                    <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
-                        <div
-                            class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-md border-2 border-secondary bg-warning font-display text-xl font-black text-white shadow-[3px_3px_0_0_#2C40A7]">
-                            02</div>
-                            <h3 class="text-xl font-bold text-secondary mb-2">Hỗ trợ & Hoàn thành</h3>
-                            <p class="text-sm font-semibold text-text/75 leading-relaxed">Người giúp đỡ chấp nhận công việc, tiến hành
-                                hỗ trợ thực tế. Sau khi hoàn tất nhiệm vụ, họ sẽ gửi báo cáo lên hệ thống.</p>
-                            </article>
-                            <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
-                                <div
-                                    class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-md border-2 border-secondary bg-success font-display text-xl font-black text-white shadow-[3px_3px_0_0_#2C40A7]">
-                                    03</div>
-                                    <h3 class="text-xl font-bold text-secondary mb-2">Xác nhận & Giải ngân</h3>
-                                    <p class="text-sm font-semibold text-text/75 leading-relaxed">Bạn nghiệm thu kết quả và xác nhận. Số giờ ký
-                                        quỹ sẽ lập tức được giải phóng và chuyển thẳng vào số dư của người giúp đỡ.</p>
-                                    </article>
-                                </div>
-                            </section>
-
-                            <!-- Stats -->
-                            <section class="py-16 max-w-6xl mx-auto px-6">
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
-                                    <div class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
-                                        <p class="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-2">Cộng đồng mọi người</p>
-                                        <p class="text-5xl font-display font-black text-secondary">1,200+</p>
-                                    </div>
-                                    <div class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
-                                        <p class="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-2">Tổng giờ trao đổi</p>
-                                        <p class="text-5xl font-display font-black text-secondary">4,850</p>
-                                    </div>
-                                    <div class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
-                                        <p class="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-2">Tỉ lệ tin cậy</p>
-                                        <p class="text-5xl font-display font-black text-secondary">99.6%</p>
-                                    </div>
-                                </div>
-                            </section>
-
-                            <!-- Footer CTA -->
-                            <section
-                                class="my-16 text-center max-w-4xl mx-auto px-6 rounded-2xl border-2 border-secondary bg-secondary p-12 shadow-[8px_8px_0_0_#F237A1]">
-                                <h2 class="text-4xl font-display font-black text-white mb-6">Nhận ngay 10 giờ chào mừng khi đăng ký!</h2>
-                                <p class="text-lg text-white/80 font-medium mb-8">Chúng tôi cung ứng sẵn khoản ký quỹ ban đầu giúp bạn có thể tự tin
-                                    tạo các yêu cầu nhờ cậy đầu tiên mà không cần chờ đợi.</p>
-                                    <a asp-page="/Account/Register"
-                                       class="inline-block rounded-xl border-2 border-secondary bg-primary px-8 py-4 text-base font-bold text-white shadow-[6px_6px_0_0_#FFFFFF] hover:translate-y-0.5 hover:shadow-[4px_4px_0_0_#FFFFFF] transition-all">
-                                        Đăng ký tài khoản ngay
-                                    </a>
-                                </section>
-                            }
-                           else if (Model.Profile is not null && Model.Stats is not null)
-                            {
-                                <div class="max-w-6xl mx-auto pt-8 pb-16">
-                                    <!-- Header -->
-                                    <header
-                                        class="mb-10 rounded-2xl border-2 border-secondary bg-white p-6 md:p-8 shadow-[8px_8px_0_0_#2C40A7] flex flex-col md:flex-row md:justify-between md:items-end gap-6">
-                                        <div>
-                                            <h1 class="text-3xl font-display font-black text-secondary mb-2">
-                                                Chào mừng trở lại, @Model.Profile.User.FirstName!
-                                            </h1>
-                                            <p class="text-text/75 font-semibold">
-                                                Hôm nay bạn muốn đóng góp kỹ năng của mình cho mọi người, hay cần yêu cầu trợ giúp?
-                                            </p>
-                                        </div>
-
-                                    </header>
-
-                                    <!-- Stats Grid -->
-                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-                                        <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
-                                            <p class="text-sm font-bold text-text/70 mb-2">Số giờ khả dụng</p>
-                                            <p class="text-4xl font-display font-black text-secondary">
-                                                @Model.Profile.User.AvailableHours.ToString("0.##")</p>
-                                            </div>
-                                            <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
-                                                <p class="text-sm font-bold text-text/70 mb-2">Đánh giá uy tín</p>
-                                                <p class="text-4xl font-display font-black text-secondary">@Model.Profile.AverageRating.ToString("0.0")<span
-                                                    class="text-lg text-text/40">/5</span></p>
-                                                </div>
-                                            </div>
-
-                                            <div class="gap-8">
-                                                <!-- Sidebar: Stats & Actions -->
-                                                <div class="space-y-6">
-                                                    <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
-                                                        <h2 class="text-xl font-display font-bold text-secondary mb-4">
-                                                            Thống kê hoạt động
-                                                        </h2>
-                                                        <ul class="space-y-3 text-sm font-semibold text-text/80">
-                                                            <li
-                                                                class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
-                                                                <span>Yêu cầu tìm người</span>
-                                                                <span
-                                                                class="font-mono font-black text-secondary text-base">@Model.Stats.OpenRequestsCreated</span>
-                                                            </li>
-                                                            <li
-                                                                class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
-                                                                <span>Yêu cầu đang làm</span>
-                                                                <span
-                                                                class="font-mono font-black text-secondary text-base">@Model.Stats.InProgressRequestsCreated</span>
-                                                            </li>
-                                                            <li
-                                                                class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
-                                                                <span>Yêu cầu đã hoàn tất</span>
-                                                                <span
-                                                                class="font-mono font-black text-secondary text-base">@Model.Stats.CompletedRequestsCreated</span>
-                                                            </li>
-                                                            <li
-                                                                class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
-                                                                <span>Việc đã hỗ trợ</span>
-                                                                <span class="font-mono font-black text-secondary text-base">@Model.TasksHelpedTotal</span>
-                                                            </li>
-                                                        </ul>
-                                                    </div>
-
-                                                    <div class="space-y-3">
-                                                        <a asp-page="/Requests/Create"
-                                                           class="block w-full rounded-xl border-2 border-secondary bg-primary px-4 py-4 text-center font-bold text-white shadow-[4px_4px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_#2C40A7] transition-all">
-                                                            Tạo yêu cầu giúp đỡ
-                                                        </a>
-                                                        <a asp-page="/Requests/Index"
-                                                           class="block w-full rounded-xl border-2 border-secondary bg-white px-4 py-4 text-center font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_#2C40A7] transition-all">
-                                                            Tìm việc giúp mọi người
-                                                        </a>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
+}

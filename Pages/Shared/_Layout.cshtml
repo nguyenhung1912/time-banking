@@ -31,8 +31,11 @@
 
     <header class="border-b-2 border-secondary/20 bg-white/80 backdrop-blur">
         <nav class="mx-auto max-w-6xl px-4 py-4 sm:px-6 lg:px-8" x-data="{ menuOpen: false, profileOpen: false }">
+            @{
+                var homePage = User.Identity?.IsAuthenticated == true ? "/Index" : "/Landing";
+            }
             <div class="flex items-center justify-between">
-                <a asp-page="/Index" class="font-display text-2xl font-bold text-secondary">TimeBanking</a>
+                <a asp-page="@homePage" class="font-display text-2xl font-bold text-secondary">TimeBanking</a>
 
                 <button type="button" class="rounded-md border-2 border-secondary p-2 text-secondary sm:hidden"
                         x-on:click="menuOpen = !menuOpen" aria-label="Toggle menu">
@@ -44,9 +47,9 @@
                 </button>
 
                 <div class="hidden items-center gap-6 sm:flex">
-                    <a asp-page="/Index" class="text-sm font-semibold text-text hover:text-primary">Trang chủ</a>
+                    <a asp-page="@homePage" class="text-sm font-semibold text-text hover:text-primary">Trang chủ</a>
                     <a asp-page="/Requests/Index" class="text-sm font-semibold text-text hover:text-primary">Danh sách
-                        yêu cầu</a>
+                        các công việc</a>
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
@@ -121,7 +124,7 @@
 
                                                     <div x-cloak x-show="menuOpen" x-transition
                                                          class="mt-4 space-y-2 border-t-2 border-secondary/10 pt-4 sm:hidden">
-                                                        <a asp-page="/Index"
+                                                        <a asp-page="@homePage"
                                                            class="block rounded-md px-3 py-2 text-sm font-semibold text-text hover:bg-secondary/10">Trang
                                                             chủ</a>
                                                             <a asp-page="/Requests/Index"

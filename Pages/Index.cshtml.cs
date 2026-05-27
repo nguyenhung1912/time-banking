@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
@@ -27,17 +28,17 @@ public class IndexModel : PageModel
     public int TasksCreatedTotal { get; private set; }
     public int TasksHelpedTotal { get; private set; }
 
-    public async Task OnGetAsync()
+    public async Task<IActionResult> OnGetAsync()
     {
         if (!IsAuthenticated)
         {
-            return;
+            return RedirectToPage("/Landing");
         }
 
         var user = await _userManager.GetUserAsync(User);
         if (user is null)
         {
-            return;
+            return RedirectToPage("/Landing");
         }
 
         Profile = await _userService.GetUserProfile(user.Id);
@@ -52,5 +53,7 @@ public class IndexModel : PageModel
             .OrderByDescending(x => x.CreatedAt)
             .Take(6)
             .ToListAsync();
+
+        return Page();
     }
 }

@@ -77,7 +77,7 @@ public class ProfileModel : PageModel
         }
 
         user.FirstName = Input.FirstName.Trim();
-        user.LastName = Input.LastName.Trim();
+        user.LastName = Input.LastName?.Trim() ?? string.Empty;
         user.AvatarUrl = string.IsNullOrWhiteSpace(Input.AvatarUrl) ? null : Input.AvatarUrl.Trim();
 
         await _dbContext.SaveChangesAsync(cancellationToken);
@@ -132,9 +132,8 @@ public class ProfileModel : PageModel
         [MaxLength(100)]
         public string FirstName { get; set; } = string.Empty;
 
-        [Required]
         [MaxLength(100)]
-        public string LastName { get; set; } = string.Empty;
+        public string? LastName { get; set; }
 
         [Url]
         [MaxLength(2048)]

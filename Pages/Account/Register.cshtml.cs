@@ -52,8 +52,8 @@ public class RegisterModel : PageModel
         {
             UserName = Input.Email,
             Email = Input.Email,
-            FirstName = Input.FirstName,
-            LastName = Input.LastName,
+            FirstName = Input.FirstName.Trim(),
+            LastName = Input.LastName?.Trim() ?? string.Empty,
             CreatedAt = DateTime.UtcNow
         };
 
@@ -82,7 +82,7 @@ public class RegisterModel : PageModel
     public class InputModel
     {
         public string FirstName { get; set; } = string.Empty;
-        public string LastName { get; set; } = string.Empty;
+        public string? LastName { get; set; }
         public string Email { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
         public string ConfirmPassword { get; set; } = string.Empty;

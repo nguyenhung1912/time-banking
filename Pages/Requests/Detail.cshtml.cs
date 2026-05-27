@@ -33,7 +33,7 @@ public class DetailModel : PageModel
     public bool CanCancelOpen => IsCreator && RequestItem.Status == RequestStatus.Open;
     public bool CanMarkFinished => IsHelper && RequestItem.Status == RequestStatus.InProgress;
     public bool CanConfirmCompletion => IsCreator && RequestItem.Status == RequestStatus.InProgress && RequestItem.CompletionReportedAt.HasValue;
-    public bool CanDispute => IsCreator && RequestItem.Status == RequestStatus.InProgress && RequestItem.CompletionReportedAt.HasValue;
+
     public bool CanRequestCancelInProgress => IsCreator && RequestItem.Status == RequestStatus.InProgress && !RequestItem.CompletionReportedAt.HasValue;
 
     public async Task<IActionResult> OnGetAsync(int id)
@@ -155,30 +155,6 @@ public class DetailModel : PageModel
         return RedirectToPage(new { id });
     }
 
-    public async Task<IActionResult> OnPostDisputeAsync(int id)
-    {
-        var currentUserId = await GetCurrentUserIdAsync();
-        if (currentUserId is null)
-        {
-            return Challenge();
-        }
-
-        try
-        {
-            await _requestService.DisputeRequest(id, currentUserId);
-            SetToast("Yêu cầu đã được chuyển sang trạng thái tranh chấp.", "warning");
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return Forbid();
-        }
-        catch (Exception ex)
-        {
-            SetToast(ex.Message, "danger");
-        }
-
-        return RedirectToPage(new { id });
-    }
 
     private async Task LoadAsync(int id)
     {

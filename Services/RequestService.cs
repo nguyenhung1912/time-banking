@@ -180,39 +180,9 @@ public class RequestService : IRequestService
             return;
         }
 
-        if (request.Status == RequestStatus.InProgress)
-        {
-            request.Status = RequestStatus.Disputed;
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            return;
-        }
-
-        throw new InvalidOperationException("Only open or in-progress requests can be canceled.");
+        throw new InvalidOperationException("Only open requests can be canceled.");
     }
 
-    public async Task DisputeRequest(int requestId, string userId, CancellationToken cancellationToken = default)
-    {
-        var request = await _dbContext.ServiceRequests
-            .AsTracking()
-            .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
-            ?? throw new InvalidOperationException("Request not found.");
-
-        var isCreator = string.Equals(request.CreatorId, userId, StringComparison.Ordinal);
-        var isHelper = string.Equals(request.HelperId, userId, StringComparison.Ordinal);
-
-        if (!isCreator && !isHelper)
-        {
-            throw new UnauthorizedAccessException("Only request participants can dispute the request.");
-        }
-
-        if (request.Status != RequestStatus.InProgress)
-        {
-            throw new InvalidOperationException("Only in-progress requests can be disputed.");
-        }
-
-        request.Status = RequestStatus.Disputed;
-        await _dbContext.SaveChangesAsync(cancellationToken);
-    }
 
     public async Task<ServiceRequest> GetRequestDetails(int requestId, CancellationToken cancellationToken = default)
     {

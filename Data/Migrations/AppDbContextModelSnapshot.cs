@@ -345,13 +345,6 @@ namespace time_banking.Data.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("nvarchar(2000)");
 
-                    b.Property<string>("DisputeResolutionNote")
-                        .HasMaxLength(1000)
-                        .HasColumnType("nvarchar(1000)");
-
-                    b.Property<DateTime?>("DisputeResolvedAt")
-                        .HasColumnType("datetime2");
-
                     b.Property<string>("HelperId")
                         .HasColumnType("nvarchar(450)");
 

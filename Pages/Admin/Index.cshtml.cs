@@ -18,7 +18,7 @@ public class IndexModel : PageModel
 
     public int TotalUsers { get; private set; }
     public int TotalRequests { get; private set; }
-    public int ActiveDisputes { get; private set; }
+    public int ActiveTasks { get; private set; }
 
     public int PreviousUsers { get; private set; }
     public int PreviousRequests { get; private set; }
@@ -40,9 +40,8 @@ public class IndexModel : PageModel
     {
         TotalUsers = await _dbContext.Users.AsNoTracking().CountAsync();
         TotalRequests = await _dbContext.ServiceRequests.AsNoTracking().CountAsync();
-        ActiveDisputes = await _dbContext.ServiceRequests
-            .AsNoTracking()
-            .CountAsync(x => x.Status == RequestStatus.Disputed);
+        ActiveTasks = await _dbContext.ServiceRequests
+            .CountAsync(x => x.Status == RequestStatus.InProgress);
 
         // Actual TimeBanking stats
         TotalEscrowedHours = await _dbContext.Users.AsNoTracking().SumAsync(x => x.FrozenHours);

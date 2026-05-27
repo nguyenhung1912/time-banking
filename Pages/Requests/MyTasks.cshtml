@@ -32,9 +32,6 @@
                             <option value="Canceled"
                                     selected="@(Model.Status?.Equals("Canceled", StringComparison.OrdinalIgnoreCase) == true)">Đã hủy
                             </option>
-                            <option value="Disputed"
-                                    selected="@(Model.Status?.Equals("Disputed", StringComparison.OrdinalIgnoreCase) == true)">Đang có
-                                tranh chấp</option>
                             </select>
                         </div>
                         <button type="submit"

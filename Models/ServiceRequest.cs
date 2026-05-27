@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using time_banking.Models.Enums;
 
@@ -42,11 +42,6 @@ public class ServiceRequest
 
     [MaxLength(500)]
     public string? RemovedReason { get; set; }
-
-    public DateTime? DisputeResolvedAt { get; set; }
-
-    [MaxLength(1000)]
-    public string? DisputeResolutionNote { get; set; }
 
     [Timestamp]
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();

@@ -94,22 +94,13 @@
                                 </form>
                             }
 
-                            @if (Model.CanDispute)
-                            {
-                                <form method="post" asp-page-handler="Dispute">
-                                    @Html.AntiForgeryToken()
-                                    <input type="hidden" name="id" value="@Model.RequestItem.Id" />
-                                    <button type="submit"
-                                            class="rounded-md border-2 border-warning bg-warning px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Báo
-                                        cáo sự cố (Tranh chấp)</button>
-                                    </form>
-                                }
+
                             </div>
 
                             @if (Model.CanRequestCancelInProgress)
                             {
                                 <p class="mt-3 text-sm text-warning">
-                                    Công việc đang được thực hiện. Bạn không thể tự ý hủy yêu cầu. Vui lòng báo cáo nếu có sự cố xảy ra.
+                                    Công việc đang được thực hiện. Bạn không thể tự ý hủy yêu cầu.
                                 </p>
                             }
                         </section>

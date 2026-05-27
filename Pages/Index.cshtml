@@ -95,16 +95,6 @@
                             }
                            else if (Model.Profile is not null && Model.Stats is not null)
                             {
-                                // Cấp độ cộng đồng
-                                int level = 1;
-                                string levelName = "Thành viên Mới";
-                                if (Model.TasksHelpedTotal >= 15) { level = 4; levelName = "Đại sứ Thời gian"; }
-                                else if (Model.TasksHelpedTotal >= 8) { level = 3; levelName = "Thành viên Nhiệt huyết"; }
-                                else if (Model.TasksHelpedTotal >= 3) { level = 2; levelName = "Thành viên Năng động"; }
-
-                                int nextLevelReq = level == 1 ? 3 : (level == 2 ? 8 : (level == 3 ? 15 : Model.TasksHelpedTotal));
-                                int progressPercent = (int)Math.Min(100, ((double)Model.TasksHelpedTotal / nextLevelReq) * 100);
-
                                 <div class="max-w-6xl mx-auto pt-8 pb-16">
                                     <!-- Header -->
                                     <header
@@ -118,87 +108,71 @@
                                             </p>
                                         </div>
 
-                                        <div class="rounded-xl border-2 border-secondary bg-surface p-4 w-full md:w-72 shadow-[4px_4px_0_0_#2C40A7]">
-                                            <div class="flex justify-between items-end mb-2">
-                                                <div>
-                                                    <span class="font-mono text-xs font-black text-secondary uppercase tracking-widest block mb-1">Cấp
-                                                        độ cộng đồng</span>
-                                                        <span class="text-base font-bold text-primary">Lv @level - @levelName</span>
-                                                    </div>
-                                                    <div class="text-right text-xs font-mono font-bold text-text/60">
-                                                        @Model.TasksHelpedTotal / @nextLevelReq việc
-                                                    </div>
-                                                </div>
-                                                <!-- Progress Bar -->
-                                                <div class="h-2 w-full bg-secondary/10 rounded-full overflow-hidden">
-                                                    <div class="h-full bg-primary" style="width: @progressPercent%"></div>
-                                                </div>
-                                            </div>
-                                        </header>
+                                    </header>
 
-                                        <!-- Stats Grid -->
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                                    <!-- Stats Grid -->
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                                        <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
+                                            <p class="text-sm font-bold text-text/70 mb-2">Số giờ khả dụng</p>
+                                            <p class="text-4xl font-display font-black text-secondary">
+                                                @Model.Profile.User.AvailableHours.ToString("0.##")</p>
+                                            </div>
                                             <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
-                                                <p class="text-sm font-bold text-text/70 mb-2">Số giờ khả dụng</p>
-                                                <p class="text-4xl font-display font-black text-secondary">
-                                                    @Model.Profile.User.AvailableHours.ToString("0.##")</p>
+                                                <p class="text-sm font-bold text-text/70 mb-2">Yêu cầu đã đăng</p>
+                                                <p class="text-4xl font-display font-black text-secondary">@Model.TasksCreatedTotal</p>
+                                            </div>
+                                            <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
+                                                <p class="text-sm font-bold text-text/70 mb-2">Đánh giá uy tín</p>
+                                                <p class="text-4xl font-display font-black text-secondary">@Model.Profile.AverageRating.ToString("0.0")<span
+                                                    class="text-lg text-text/40">/5</span></p>
                                                 </div>
-                                                <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
-                                                    <p class="text-sm font-bold text-text/70 mb-2">Yêu cầu đã đăng</p>
-                                                    <p class="text-4xl font-display font-black text-secondary">@Model.TasksCreatedTotal</p>
-                                                </div>
-                                                <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
-                                                    <p class="text-sm font-bold text-text/70 mb-2">Đánh giá uy tín</p>
-                                                    <p class="text-4xl font-display font-black text-secondary">@Model.Profile.AverageRating.ToString("0.0")<span
-                                                        class="text-lg text-text/40">/5</span></p>
+                                            </div>
+
+                                            <div class="gap-8">
+                                                <!-- Sidebar: Stats & Actions -->
+                                                <div class="space-y-6">
+                                                    <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                                                        <h2 class="text-xl font-display font-bold text-secondary mb-4">
+                                                            Thống kê hoạt động
+                                                        </h2>
+                                                        <ul class="space-y-3 text-sm font-semibold text-text/80">
+                                                            <li
+                                                                class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
+                                                                <span>Yêu cầu tìm người</span>
+                                                                <span
+                                                                class="font-mono font-black text-secondary text-base">@Model.Stats.OpenRequestsCreated</span>
+                                                            </li>
+                                                            <li
+                                                                class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
+                                                                <span>Yêu cầu đang làm</span>
+                                                                <span
+                                                                class="font-mono font-black text-secondary text-base">@Model.Stats.InProgressRequestsCreated</span>
+                                                            </li>
+                                                            <li
+                                                                class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
+                                                                <span>Yêu cầu đã hoàn tất</span>
+                                                                <span
+                                                                class="font-mono font-black text-secondary text-base">@Model.Stats.CompletedRequestsCreated</span>
+                                                            </li>
+                                                            <li
+                                                                class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
+                                                                <span>Việc đã hỗ trợ</span>
+                                                                <span class="font-mono font-black text-secondary text-base">@Model.TasksHelpedTotal</span>
+                                                            </li>
+                                                        </ul>
                                                     </div>
-                                                </div>
 
-                                                <div class="gap-8">
-                                                    <!-- Sidebar: Stats & Actions -->
-                                                    <div class="space-y-6">
-                                                        <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
-                                                            <h2 class="text-xl font-display font-bold text-secondary mb-4">
-                                                                Thống kê hoạt động
-                                                            </h2>
-                                                            <ul class="space-y-3 text-sm font-semibold text-text/80">
-                                                                <li
-                                                                    class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
-                                                                    <span>Yêu cầu tìm người</span>
-                                                                    <span
-                                                                    class="font-mono font-black text-secondary text-base">@Model.Stats.OpenRequestsCreated</span>
-                                                                </li>
-                                                                <li
-                                                                    class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
-                                                                    <span>Yêu cầu đang làm</span>
-                                                                    <span
-                                                                    class="font-mono font-black text-secondary text-base">@Model.Stats.InProgressRequestsCreated</span>
-                                                                </li>
-                                                                <li
-                                                                    class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
-                                                                    <span>Yêu cầu đã hoàn tất</span>
-                                                                    <span
-                                                                    class="font-mono font-black text-secondary text-base">@Model.Stats.CompletedRequestsCreated</span>
-                                                                </li>
-                                                                <li
-                                                                    class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
-                                                                    <span>Việc đã hỗ trợ</span>
-                                                                    <span class="font-mono font-black text-secondary text-base">@Model.TasksHelpedTotal</span>
-                                                                </li>
-                                                            </ul>
-                                                        </div>
-
-                                                        <div class="space-y-3">
-                                                            <a asp-page="/Requests/Create"
-                                                               class="block w-full rounded-xl border-2 border-secondary bg-primary px-4 py-4 text-center font-bold text-white shadow-[4px_4px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_#2C40A7] transition-all">
-                                                                Tạo yêu cầu giúp đỡ
-                                                            </a>
-                                                            <a asp-page="/Requests/Index"
-                                                               class="block w-full rounded-xl border-2 border-secondary bg-white px-4 py-4 text-center font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_#2C40A7] transition-all">
-                                                                Tìm việc giúp mọi người
-                                                            </a>
-                                                        </div>
+                                                    <div class="space-y-3">
+                                                        <a asp-page="/Requests/Create"
+                                                           class="block w-full rounded-xl border-2 border-secondary bg-primary px-4 py-4 text-center font-bold text-white shadow-[4px_4px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_#2C40A7] transition-all">
+                                                            Tạo yêu cầu giúp đỡ
+                                                        </a>
+                                                        <a asp-page="/Requests/Index"
+                                                           class="block w-full rounded-xl border-2 border-secondary bg-white px-4 py-4 text-center font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_#2C40A7] transition-all">
+                                                            Tìm việc giúp mọi người
+                                                        </a>
                                                     </div>
                                                 </div>
                                             </div>
-                                        }
+                                        </div>
+                                    }

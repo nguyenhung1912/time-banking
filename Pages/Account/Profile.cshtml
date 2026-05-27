@@ -95,6 +95,15 @@ else
                                             <span asp-validation-for="Input.PhoneNumber" class="text-sm text-danger"></span>
                                         </div>
                                         <div>
+                                            <label asp-for="Input.Address" class="mb-1 block text-sm font-semibold text-text">Địa chỉ</label>
+                                            <input asp-for="Input.Address"
+                                                   class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+                                            <span asp-validation-for="Input.Address" class="text-sm text-danger"></span>
+                                        </div>
+                                </div>
+
+                                <div class="grid gap-4 sm:grid-cols-2">
+                                        <div>
                                             <label asp-for="AvatarFile" class="mb-1 block text-sm font-semibold text-text">Ảnh đại
                                                 diện</label>
                                                 <input asp-for="AvatarFile" accept="image/png,image/jpeg,image/webp"
@@ -152,8 +161,8 @@ else
                                     <dd class="mt-1 font-semibold text-text">@phone</dd>
                                 </div>
                                 <div class="rounded-md border border-secondary/20 bg-surface p-3">
-                                    <dt class="text-text/60">Tài khoản</dt>
-                                    <dd class="mt-1 font-semibold text-text">@user.UserName</dd>
+                                    <dt class="text-text/60">Địa chỉ</dt>
+                                    <dd class="mt-1 font-semibold text-text">@(string.IsNullOrWhiteSpace(user.Address) ? "Chưa cập nhật" : user.Address)</dd>
                                 </div>
                             </dl>
                         </aside>

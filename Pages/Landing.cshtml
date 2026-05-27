@@ -1,26 +1,26 @@
 @page
 @{
-    ViewData["Title"] = "Giới thiệu TimeBanking";
+    ViewData["Title"] = "Trang chủ";
 }
 
-<section class="grid gap-8 lg:grid-cols-12 lg:items-center py-6">
-    <div class="lg:col-span-7 space-y-6">
+<section class="grid gap-8 py-6 lg:grid-cols-12 lg:items-center">
+    <div class="space-y-6 lg:col-span-7">
         <span
             class="inline-block rounded-md border-2 border-secondary bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
             1 GIỜ ĐỔI 1 GIỜ • KHÔNG TIỀN MẶT
         </span>
-        <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-secondary leading-none">
+        <h1 class="font-display text-4xl font-bold leading-none tracking-tight text-secondary sm:text-5xl lg:text-6xl">
             Trao đổi kỹ năng.<br />
             Tích lũy thời gian.<br />
             <span class="text-primary">Kết nối cộng đồng.</span>
         </h1>
-        <p class="max-w-xl text-base sm:text-lg text-text/80 leading-relaxed">
+        <p class="max-w-xl text-base leading-relaxed text-text/80 sm:text-lg">
             TimeBanking là nền tảng giúp mọi người hỗ trợ lẫn nhau bằng cách sử dụng giờ làm đơn vị trao đổi.
             Giúp đỡ người khác để tích lũy giờ, và dùng số giờ đó để yêu cầu sự trợ giúp bạn cần.
         </p>
         <div class="flex flex-wrap gap-4 pt-2">
             <a asp-page="/Account/Register"
-               class="group relative inline-flex items-center justify-center rounded-md border-2 border-secondary bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#2C40A7] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">
+               class="group relative inline-flex items-center justify-center rounded-md border-2 border-secondary bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#2C40A7]">
                 Tham gia ngay (Tặng 10h)
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
                      stroke="currentColor" class="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1">
@@ -28,31 +28,21 @@
                 </svg>
             </a>
             <a asp-page="/Requests/Index"
-               class="inline-flex items-center justify-center rounded-md border-2 border-secondary bg-white px-6 py-3.5 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#2C40A7] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">
+               class="inline-flex items-center justify-center rounded-md border-2 border-secondary bg-white px-6 py-3.5 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#2C40A7]">
                 Khám phá công việc
             </a>
         </div>
     </div>
 
-    <!-- CSS LIVE MOCKUP (NEOBRUTALIST FLUID COMPONENT) -->
-    <div class="lg:col-span-5 relative">
-        <div class="absolute inset-0 bg-primary/5 rounded-2xl transform rotate-3 -z-10"></div>
-        <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7] space-y-4">
-            <div class="flex items-center justify-between border-b-2 border-secondary/15 pb-3">
-                <span class="font-mono text-xs font-bold text-secondary">HỆ THỐNG ĐANG HOẠT ĐỘNG</span>
-                <span class="flex h-2.5 w-2.5 relative">
-                    <span
-                    class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-                    <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-success"></span>
-                </span>
-            </div>
+    <div class="relative lg:col-span-5">
+        <div class="absolute inset-0 -z-10 rotate-3 rounded-2xl bg-primary/5"></div>
+        <div class="space-y-4 rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
 
-            <!-- Tx Card 1 -->
             <div
-                class="rounded-xl border border-secondary/25 bg-surface p-3.5 shadow-[4px_4px_0_0_#2C40A7] space-y-2 transform -rotate-1 hover:rotate-0 transition duration-150">
+                class="-rotate-1 space-y-2 rounded-xl border border-secondary/25 bg-surface p-3.5 shadow-[4px_4px_0_0_#2C40A7] transition duration-150 hover:rotate-0">
                 <div class="flex items-center gap-2.5">
                     <div
-                        class="h-8 w-8 rounded-full border border-secondary bg-primary/20 flex items-center justify-center font-display font-bold text-xs text-secondary">
+                        class="flex h-8 w-8 items-center justify-center rounded-full border border-secondary bg-primary/20 font-display text-xs font-bold text-secondary">
                         AM
                     </div>
                     <div>
@@ -66,20 +56,18 @@
                 </div>
             </div>
 
-            <!-- Tx Arrow -->
-            <div class="flex justify-center my-1">
+            <div class="my-1 flex justify-center">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                     stroke="currentColor" class="h-6 w-6 text-primary animate-bounce">
+                     stroke="currentColor" class="h-6 w-6 animate-bounce text-primary">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3" />
                 </svg>
             </div>
 
-            <!-- Tx Card 2 -->
             <div
-                class="rounded-xl border border-secondary/25 bg-surface p-3.5 shadow-[4px_4px_0_0_#2C40A7] space-y-2 transform rotate-1 hover:rotate-0 transition duration-150">
+                class="rotate-1 space-y-2 rounded-xl border border-secondary/25 bg-surface p-3.5 shadow-[4px_4px_0_0_#2C40A7] transition duration-150 hover:rotate-0">
                 <div class="flex items-center gap-2.5">
                     <div
-                        class="h-8 w-8 rounded-full border border-secondary bg-secondary/15 flex items-center justify-center font-display font-bold text-xs text-secondary">
+                        class="flex h-8 w-8 items-center justify-center rounded-full border border-secondary bg-secondary/15 font-display text-xs font-bold text-secondary">
                         DH
                     </div>
                     <div>
@@ -91,20 +79,13 @@
                     </span>
                 </div>
             </div>
-
-            <!-- Escrow Badge -->
-            <div
-                class="rounded-md border border-dashed border-primary/40 bg-primary/5 p-2 text-center text-xs font-mono text-secondary">
-                🔒 Ký quỹ được bảo vệ an toàn 100%
-            </div>
         </div>
     </div>
 </section>
 
-<!-- CORE FLOW (Quy trình hoạt động ký quỹ) -->
-<section class="py-12 border-t-2 border-secondary/15 mt-8 space-y-8">
-    <div class="text-center max-w-xl mx-auto space-y-2">
-        <span class="font-mono text-xs font-bold text-primary uppercase tracking-wider">Hệ thống bảo vệ</span>
+<section class="mt-8 space-y-8 border-t-2 border-secondary/15 py-12">
+    <div class="mx-auto max-w-xl space-y-2 text-center">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-primary">Hệ thống bảo vệ</span>
         <h2 class="font-display text-3xl font-bold text-secondary">Cách hoạt động an toàn & công bằng</h2>
         <p class="text-sm text-text/75">
             Ngân hàng thời gian cam kết 1 giờ làm việc của mọi người đều có giá trị ngang nhau, được đảm bảo thông qua
@@ -114,9 +95,9 @@
 
     <div class="grid gap-6 sm:grid-cols-3">
         <article
-            class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition hover:-translate-y-1 duration-150">
+            class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1">
             <div
-                class="h-10 w-10 rounded-lg border-2 border-secondary bg-primary/20 flex items-center justify-center text-primary">
+                class="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-secondary bg-primary/20 text-primary">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -124,16 +105,16 @@
                 </svg>
             </div>
             <h3 class="mt-4 font-display text-lg font-bold text-secondary">1. Tạo yêu cầu & Ký quỹ</h3>
-            <p class="mt-2 text-xs text-text/75 leading-relaxed">
+            <p class="mt-2 text-xs leading-relaxed text-text/75">
                 Bạn tạo yêu cầu hỗ trợ (Ví dụ: dọn dẹp nhà - 2 giờ). Hệ thống sẽ tự động đóng băng tạm thời 2 giờ khả
                 dụng của bạn để đưa vào ví ký quỹ bảo đảm.
             </p>
         </article>
 
         <article
-            class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition hover:-translate-y-1 duration-150">
+            class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1">
             <div
-                class="h-10 w-10 rounded-lg border-2 border-secondary bg-secondary/15 flex items-center justify-center text-secondary">
+                class="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-secondary bg-secondary/15 text-secondary">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -141,16 +122,16 @@
                 </svg>
             </div>
             <h3 class="mt-4 font-display text-lg font-bold text-secondary">2. Nhận & Làm công việc</h3>
-            <p class="mt-2 text-xs text-text/75 leading-relaxed">
+            <p class="mt-2 text-xs leading-relaxed text-text/75">
                 Người giúp đỡ chấp nhận công việc, gặp gỡ và thực hiện công việc cho bạn. Sau khi làm xong, người giúp
                 đỡ gửi báo cáo hoàn thành trên hệ thống.
             </p>
         </article>
 
         <article
-            class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition hover:-translate-y-1 duration-150">
+            class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1">
             <div
-                class="h-10 w-10 rounded-lg border-2 border-secondary bg-success/15 flex items-center justify-center text-success">
+                class="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-secondary bg-success/15 text-success">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -158,7 +139,7 @@
                 </svg>
             </div>
             <h3 class="mt-4 font-display text-lg font-bold text-secondary">3. Xác nhận & Nhận giờ</h3>
-            <p class="mt-2 text-xs text-text/75 leading-relaxed">
+            <p class="mt-2 text-xs leading-relaxed text-text/75">
                 Bạn kiểm tra kết quả và nhấn nút xác nhận. Số giờ ký quỹ sẽ lập tức được giải phóng và cộng vào số dư
                 khả dụng của người giúp đỡ một cách tự động.
             </p>
@@ -166,22 +147,20 @@
     </div>
 </section>
 
-<!-- CATEGORIES SHOWCASE -->
-<section class="py-12 border-t-2 border-secondary/15 space-y-8">
-    <div class="text-center max-w-xl mx-auto space-y-2">
-        <span class="font-mono text-xs font-bold text-primary uppercase tracking-wider">Đa dạng kỹ năng</span>
+<section class="space-y-8 border-t-2 border-secondary/15 py-12">
+    <div class="mx-auto max-w-xl space-y-2 text-center">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-primary">Đa dạng kỹ năng</span>
         <h2 class="font-display text-3xl font-bold text-secondary">Các dịch vụ cộng đồng phổ biến</h2>
         <p class="text-sm text-text/75">
             Bất kể kỹ năng của bạn lớn hay nhỏ, cộng đồng luôn luôn có nhu cầu trao đổi và giúp đỡ lẫn nhau.
         </p>
     </div>
 
-    <div class="grid gap-4 grid-cols-2 lg:grid-cols-6">
-        <!-- Cat 1 -->
+    <div class="grid grid-cols-2 gap-4 lg:grid-cols-6">
         <div
-            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:rotate-1 duration-150">
+            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1 hover:rotate-1">
             <div
-                class="mx-auto h-12 w-12 rounded-full bg-primary/10 border border-secondary flex items-center justify-center text-primary group-hover:bg-primary/20 transition duration-150">
+                class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-secondary bg-primary/10 text-primary transition duration-150 group-hover:bg-primary/20">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -191,11 +170,10 @@
             <h4 class="mt-3 font-display text-sm font-bold text-secondary">Gia sư & Học tập</h4>
         </div>
 
-        <!-- Cat 2 -->
         <div
-            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:-rotate-1 duration-150">
+            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1 hover:-rotate-1">
             <div
-                class="mx-auto h-12 w-12 rounded-full bg-secondary/10 border border-secondary flex items-center justify-center text-secondary group-hover:bg-secondary/20 transition duration-150">
+                class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-secondary bg-secondary/10 text-secondary transition duration-150 group-hover:bg-secondary/20">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -205,11 +183,10 @@
             <h4 class="mt-3 font-display text-sm font-bold text-secondary">Sửa chữa nhà</h4>
         </div>
 
-        <!-- Cat 3 -->
         <div
-            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:rotate-1 duration-150">
+            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1 hover:rotate-1">
             <div
-                class="mx-auto h-12 w-12 rounded-full bg-primary/10 border border-secondary flex items-center justify-center text-primary group-hover:bg-primary/20 transition duration-150">
+                class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-secondary bg-primary/10 text-primary transition duration-150 group-hover:bg-primary/20">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -219,11 +196,10 @@
             <h4 class="mt-3 font-display text-sm font-bold text-secondary">Hỗ trợ Công nghệ</h4>
         </div>
 
-        <!-- Cat 4 -->
         <div
-            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:-rotate-1 duration-150">
+            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1 hover:-rotate-1">
             <div
-                class="mx-auto h-12 w-12 rounded-full bg-secondary/10 border border-secondary flex items-center justify-center text-secondary group-hover:bg-secondary/20 transition duration-150">
+                class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-secondary bg-secondary/10 text-secondary transition duration-150 group-hover:bg-secondary/20">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -233,11 +209,10 @@
             <h4 class="mt-3 font-display text-sm font-bold text-secondary">Chăm sóc & Chia sẻ</h4>
         </div>
 
-        <!-- Cat 5 -->
         <div
-            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:rotate-1 duration-150">
+            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1 hover:rotate-1">
             <div
-                class="mx-auto h-12 w-12 rounded-full bg-primary/10 border border-secondary flex items-center justify-center text-primary group-hover:bg-primary/20 transition duration-150">
+                class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-secondary bg-primary/10 text-primary transition duration-150 group-hover:bg-primary/20">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
@@ -247,15 +222,14 @@
             <h4 class="mt-3 font-display text-sm font-bold text-secondary">Ngoại ngữ</h4>
         </div>
 
-        <!-- Cat 6 -->
         <div
-            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:-rotate-1 duration-150">
+            class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition duration-150 hover:-translate-y-1 hover:-rotate-1">
             <div
-                class="mx-auto h-12 w-12 rounded-full bg-secondary/10 border border-secondary flex items-center justify-center text-secondary group-hover:bg-secondary/20 transition duration-150">
+                class="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-secondary bg-secondary/10 text-secondary transition duration-150 group-hover:bg-secondary/20">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                      stroke="currentColor" class="h-6 w-6">
                     <path stroke-linecap="round" stroke-linejoin="round"
-                          d="M15.75 10.5V6a3.75 3.75 0 1 0-75 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                          d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
                 </svg>
             </div>
             <h4 class="mt-3 font-display text-sm font-bold text-secondary">Mua sắm & Việc vặt</h4>
@@ -263,53 +237,50 @@
     </div>
 </section>
 
-<!-- TRUST STATS SECTION -->
-<section class="py-12 border-t-2 border-secondary/15 space-y-8">
+<section class="space-y-8 border-t-2 border-secondary/15 py-12">
     <div class="grid gap-6 md:grid-cols-3">
-        <div class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] text-center">
-            <p class="font-mono text-xs font-semibold text-primary uppercase">Cộng đồng tin cậy</p>
+        <div class="rounded-xl border-2 border-secondary bg-white p-6 text-center shadow-[6px_6px_0_0_#2C40A7]">
+            <p class="font-mono text-xs font-semibold uppercase text-primary">Cộng đồng tin cậy</p>
             <p class="mt-2 font-display text-4xl font-bold text-secondary">1,200+</p>
             <p class="mt-1 text-xs text-text/70">Hàng xóm tham gia hoạt động tích cực</p>
         </div>
 
-        <div class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] text-center">
-            <p class="font-mono text-xs font-semibold text-primary uppercase">Tổng giờ đóng góp</p>
+        <div class="rounded-xl border-2 border-secondary bg-white p-6 text-center shadow-[6px_6px_0_0_#2C40A7]">
+            <p class="font-mono text-xs font-semibold uppercase text-primary">Tổng giờ đóng góp</p>
             <p class="mt-2 font-display text-4xl font-bold text-secondary">4,850h</p>
             <p class="mt-1 text-xs text-text/70">Thời gian hỗ trợ lẫn nhau đã hoàn thành</p>
         </div>
 
-        <div class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] text-center">
-            <p class="font-mono text-xs font-semibold text-primary uppercase">Tỷ lệ hài lòng</p>
+        <div class="rounded-xl border-2 border-secondary bg-white p-6 text-center shadow-[6px_6px_0_0_#2C40A7]">
+            <p class="font-mono text-xs font-semibold uppercase text-primary">Tỷ lệ hài lòng</p>
             <p class="mt-2 font-display text-4xl font-bold text-secondary">99.6%</p>
             <p class="mt-1 text-xs text-text/70">Công việc nhận đánh giá từ 4-5 sao</p>
         </div>
     </div>
 </section>
 
-<!-- FINAL FOOTER CTA BANNER -->
 <section
-    class="rounded-2xl border-2 border-secondary bg-secondary p-8 text-center shadow-[8px_8px_0_0_#2C40A7] space-y-6 mt-8 relative overflow-hidden">
+    class="relative mt-8 overflow-hidden rounded-2xl border-2 border-secondary bg-secondary p-8 text-center shadow-[8px_8px_0_0_#2C40A7]">
     <div class="absolute -right-16 -top-16 h-36 w-36 rounded-full bg-primary/20"></div>
-    <div class="absolute -left-16 -bottom-16 h-36 w-36 rounded-full bg-primary/20"></div>
+    <div class="absolute -bottom-16 -left-16 h-36 w-36 rounded-full bg-primary/20"></div>
 
-    <div class="max-w-2xl mx-auto space-y-4">
+    <div class="mx-auto max-w-2xl space-y-4">
         <span
             class="inline-block rounded-md border-2 border-primary/20 bg-primary/20 px-3 py-1 font-mono text-xs font-semibold text-primary">
             ĐẶC QUYỀN MỚI
         </span>
-        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+        <h2 class="font-display text-3xl font-bold leading-tight text-white sm:text-4xl">
             Nhận ngay 10 giờ thưởng chào mừng khi gia nhập!
         </h2>
-        <p class="text-white/80 text-sm max-w-lg mx-auto">
+        <p class="mx-auto max-w-lg text-sm text-white/80">
             Chúng tôi tặng bạn 2 khoản bảo lãnh thời gian đầu tiên để bạn có thể tự tin đặt các yêu cầu giúp đỡ đầu tiên
             mà không cần chờ đợi.
         </p>
         <div class="pt-2">
             <a asp-page="/Account/Register"
-               class="inline-flex items-center justify-center rounded-md border-2 border-white bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-[4px_4px_0_0_#FFFFFF] transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#FFFFFF] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#FFFFFF]">
+               class="inline-flex items-center justify-center rounded-md border-2 border-white bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-[4px_4px_0_0_#FFFFFF] transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#FFFFFF] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#FFFFFF]">
                 Đăng ký tài khoản ngay
             </a>
         </div>
     </div>
 </section>
-}

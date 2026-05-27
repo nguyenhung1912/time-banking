@@ -163,6 +163,10 @@ namespace time_banking.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("Age")
                         .HasColumnType("int");
 
@@ -324,6 +328,11 @@ namespace time_banking.Data.Migrations
                     b.Property<DateTime?>("AcceptedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
@@ -332,6 +341,11 @@ namespace time_banking.Data.Migrations
 
                     b.Property<DateTime?>("CompletionReportedAt")
                         .HasColumnType("datetime2");
+
+                    b.Property<string>("ContactPhone")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");

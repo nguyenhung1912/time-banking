@@ -86,6 +86,7 @@ public class ProfileModel : PageModel
         user.FirstName = Input.FirstName.Trim();
         user.LastName = Input.LastName?.Trim() ?? string.Empty;
         user.PhoneNumber = string.IsNullOrWhiteSpace(Input.PhoneNumber) ? null : Input.PhoneNumber.Trim();
+        user.Address = string.IsNullOrWhiteSpace(Input.Address) ? null : Input.Address.Trim();
 
         if (AvatarFile is not null)
         {
@@ -132,7 +133,8 @@ public class ProfileModel : PageModel
             {
                 FirstName = Profile.User.FirstName,
                 LastName = Profile.User.LastName,
-                PhoneNumber = Profile.User.PhoneNumber
+                PhoneNumber = Profile.User.PhoneNumber,
+                Address = Profile.User.Address
             };
         }
     }
@@ -160,5 +162,8 @@ public class ProfileModel : PageModel
         [Phone(ErrorMessage = "Số điện thoại không hợp lệ.")]
         [MaxLength(20, ErrorMessage = "Số điện thoại không được vượt quá 20 ký tự.")]
         public string? PhoneNumber { get; set; }
+
+        [MaxLength(500, ErrorMessage = "Địa chỉ không được vượt quá 500 ký tự.")]
+        public string? Address { get; set; }
     }
 }

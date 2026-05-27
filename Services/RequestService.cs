@@ -16,7 +16,7 @@ public class RequestService : IRequestService
         _transactionService = transactionService;
     }
 
-    public async Task<ServiceRequest> CreateRequest(string creatorId, int categoryId, string title, string description, decimal requiredHours, CancellationToken cancellationToken = default)
+    public async Task<ServiceRequest> CreateRequest(string creatorId, int categoryId, string title, string description, string contactPhone, string address, decimal requiredHours, CancellationToken cancellationToken = default)
     {
         if (requiredHours < 1 || requiredHours > 24)
         {
@@ -48,6 +48,8 @@ public class RequestService : IRequestService
         {
             Title = title.Trim(),
             Description = description.Trim(),
+            ContactPhone = contactPhone.Trim(),
+            Address = address.Trim(),
             RequiredHours = requiredHours,
             Status = RequestStatus.Open,
             CreatorId = creatorId,

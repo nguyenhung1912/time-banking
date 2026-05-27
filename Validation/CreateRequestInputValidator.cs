@@ -15,6 +15,14 @@ public class CreateRequestInputValidator : AbstractValidator<CreateModel.InputMo
             .NotEmpty().WithMessage("Vui lòng nhập mô tả chi tiết công việc.")
             .MaximumLength(2000).WithMessage("Mô tả không được dài quá 2000 ký tự.");
 
+        RuleFor(x => x.ContactPhone)
+            .NotEmpty().WithMessage("Vui lòng nhập số điện thoại liên hệ.")
+            .MaximumLength(50).WithMessage("Số điện thoại không được dài quá 50 ký tự.");
+
+        RuleFor(x => x.Address)
+            .NotEmpty().WithMessage("Vui lòng nhập địa chỉ cụ thể.")
+            .MaximumLength(500).WithMessage("Địa chỉ không được dài quá 500 ký tự.");
+
         RuleFor(x => x.CategoryId)
             .GreaterThan(0).WithMessage("Vui lòng chọn danh mục dịch vụ phù hợp.");
 

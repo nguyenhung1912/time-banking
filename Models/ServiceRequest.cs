@@ -16,6 +16,14 @@ public class ServiceRequest
     [MaxLength(2000)]
     public string Description { get; set; } = string.Empty;
 
+    [Required]
+    [MaxLength(50)]
+    public string ContactPhone { get; set; } = string.Empty;
+
+    [Required]
+    [MaxLength(500)]
+    public string Address { get; set; } = string.Empty;
+
     [Range(1, 24)]
     public decimal RequiredHours { get; set; }
 

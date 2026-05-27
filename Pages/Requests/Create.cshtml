@@ -19,7 +19,7 @@
         </div>
     }
 
-    <form method="post" class="mt-6 space-y-4" x-data="{ submitting: false }" x-on:submit="submitting = true">
+    <form method="post" class="mt-6 space-y-4" x-data="{ submitting: false }" x-on:submit="if ($($el).valid()) { submitting = true; } else { submitting = false; }">
         <div asp-validation-summary="ModelOnly" class="text-sm text-danger"></div>
 
         <div>
@@ -30,7 +30,7 @@
 
         <div>
             <label asp-for="Input.Description" class="mb-1 block text-sm font-semibold text-text">Mô tả chi tiết</label>
-            <textarea asp-for="Input.Description" rows="5" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" placeholder="Mô tả chi tiết công việc để người khác dễ dàng hỗ trợ..."></textarea>
+            <textarea asp-for="Input.Description" rows="5" style="resize: none;" class="w-full resize-none rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" placeholder="Mô tả chi tiết công việc để người khác dễ dàng hỗ trợ..."></textarea>
             <span asp-validation-for="Input.Description" class="text-sm text-danger"></span>
         </div>
 
@@ -57,6 +57,20 @@
                 <label asp-for="Input.RequiredHours" class="mb-1 block text-sm font-semibold text-text">Ngân sách (1-24 giờ)</label>
                 <input asp-for="Input.RequiredHours" type="number" min="1" max="24" step="1" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
                 <span asp-validation-for="Input.RequiredHours" class="text-sm text-danger"></span>
+            </div>
+        </div>
+
+        <div class="grid gap-4 md:grid-cols-2">
+            <div>
+                <label asp-for="Input.ContactPhone" class="mb-1 block text-sm font-semibold text-text">Số điện thoại liên hệ</label>
+                <input asp-for="Input.ContactPhone" type="tel" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" placeholder="VD: 0901234567" />
+                <span asp-validation-for="Input.ContactPhone" class="text-sm text-danger"></span>
+            </div>
+
+            <div>
+                <label asp-for="Input.Address" class="mb-1 block text-sm font-semibold text-text">Địa chỉ cụ thể</label>
+                <input asp-for="Input.Address" class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" placeholder="VD: Số nhà, Tên đường, Phường/Xã..." />
+                <span asp-validation-for="Input.Address" class="text-sm text-danger"></span>
             </div>
         </div>
 

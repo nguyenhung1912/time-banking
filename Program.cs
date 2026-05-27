@@ -71,7 +71,7 @@ builder.Services.AddScoped<IRequestService, RequestService>();
 builder.Services.AddScoped<IRatingService, RatingService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAvatarStorageService, CloudinaryAvatarStorageService>();
-builder.Services.AddHostedService<AutoApproveBackgroundService>();
+
 builder.Services.AddRazorPages(options =>
 {
     options.Conventions.AuthorizeFolder("/Admin", "RequireAdminRole");
@@ -90,12 +90,18 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<AppDbContext>();
         await context.Database.MigrateAsync();
+        await context.Database.ExecuteSqlRawAsync("""
+            IF COL_LENGTH('AspNetUsers', 'Address') IS NULL
+            BEGIN
+                ALTER TABLE [AspNetUsers] ADD [Address] nvarchar(500) NULL;
+            END
+            """);
         await IdentitySeeder.SeedAsync(services);
     }
     catch (Exception ex)
     {
         var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Đã xảy ra lỗi trong quá trình migration hoặc seed cơ sở dữ liệu");
+        logger.LogError(ex, "An error occurred during database migration or seed.");
         throw;
     }
 }

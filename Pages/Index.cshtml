@@ -6,315 +6,254 @@
 
 @if (!Model.IsAuthenticated)
 {
-    <!-- HERO SECTION -->
-    <section class="grid gap-8 lg:grid-cols-12 lg:items-center py-6">
-        <div class="lg:col-span-7 space-y-6">
-            <span class="inline-block rounded-md border-2 border-secondary bg-primary/10 px-3 py-1 font-mono text-xs font-semibold text-primary">
-                1 GIỜ ĐỔI 1 GIỜ • KHÔNG TIỀN MẶT
-            </span>
-            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-secondary leading-none">
-                Trao đổi kỹ năng.<br/>
-                Tích lũy thời gian.<br/>
-                <span class="text-primary">Kết nối cộng đồng.</span>
-            </h1>
-            <p class="max-w-xl text-base sm:text-lg text-text/80 leading-relaxed">
-                TimeBanking là nền tảng giúp mọi người hỗ trợ lẫn nhau bằng cách sử dụng giờ làm đơn vị trao đổi. 
-                Giúp đỡ người khác để tích lũy giờ, và dùng số giờ đó để yêu cầu sự trợ giúp bạn cần.
-            </p>
-            <div class="flex flex-wrap gap-4 pt-2">
-                <a asp-page="/Account/Register" class="group relative inline-flex items-center justify-center rounded-md border-2 border-secondary bg-primary px-6 py-3.5 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#2C40A7] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">
-                    Tham gia ngay (Tặng 10h)
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
-                    </svg>
-                </a>
-                <a asp-page="/Requests/Index" class="inline-flex items-center justify-center rounded-md border-2 border-secondary bg-white px-6 py-3.5 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#2C40A7] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">
-                    Khám phá công việc
-                </a>
-            </div>
-        </div>
-
-        <!-- CSS LIVE MOCKUP (NEOBRUTALIST FLUID COMPONENT) -->
-        <div class="lg:col-span-5 relative">
-            <div class="absolute inset-0 bg-primary/5 rounded-2xl transform rotate-3 -z-10"></div>
-            <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7] space-y-4">
-                <div class="flex items-center justify-between border-b-2 border-secondary/15 pb-3">
-                    <span class="font-mono text-xs font-bold text-secondary">HỆ THỐNG ĐANG HOẠT ĐỘNG</span>
-                    <span class="flex h-2.5 w-2.5 relative">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-success"></span>
-                    </span>
-                </div>
-
-                <!-- Tx Card 1 -->
-                <div class="rounded-xl border border-secondary/25 bg-surface p-3.5 shadow-[4px_4px_0_0_#2C40A7] space-y-2 transform -rotate-1 hover:rotate-0 transition duration-150">
-                    <div class="flex items-center gap-2.5">
-                        <div class="h-8 w-8 rounded-full border border-secondary bg-primary/20 flex items-center justify-center font-display font-bold text-xs text-secondary">
-                            AM
-                        </div>
-                        <div>
-                            <p class="text-xs font-semibold text-text">Anh Minh (Gia sư)</p>
-                            <p class="text-[10px] text-text/50">Vừa hoàn thành lớp ôn thi</p>
-                        </div>
-                        <span class="ml-auto rounded-full bg-success/15 px-2 py-0.5 font-mono text-xs font-bold text-success">
-                            +2.0 giờ
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Tx Arrow -->
-                <div class="flex justify-center my-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6 text-primary animate-bounce">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3" />
-                    </svg>
-                </div>
-
-                <!-- Tx Card 2 -->
-                <div class="rounded-xl border border-secondary/25 bg-surface p-3.5 shadow-[4px_4px_0_0_#2C40A7] space-y-2 transform rotate-1 hover:rotate-0 transition duration-150">
-                    <div class="flex items-center gap-2.5">
-                        <div class="h-8 w-8 rounded-full border border-secondary bg-secondary/15 flex items-center justify-center font-display font-bold text-xs text-secondary">
-                            DH
-                        </div>
-                        <div>
-                            <p class="text-xs font-semibold text-text">Duy Hải (Học viên)</p>
-                            <p class="text-[10px] text-text/50">Đã xác nhận & ký quỹ chuyển</p>
-                        </div>
-                        <span class="ml-auto rounded-full bg-danger/15 px-2 py-0.5 font-mono text-xs font-bold text-danger">
-                            -2.0 giờ
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Escrow Badge -->
-                <div class="rounded-md border border-dashed border-primary/40 bg-primary/5 p-2 text-center text-xs font-mono text-secondary">
-                    🔒 Ký quỹ được bảo vệ an toàn 100%
-                </div>
-            </div>
+    <!-- Hero -->
+    <section class="py-16 md:py-24 text-center max-w-4xl mx-auto px-6">
+        <span
+            class="inline-block px-3 py-1 bg-primary text-white font-mono text-sm uppercase font-bold mb-6 tracking-widest rounded-md border-2 border-secondary shadow-[3px_3px_0_0_#2C40A7]">
+            1 Giờ = 1 Giờ
+        </span>
+        <h1 class="text-5xl md:text-7xl font-display font-black text-secondary leading-tight mb-8">
+            Trao đổi kỹ năng. <br /> Tích lũy thời gian.
+        </h1>
+        <p class="text-xl text-text/80 leading-relaxed mb-10 max-w-2xl mx-auto font-semibold">
+            TimeBanking là nền tảng giúp mọi người hỗ trợ lẫn nhau bằng cách sử dụng thời gian làm đơn vị trao đổi.
+            Giúp đỡ mọi người để tích lũy giờ, và dùng số giờ đó để yêu cầu sự trợ giúp.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center gap-4">
+            <a asp-page="/Account/Register"
+               class="rounded-xl border-2 border-secondary bg-primary px-8 py-4 text-base font-bold text-white shadow-[6px_6px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7] transition-all">
+                Tham gia ngay (Tặng 10 Giờ)
+            </a>
+            <a asp-page="/Requests/Index"
+               class="rounded-xl border-2 border-secondary bg-white px-8 py-4 text-base font-bold text-secondary shadow-[6px_6px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7] transition-all">
+                Khám phá công việc
+            </a>
         </div>
     </section>
 
-    <!-- CORE FLOW (Quy trình hoạt động ký quỹ) -->
-    <section class="py-12 border-t-2 border-secondary/15 mt-8 space-y-8">
-        <div class="text-center max-w-xl mx-auto space-y-2">
-            <span class="font-mono text-xs font-bold text-primary uppercase tracking-wider">Hệ thống bảo vệ</span>
-            <h2 class="font-display text-3xl font-bold text-secondary">Cách hoạt động an toàn & công bằng</h2>
-            <p class="text-sm text-text/75">
-                Ngân hàng thời gian cam kết 1 giờ làm việc của mọi người đều có giá trị ngang nhau, được đảm bảo thông qua hệ thống ký quỹ tự động.
-            </p>
-        </div>
+    <!-- Flow -->
+    <section class="py-16 max-w-6xl mx-auto px-6">
+        <h2 class="text-3xl font-display font-bold text-secondary text-center mb-12">Quy trình giao dịch an tâm & minh bạch
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8">
+            <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                <div
+                    class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-md border-2 border-secondary bg-primary font-display text-xl font-black text-white shadow-[3px_3px_0_0_#2C40A7]">
+                    01</div>
+                    <h3 class="text-xl font-bold text-secondary mb-2">Đăng việc & Ký quỹ</h3>
+                    <p class="text-sm font-semibold text-text/75 leading-relaxed">Bạn đăng yêu cầu hỗ trợ. Hệ thống tự động đóng
+                        băng tạm thời số giờ tương ứng từ tài khoản của bạn vào ví ký quỹ bảo an.</p>
+                    </article>
+                    <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                        <div
+                            class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-md border-2 border-secondary bg-warning font-display text-xl font-black text-white shadow-[3px_3px_0_0_#2C40A7]">
+                            02</div>
+                            <h3 class="text-xl font-bold text-secondary mb-2">Hỗ trợ & Hoàn thành</h3>
+                            <p class="text-sm font-semibold text-text/75 leading-relaxed">Người giúp đỡ chấp nhận công việc, tiến hành
+                                hỗ trợ thực tế. Sau khi hoàn tất nhiệm vụ, họ sẽ gửi báo cáo lên hệ thống.</p>
+                            </article>
+                            <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                                <div
+                                    class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-md border-2 border-secondary bg-success font-display text-xl font-black text-white shadow-[3px_3px_0_0_#2C40A7]">
+                                    03</div>
+                                    <h3 class="text-xl font-bold text-secondary mb-2">Xác nhận & Giải ngân</h3>
+                                    <p class="text-sm font-semibold text-text/75 leading-relaxed">Bạn nghiệm thu kết quả và xác nhận. Số giờ ký
+                                        quỹ sẽ lập tức được giải phóng và chuyển thẳng vào số dư của người giúp đỡ.</p>
+                                    </article>
+                                </div>
+                            </section>
 
-        <div class="grid gap-6 sm:grid-cols-3">
-            <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition hover:-translate-y-1 duration-150">
-                <div class="h-10 w-10 rounded-lg border-2 border-secondary bg-primary/20 flex items-center justify-center text-primary">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                </div>
-                <h3 class="mt-4 font-display text-lg font-bold text-secondary">1. Tạo yêu cầu & Ký quỹ</h3>
-                <p class="mt-2 text-xs text-text/75 leading-relaxed">
-                    Bạn tạo yêu cầu hỗ trợ (Ví dụ: dọn dẹp nhà - 2 giờ). Hệ thống sẽ tự động đóng băng tạm thời 2 giờ khả dụng của bạn để đưa vào ví ký quỹ bảo đảm.
-                </p>
-            </article>
+                            <!-- Stats -->
+                            <section class="py-16 max-w-6xl mx-auto px-6">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                                    <div class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
+                                        <p class="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-2">Cộng đồng hàng xóm</p>
+                                        <p class="text-5xl font-display font-black text-secondary">1,200+</p>
+                                    </div>
+                                    <div class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
+                                        <p class="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-2">Tổng giờ trao đổi</p>
+                                        <p class="text-5xl font-display font-black text-secondary">4,850</p>
+                                    </div>
+                                    <div class="rounded-2xl border-2 border-secondary bg-white p-8 shadow-[8px_8px_0_0_#2C40A7]">
+                                        <p class="text-sm font-mono font-bold text-primary uppercase tracking-widest mb-2">Tỉ lệ tin cậy</p>
+                                        <p class="text-5xl font-display font-black text-secondary">99.6%</p>
+                                    </div>
+                                </div>
+                            </section>
 
-            <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition hover:-translate-y-1 duration-150">
-                <div class="h-10 w-10 rounded-lg border-2 border-secondary bg-secondary/15 flex items-center justify-center text-secondary">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.097-.407A9.054 9.054 0 0 0 18 15V9m0 0a3 3 0 0 0-6 0v6a9.035 9.035 0 0 0-.098 1.43l.098.407m5.8 3.198a9.094 9.094 0 0 1-3.74-.479 3 3 0 0 1-4.682-2.72m.94-3.198.097-.407A9.054 9.054 0 0 1 12 15V9c0-1.657 1.343-3 3-3s3 1.343 3 3v6c0 .484.038.96.113 1.43l-.113.407Z" />
-                    </svg>
-                </div>
-                <h3 class="mt-4 font-display text-lg font-bold text-secondary">2. Nhận & Làm công việc</h3>
-                <p class="mt-2 text-xs text-text/75 leading-relaxed">
-                    Người giúp đỡ chấp nhận công việc, gặp gỡ và thực hiện công việc cho bạn. Sau khi làm xong, người giúp đỡ gửi báo cáo hoàn thành trên hệ thống.
-                </p>
-            </article>
+                            <!-- Footer CTA -->
+                            <section
+                                class="my-16 text-center max-w-4xl mx-auto px-6 rounded-2xl border-2 border-secondary bg-secondary p-12 shadow-[8px_8px_0_0_#F237A1]">
+                                <h2 class="text-4xl font-display font-black text-white mb-6">Nhận ngay 10 giờ chào mừng khi đăng ký!</h2>
+                                <p class="text-lg text-white/80 font-medium mb-8">Chúng tôi cung ứng sẵn khoản ký quỹ ban đầu giúp bạn có thể tự tin
+                                    tạo các yêu cầu nhờ cậy đầu tiên mà không cần chờ đợi.</p>
+                                    <a asp-page="/Account/Register"
+                                       class="inline-block rounded-xl border-2 border-secondary bg-primary px-8 py-4 text-base font-bold text-white shadow-[6px_6px_0_0_#FFFFFF] hover:translate-y-0.5 hover:shadow-[4px_4px_0_0_#FFFFFF] transition-all">
+                                        Đăng ký tài khoản ngay
+                                    </a>
+                                </section>
+                            }
+                           else if (Model.Profile is not null && Model.Stats is not null)
+                            {
+                                // Cấp độ cộng đồng
+                                int level = 1;
+                                string levelName = "Thành viên Mới";
+                                if (Model.TasksHelpedTotal >= 15) { level = 4; levelName = "Đại sứ Thời gian"; }
+                                else if (Model.TasksHelpedTotal >= 8) { level = 3; levelName = "Thành viên Nhiệt huyết"; }
+                                else if (Model.TasksHelpedTotal >= 3) { level = 2; levelName = "Thành viên Năng động"; }
 
-            <article class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] transition hover:-translate-y-1 duration-150">
-                <div class="h-10 w-10 rounded-lg border-2 border-secondary bg-success/15 flex items-center justify-center text-success">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
-                    </svg>
-                </div>
-                <h3 class="mt-4 font-display text-lg font-bold text-secondary">3. Xác nhận & Nhận giờ</h3>
-                <p class="mt-2 text-xs text-text/75 leading-relaxed">
-                    Bạn kiểm tra kết quả và nhấn nút xác nhận. Số giờ ký quỹ sẽ lập tức được giải phóng và cộng vào số dư khả dụng của người giúp đỡ một cách tự động.
-                </p>
-            </article>
-        </div>
-    </section>
+                                int nextLevelReq = level == 1 ? 3 : (level == 2 ? 8 : (level == 3 ? 15 : Model.TasksHelpedTotal));
+                                int progressPercent = (int)Math.Min(100, ((double)Model.TasksHelpedTotal / nextLevelReq) * 100);
 
-    <!-- CATEGORIES SHOWCASE -->
-    <section class="py-12 border-t-2 border-secondary/15 space-y-8">
-        <div class="text-center max-w-xl mx-auto space-y-2">
-            <span class="font-mono text-xs font-bold text-primary uppercase tracking-wider">Đa dạng kỹ năng</span>
-            <h2 class="font-display text-3xl font-bold text-secondary">Các dịch vụ cộng đồng phổ biến</h2>
-            <p class="text-sm text-text/75">
-                Bất kể kỹ năng của bạn lớn hay nhỏ, cộng đồng luôn luôn có nhu cầu trao đổi và giúp đỡ lẫn nhau.
-            </p>
-        </div>
+                                <div class="max-w-6xl mx-auto pt-8 pb-16">
+                                    <!-- Header -->
+                                    <header
+                                        class="mb-10 rounded-2xl border-2 border-secondary bg-white p-6 md:p-8 shadow-[8px_8px_0_0_#2C40A7] flex flex-col md:flex-row md:justify-between md:items-end gap-6">
+                                        <div>
+                                            <h1 class="text-3xl font-display font-black text-secondary mb-2">
+                                                Chào mừng trở lại, @Model.Profile.User.FirstName!
+                                            </h1>
+                                            <p class="text-text/75 font-semibold">
+                                                Hôm nay bạn muốn đóng góp kỹ năng của mình cho mọi người, hay cần yêu cầu trợ giúp?
+                                            </p>
+                                        </div>
 
-        <div class="grid gap-4 grid-cols-2 lg:grid-cols-6">
-            <!-- Cat 1 -->
-            <div class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:rotate-1 duration-150">
-                <div class="mx-auto h-12 w-12 rounded-full bg-primary/10 border border-secondary flex items-center justify-center text-primary group-hover:bg-primary/20 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.438 60.438 0 0 0-.491 6.347A48.62 48.62 0 0 1 12 20.904a48.62 48.62 0 0 1 8.232-4.41 60.46 60.46 0 0 0-.491-6.347m-15.482 0a50.57 50.57 0 0 0-2.658-.813A59.906 59.906 0 0 1 12 3.493a59.902 59.902 0 0 1 10.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.717 50.717 0 0 1 12 13.489a50.702 50.702 0 0 1 7.74-3.342M12 21v-7.5m0-3.75a2.25 2.25 0 1 0 0-4.5 2.25 2.25 0 0 0 0 4.5Z" />
-                    </svg>
-                </div>
-                <h4 class="mt-3 font-display text-sm font-bold text-secondary">Gia sư & Học tập</h4>
-            </div>
+                                        <div class="rounded-xl border-2 border-secondary bg-surface p-4 w-full md:w-72 shadow-[4px_4px_0_0_#2C40A7]">
+                                            <div class="flex justify-between items-end mb-2">
+                                                <div>
+                                                    <span
+                                                        class="font-mono text-[10px] font-black text-secondary uppercase tracking-widest block mb-1">Cấp
+                                                        độ cộng đồng</span>
+                                                        <span class="text-base font-bold text-primary">Lv @level - @levelName</span>
+                                                    </div>
+                                                    <div class="text-right text-xs font-mono font-bold text-text/60">
+                                                        @Model.TasksHelpedTotal / @nextLevelReq việc
+                                                    </div>
+                                                </div>
+                                                <!-- Progress Bar -->
+                                                <div class="h-2 w-full bg-secondary/10 rounded-full overflow-hidden">
+                                                    <div class="h-full bg-primary" style="width: @progressPercent%"></div>
+                                                </div>
+                                            </div>
+                                        </header>
 
-            <!-- Cat 2 -->
-            <div class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:-rotate-1 duration-150">
-                <div class="mx-auto h-12 w-12 rounded-full bg-secondary/10 border border-secondary flex items-center justify-center text-secondary group-hover:bg-secondary/20 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17 17.25 21A2.652 2.652 0 0 0 21 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766L21 9.75M11.42 15.17l-3.909-3.909m-4.7 4.7a2.652 2.652 0 1 1 3.75-3.75l4.7 4.7m-4.7-4.7 3.03-2.496a1.242 1.242 0 0 1 1.208-.766L9.75 3" />
-                    </svg>
-                </div>
-                <h4 class="mt-3 font-display text-sm font-bold text-secondary">Sửa chữa nhà</h4>
-            </div>
+                                        <!-- Stats Grid -->
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                                            <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
+                                                <p class="text-sm font-bold text-text/70 mb-2">Số giờ khả dụng</p>
+                                                <p class="text-4xl font-display font-black text-secondary">
+                                                    @Model.Profile.User.AvailableHours.ToString("0.##")</p>
+                                                </div>
+                                                <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
+                                                    <p class="text-sm font-bold text-text/70 mb-2">Đang ký quỹ</p>
+                                                    <p class="text-4xl font-display font-black text-secondary">@Model.Profile.User.FrozenHours.ToString("0.##")
+                                                    </p>
+                                                </div>
+                                                <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
+                                                    <p class="text-sm font-bold text-text/70 mb-2">Yêu cầu đã đăng</p>
+                                                    <p class="text-4xl font-display font-black text-secondary">@Model.TasksCreatedTotal</p>
+                                                </div>
+                                                <div class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[5px_5px_0_0_#2C40A7]">
+                                                    <p class="text-sm font-bold text-text/70 mb-2">Đánh giá uy tín</p>
+                                                    <p class="text-4xl font-display font-black text-secondary">@Model.Profile.AverageRating.ToString("0.0")<span
+                                                        class="text-lg text-text/40">/5</span></p>
+                                                    </div>
+                                                </div>
 
-            <!-- Cat 3 -->
-            <div class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:rotate-1 duration-150">
-                <div class="mx-auto h-12 w-12 rounded-full bg-primary/10 border border-secondary flex items-center justify-center text-primary group-hover:bg-primary/20 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
-                    </svg>
-                </div>
-                <h4 class="mt-3 font-display text-sm font-bold text-secondary">Hỗ trợ Công nghệ</h4>
-            </div>
+                                                <div class="grid lg:grid-cols-3 gap-8">
+                                                    <!-- Main Content: Recent Activity -->
+                                                    <div class="lg:col-span-2">
+                                                        <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                                                            <h2 class="text-xl font-display font-bold text-secondary mb-6">
+                                                                Nhật ký giao dịch ví thời gian
+                                                            </h2>
 
-            <!-- Cat 4 -->
-            <div class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:-rotate-1 duration-150">
-                <div class="mx-auto h-12 w-12 rounded-full bg-secondary/10 border border-secondary flex items-center justify-center text-secondary group-hover:bg-secondary/20 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
-                    </svg>
-                </div>
-                <h4 class="mt-3 font-display text-sm font-bold text-secondary">Chăm sóc & Chia sẻ</h4>
-            </div>
+                                                            @if (Model.RecentActivity.Count == 0)
+                                                            {
+                                                                <div
+                                                                    class="rounded-xl border-2 border-dashed border-secondary/30 bg-surface py-12 text-center text-text/60">
+                                                                    <p class="font-bold text-secondary mb-1">Tài khoản chưa ghi nhận hoạt động nào.</p>
+                                                                    <p class="text-sm">Đăng yêu cầu dịch vụ hoặc duyệt tìm một việc để thực hiện nhé!</p>
+                                                                </div>
+                                                            }
+                                                            else
+                                                            {
+                                                                <div class="space-y-4">
+                                                                    @foreach (var item in Model.RecentActivity)
+                                                                    {
+                                                                        <div
+                                                                            class="rounded-xl border-2 border-secondary/20 bg-surface p-4 shadow-[4px_4px_0_0_#2C40A7] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                                                            <div>
+                                                                                <p class="font-bold text-secondary text-sm mb-1">@item.Description</p>
+                                                                                <div class="flex items-center gap-3 text-xs font-semibold text-text/60 font-mono">
+                                                                                    <span>@item.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                                                                                    <span>•</span>
+                                                                                    <span>Số dư sau: @item.BalanceAfter.ToString("0.##")h</span>
+                                                                                </div>
+                                                                            </div>
+                                                                            <div class="font-mono font-bold text-right text-sm">
+                                                                                @if (item.Hours > 0)
+                                                                                {
+                                                                                    <span
+                                                                                    class="rounded-md border border-secondary bg-success/20 px-2 py-1 text-success">+@item.Hours.ToString("0.##")</span>
+                                                                                }
+                                                                                else
+                                                                                {
+                                                                                    <span
+                                                                                    class="rounded-md border border-secondary bg-danger/20 px-2 py-1 text-danger">@item.Hours.ToString("0.##")</span>
+                                                                                }
+                                                                            </div>
+                                                                        </div>
+                                                                    }
+                                                                </div>
+                                                            }
+                                                        </div>
+                                                    </div>
 
-            <!-- Cat 5 -->
-            <div class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:rotate-1 duration-150">
-                <div class="mx-auto h-12 w-12 rounded-full bg-primary/10 border border-secondary flex items-center justify-center text-primary group-hover:bg-primary/20 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3m0 0a8.997 8.997 0 0 1 7.843 4.582M12 3a8.997 8.997 0 0 0-7.843 4.582m15.686 0A11.953 11.953 0 0 1 12 10.5c-2.998 0-5.74-1.1-7.843-2.918m15.686 0A8.959 8.959 0 0 1 21 12c0 .778-.099 1.533-.284 2.253m0 0A17.919 17.919 0 0 1 12 16.5c-3.162 0-6.133-.815-8.716-2.247m0 0A9.015 9.015 0 0 1 3 12c0-.778.099-1.533.284-2.253" />
-                    </svg>
-                </div>
-                <h4 class="mt-3 font-display text-sm font-bold text-secondary">Ngoại ngữ</h4>
-            </div>
+                                                    <!-- Sidebar: Stats & Actions -->
+                                                    <div class="space-y-6">
+                                                        <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                                                            <h2 class="text-xl font-display font-bold text-secondary mb-4">
+                                                                Thống kê hoạt động
+                                                            </h2>
+                                                            <ul class="space-y-3 text-sm font-semibold text-text/80">
+                                                                <li
+                                                                    class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
+                                                                    <span>Yêu cầu tìm người</span>
+                                                                    <span
+                                                                    class="font-mono font-black text-secondary text-base">@Model.Stats.OpenRequestsCreated</span>
+                                                                </li>
+                                                                <li
+                                                                    class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
+                                                                    <span>Yêu cầu đang làm</span>
+                                                                    <span
+                                                                    class="font-mono font-black text-secondary text-base">@Model.Stats.InProgressRequestsCreated</span>
+                                                                </li>
+                                                                <li
+                                                                    class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
+                                                                    <span>Yêu cầu đã hoàn tất</span>
+                                                                    <span
+                                                                    class="font-mono font-black text-secondary text-base">@Model.Stats.CompletedRequestsCreated</span>
+                                                                </li>
+                                                                <li
+                                                                    class="flex justify-between items-center rounded-lg border-2 border-secondary/10 bg-surface p-3">
+                                                                    <span>Việc đã hỗ trợ</span>
+                                                                    <span class="font-mono font-black text-secondary text-base">@Model.TasksHelpedTotal</span>
+                                                                </li>
+                                                            </ul>
+                                                        </div>
 
-            <!-- Cat 6 -->
-            <div class="group rounded-xl border-2 border-secondary bg-white p-4 text-center shadow-[4px_4px_0_0_#2C40A7] transition hover:-translate-y-1 hover:-rotate-1 duration-150">
-                <div class="mx-auto h-12 w-12 rounded-full bg-secondary/10 border border-secondary flex items-center justify-center text-secondary group-hover:bg-secondary/20 transition duration-150">
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-6 w-6">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-75 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007ZM8.625 10.5a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Zm7.5 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
-                    </svg>
-                </div>
-                <h4 class="mt-3 font-display text-sm font-bold text-secondary">Mua sắm & Việc vặt</h4>
-            </div>
-        </div>
-    </section>
-
-    <!-- TRUST STATS SECTION -->
-    <section class="py-12 border-t-2 border-secondary/15 space-y-8">
-        <div class="grid gap-6 md:grid-cols-3">
-            <div class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] text-center">
-                <p class="font-mono text-xs font-semibold text-primary uppercase">Cộng đồng tin cậy</p>
-                <p class="mt-2 font-display text-4xl font-bold text-secondary">1,200+</p>
-                <p class="mt-1 text-xs text-text/70">Hàng xóm tham gia hoạt động tích cực</p>
-            </div>
-
-            <div class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] text-center">
-                <p class="font-mono text-xs font-semibold text-primary uppercase">Tổng giờ đóng góp</p>
-                <p class="mt-2 font-display text-4xl font-bold text-secondary">4,850h</p>
-                <p class="mt-1 text-xs text-text/70">Thời gian hỗ trợ lẫn nhau đã hoàn thành</p>
-            </div>
-
-            <div class="rounded-xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7] text-center">
-                <p class="font-mono text-xs font-semibold text-primary uppercase">Tỷ lệ hài lòng</p>
-                <p class="mt-2 font-display text-4xl font-bold text-secondary">99.6%</p>
-                <p class="mt-1 text-xs text-text/70">Công việc nhận đánh giá từ 4-5 sao</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- FINAL FOOTER CTA BANNER -->
-    <section class="rounded-2xl border-2 border-secondary bg-secondary p-8 text-center shadow-[8px_8px_0_0_#2C40A7] space-y-6 mt-8 relative overflow-hidden">
-        <div class="absolute -right-16 -top-16 h-36 w-36 rounded-full bg-primary/20"></div>
-        <div class="absolute -left-16 -bottom-16 h-36 w-36 rounded-full bg-primary/20"></div>
-
-        <div class="max-w-2xl mx-auto space-y-4">
-            <span class="inline-block rounded-md border-2 border-primary/20 bg-primary/20 px-3 py-1 font-mono text-xs font-semibold text-primary">
-                ĐẶC QUYỀN MỚI
-            </span>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
-                Nhận ngay 10 giờ thưởng chào mừng khi gia nhập!
-            </h2>
-            <p class="text-white/80 text-sm max-w-lg mx-auto">
-                Chúng tôi tặng bạn 2 khoản bảo lãnh thời gian đầu tiên để bạn có thể tự tin đặt các yêu cầu giúp đỡ đầu tiên mà không cần chờ đợi.
-            </p>
-            <div class="pt-2">
-                <a asp-page="/Account/Register" class="inline-flex items-center justify-center rounded-md border-2 border-white bg-primary px-8 py-3.5 text-sm font-semibold text-white shadow-[4px_4px_0_0_#FFFFFF] transition-all duration-150 active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0_0_#FFFFFF] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#FFFFFF]">
-                    Đăng ký tài khoản ngay
-                </a>
-            </div>
-        </div>
-    </section>
-}
-else if (Model.Profile is not null && Model.Stats is not null)
-{
-    <section class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <p class="text-sm text-text/70">Số giờ khả dụng</p>
-            <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.Profile.User.AvailableHours.ToString("0.##")</p>
-        </article>
-        <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <p class="text-sm text-text/70">Số giờ đóng băng (ký quỹ)</p>
-            <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.Profile.User.FrozenHours.ToString("0.##")</p>
-        </article>
-        <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <p class="text-sm text-text/70">Yêu cầu đã tạo</p>
-            <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.TasksCreatedTotal</p>
-        </article>
-        <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <p class="text-sm text-text/70">Đánh giá trung bình</p>
-            <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.Profile.AverageRating.ToString("0.0")</p>
-        </article>
-    </section>
-
-    <section class="mt-8 grid gap-6 lg:grid-cols-3">
-        <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7] lg:col-span-2">
-            <h2 class="font-display text-xl font-bold text-secondary">Hoạt động gần đây</h2>
-            @if (Model.RecentActivity.Count == 0)
-            {
-                <p class="mt-4 text-sm text-text/75">Chưa có hoạt động nào.</p>
-            }
-            else
-            {
-                <ul class="mt-4 space-y-3">
-                    @foreach (var item in Model.RecentActivity)
-                    {
-                        <li class="rounded-md border border-secondary/20 bg-surface p-3">
-                            <p class="text-sm font-semibold text-text">@item.Description</p>
-                            <p class="mt-1 text-xs text-text/60">@item.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</p>
-                        </li>
-                    }
-                </ul>
-            }
-        </article>
-
-        <article class="rounded-xl border-2 border-secondary/20 bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-            <h2 class="font-display text-xl font-bold text-secondary">Thống kê nhanh</h2>
-            <dl class="mt-4 space-y-2 text-sm">
-                <div class="flex justify-between"><dt>Đang mở (đã tạo)</dt><dd class="font-semibold">@Model.Stats.OpenRequestsCreated</dd></div>
-                <div class="flex justify-between"><dt>Đang thực hiện (đã tạo)</dt><dd class="font-semibold">@Model.Stats.InProgressRequestsCreated</dd></div>
-                <div class="flex justify-between"><dt>Đã hoàn thành (đã tạo)</dt><dd class="font-semibold">@Model.Stats.CompletedRequestsCreated</dd></div>
-                <div class="flex justify-between"><dt>Công việc đã hỗ trợ</dt><dd class="font-semibold">@Model.TasksHelpedTotal</dd></div>
-            </dl>
-            <div class="mt-6 space-y-2">
-                <a asp-page="/Requests/Create" class="block rounded-md border-2 border-primary bg-primary px-4 py-2 text-center text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Tạo yêu cầu mới</a>
-                <a asp-page="/Requests/Index" class="block rounded-md border-2 border-secondary bg-white px-4 py-2 text-center text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Duyệt các yêu cầu</a>
-            </div>
-        </article>
-    </section>
-}
+                                                        <div class="space-y-3">
+                                                            <a asp-page="/Requests/Create"
+                                                               class="block w-full rounded-xl border-2 border-secondary bg-primary px-4 py-4 text-center font-bold text-white shadow-[4px_4px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_#2C40A7] transition-all">
+                                                                Tạo yêu cầu giúp đỡ
+                                                            </a>
+                                                            <a asp-page="/Requests/Index"
+                                                               class="block w-full rounded-xl border-2 border-secondary bg-white px-4 py-4 text-center font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] hover:translate-y-0.5 hover:shadow-[2px_2px_0_0_#2C40A7] transition-all">
+                                                                Tìm việc giúp mọi người
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }

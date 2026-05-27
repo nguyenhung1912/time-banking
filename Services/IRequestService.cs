@@ -1,4 +1,4 @@
-﻿using time_banking.Models;
+using time_banking.Models;
 
 namespace time_banking.Services;
 
@@ -9,7 +9,6 @@ public interface IRequestService
     Task ReportCompletion(int requestId, string helperId, CancellationToken cancellationToken = default);
     Task ConfirmCompletion(int requestId, string creatorId, CancellationToken cancellationToken = default);
     Task CancelRequest(int requestId, string userId, CancellationToken cancellationToken = default);
-    Task DisputeRequest(int requestId, string userId, CancellationToken cancellationToken = default);
     Task<ServiceRequest> GetRequestDetails(int requestId, CancellationToken cancellationToken = default);
     Task<RequestSearchResult> GetFilteredRequests(RequestSearchFilter filter, CancellationToken cancellationToken = default);
 }

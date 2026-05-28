@@ -29,7 +29,7 @@ public class MyTasksModel : PageModel
     public IReadOnlyList<ServiceRequest> Requests { get; private set; } = [];
     public int TotalCount { get; private set; }
     public int TotalPages { get; private set; }
-    public const int PageSize = 10;
+    public const int PageSize = 6;
     public RequestStatus? SelectedStatus { get; private set; }
 
     public async Task<IActionResult> OnGetAsync()

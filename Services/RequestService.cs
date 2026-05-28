@@ -9,11 +9,13 @@ public class RequestService : IRequestService
 {
     private readonly AppDbContext _dbContext;
     private readonly ITransactionService _transactionService;
+    private readonly INotificationService _notificationService;
 
-    public RequestService(AppDbContext dbContext, ITransactionService transactionService)
+    public RequestService(AppDbContext dbContext, ITransactionService transactionService, INotificationService notificationService)
     {
         _dbContext = dbContext;
         _transactionService = transactionService;
+        _notificationService = notificationService;
     }
 
     public async Task<ServiceRequest> CreateRequest(string creatorId, int categoryId, string title, string description, string contactPhone, string address, decimal requiredHours, CancellationToken cancellationToken = default)
@@ -105,6 +107,7 @@ public class RequestService : IRequestService
         try
         {
             await _dbContext.SaveChangesAsync(cancellationToken);
+            await _notificationService.SendNotificationAsync(request.CreatorId, "Có người vừa nhận làm yêu cầu của bạn!", $"/Requests/Detail/{request.Id}", cancellationToken);
         }
         catch (DbUpdateConcurrencyException ex)
         {
@@ -131,6 +134,8 @@ public class RequestService : IRequestService
 
         request.CompletionReportedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        await _notificationService.SendNotificationAsync(request.CreatorId, "Người nhận việc đã báo cáo hoàn thành công việc. Vui lòng kiểm tra và xác nhận!", $"/Requests/Detail/{request.Id}", cancellationToken);
     }
 
     public async Task ConfirmCompletion(int requestId, string creatorId, CancellationToken cancellationToken = default)
@@ -160,6 +165,8 @@ public class RequestService : IRequestService
         request.Status = RequestStatus.Completed;
         request.CompletedAt = DateTime.UtcNow;
         await _dbContext.SaveChangesAsync(cancellationToken);
+
+        await _notificationService.SendNotificationAsync(request.HelperId!, "Yêu cầu của bạn đã được xác nhận hoàn thành, điểm đã được cộng!", $"/Requests/Detail/{request.Id}", cancellationToken);
     }
 
     public async Task CancelRequest(int requestId, string userId, CancellationToken cancellationToken = default)
@@ -182,7 +189,23 @@ public class RequestService : IRequestService
             return;
         }
 
-        throw new InvalidOperationException("Only open requests can be canceled.");
+        if (request.Status == RequestStatus.InProgress)
+        {
+            var isCreator = string.Equals(request.CreatorId, userId, StringComparison.Ordinal);
+            var otherUserId = isCreator ? request.HelperId : request.CreatorId;
+
+            await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
+            request.Status = RequestStatus.Canceled;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            if (!string.IsNullOrEmpty(otherUserId))
+            {
+                await _notificationService.SendNotificationAsync(otherUserId, "Một yêu cầu đang thực hiện đã bị hủy bỏ.", $"/Requests/Detail/{request.Id}", cancellationToken);
+            }
+            return;
+        }
+
+        throw new InvalidOperationException("Only open or in-progress requests can be canceled.");
     }
 
 

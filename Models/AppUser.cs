@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 
 namespace time_banking.Models;
@@ -43,4 +43,6 @@ public class AppUser : IdentityUser
     public ICollection<Rating> GivenRatings { get; set; } = new List<Rating>();
 
     public ICollection<Rating> ReceivedRatings { get; set; } = new List<Rating>();
+
+    public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 }

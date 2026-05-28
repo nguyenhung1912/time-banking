@@ -44,9 +44,35 @@ public class IndexModel : PageModel
 
         Categories = await _dbContext.Categories
             .AsNoTracking()
+            .Include(c => c.ServiceRequests)
             .OrderBy(x => x.Name)
             .Skip((PageNumber - 1) * PageSize)
             .Take(PageSize)
             .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IActionResult> OnPostDeleteAsync(int id, CancellationToken cancellationToken)
+    {
+        var category = await _dbContext.Categories
+            .Include(c => c.ServiceRequests)
+            .FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+        if (category is null)
+        {
+            TempData["Error"] = "Không tìm thấy danh mục.";
+            return RedirectToPage(new { PageNumber });
+        }
+
+        if (category.ServiceRequests.Any())
+        {
+            TempData["Error"] = $"Không thể xóa danh mục \"{category.Name}\" vì đang có yêu cầu dịch vụ liên quan.";
+            return RedirectToPage(new { PageNumber });
+        }
+
+        _dbContext.Categories.Remove(category);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+
+        TempData["Success"] = $"Xóa danh mục \"{category.Name}\" thành công.";
+        return RedirectToPage(new { PageNumber });
     }
 }

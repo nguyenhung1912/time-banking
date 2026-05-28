@@ -5,10 +5,11 @@
     ViewData["Title"] = "Admin Dashboard";
     var labelsJson = JsonSerializer.Serialize(Model.RequestChartLabels);
     var requestsJson = JsonSerializer.Serialize(Model.RequestChartData);
-    var transactionsJson = JsonSerializer.Serialize(Model.TransactionChartData);
+    var categoryLabelsJson = JsonSerializer.Serialize(Model.CategoryMetrics.Select(c => c.Name));
+    var categoryDataJson = JsonSerializer.Serialize(Model.CategoryMetrics.Select(c => c.Count));
 }
 
-<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+<section class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
     <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
         <p class="text-sm font-semibold text-text/70">Số lượng người dùng</p>
         <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.TotalUsers</p>
@@ -21,56 +22,95 @@
         <p class="text-sm font-semibold text-text/70">Yêu cầu đang thực hiện</p>
         <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.ActiveTasks</p>
     </article>
+    <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
+        <p class="text-sm font-semibold text-text/70">Tổng giờ đang đóng băng</p>
+        <p class="mt-2 font-display text-3xl font-bold text-secondary">@Model.TotalEscrowedHours.ToString("0.##")</p>
+    </article>
+</section>
+
+<section class="mt-6">
+    <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7] flex flex-col">
+        <h2 class="font-display text-xl font-bold text-secondary text-center">Số lượng công việc trong ngày</h2>
+        <div class="relative mt-4 w-full" style="height: 450px;">
+            <canvas id="requestsChart"></canvas>
+        </div>
+    </article>
 </section>
 
 <section class="mt-6 grid gap-6 xl:grid-cols-2">
-    <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-        <h2 class="font-display text-xl font-bold text-secondary">Yêu cầu mới theo thời gian (7 ngày)</h2>
-        <canvas id="requestsChart" class="mt-4"></canvas>
+    <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7] flex flex-col">
+        <h2 class="font-display text-xl font-bold text-secondary text-center">Các dịch vụ được yêu thích nhất</h2>
+        <div class="relative mt-4 w-full" style="height: 350px;">
+            <canvas id="categoryChart"></canvas>
+        </div>
     </article>
 
-    <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-        <h2 class="font-display text-xl font-bold text-secondary">Khối lượng giao dịch (Giờ, 7 ngày)</h2>
-        <canvas id="transactionsChart" class="mt-4"></canvas>
+    <article class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7] flex flex-col">
+        <h2 class="font-display text-xl font-bold text-secondary text-center">Tỷ lệ trạng thái của công việc</h2>
+        <div class="relative mt-4 w-full" style="height: 350px;">
+            <canvas id="statusChart"></canvas>
+        </div>
     </article>
 </section>
-
-
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script>
         const labels = @Html.Raw(labelsJson);
         const requestData = @Html.Raw(requestsJson);
-        const transactionData = @Html.Raw(transactionsJson);
+        const categoryLabels = @Html.Raw(categoryLabelsJson);
+        const categoryData = @Html.Raw(categoryDataJson);
+        const statusData = @Html.Raw(JsonSerializer.Serialize(new[] { Model.OpenRequests, Model.ActiveTasks, Model.CompletedRequests, Model.CanceledRequests }));
 
+        // 1. Requests Chart (Top Full-width Bar)
         new Chart(document.getElementById("requestsChart"), {
-        type: "line",
-        data: {
-        labels,
-        datasets: [{
-        label: "Số yêu cầu",
-        data: requestData,
-        borderColor: "#F237A1",
-        backgroundColor: "rgba(242,55,161,0.18)",
-        fill: true,
-        tension: 0.3
-        }]
-        },
-        options: { responsive: true, maintainAspectRatio: true }
-        });
-
-        new Chart(document.getElementById("transactionsChart"), {
         type: "bar",
         data: {
         labels,
         datasets: [{
-        label: "Số giờ",
-        data: transactionData,
-        backgroundColor: "#2C40A7"
+        label: "Số công việc tạo mới",
+        data: requestData,
+        backgroundColor: "#F237A1", // primary
+        borderRadius: 4
         }]
         },
-        options: { responsive: true, maintainAspectRatio: true }
+        options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 2. Categories Chart (Middle Doughnut)
+        new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+        labels: categoryLabels,
+        datasets: [{
+        data: categoryData,
+        backgroundColor: ["#2C40A7", "#F237A1", "#16A34A", "#D97706", "#9CA3AF"],
+        borderWidth: 2,
+        borderColor: "#ffffff"
+        }]
+        },
+        options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { font: { family: "'Space Grotesk', sans-serif" } } } }
+        }
+        });
+
+        // 3. Status Chart (Right Doughnut)
+        new Chart(document.getElementById("statusChart"), {
+        type: "pie",
+        data: {
+        labels: ["Đang mở", "Đang làm", "Hoàn thành", "Đã hủy"],
+        datasets: [{
+        data: statusData,
+        backgroundColor: ["#2C40A7", "#D97706", "#16A34A", "#DC2626"],
+        borderWidth: 2,
+        borderColor: "#ffffff"
+        }]
+        },
+        options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'right', labels: { font: { family: "'Space Grotesk', sans-serif" } } } }
+        }
         });
     </script>
 }

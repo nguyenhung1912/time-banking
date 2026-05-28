@@ -42,21 +42,21 @@ else
                 </div>
             </div>
 
-            <dl class="mt-5 grid gap-3 sm:grid-cols-3">
-                <div class="rounded-md border border-secondary/20 bg-surface p-3">
-                    <dt class="text-xs font-semibold uppercase tracking-wide text-text/60">Điểm uy tín</dt>
-                    <dd class="mt-1 font-display text-2xl font-black text-secondary">
+            <dl class="mt-5 grid gap-4 sm:grid-cols-3">
+                <div class="rounded-xl border-2 border-secondary bg-purple-200 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Điểm uy tín</dt>
+                    <dd class="mt-1 font-display text-3xl font-black text-secondary">
                         @Model.Profile.AverageRating.ToString("0.0")</dd>
-                    </div>
-                    <div class="rounded-md border border-secondary/20 bg-surface p-3">
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-text/60">Yêu cầu hoàn thành</dt>
-                        <dd class="mt-1 font-display text-2xl font-black text-secondary">@Model.TasksCompleted</dd>
-                    </div>
-                    <div class="rounded-md border border-secondary/20 bg-surface p-3">
-                        <dt class="text-xs font-semibold uppercase tracking-wide text-text/60">Nhiệm vụ đã hỗ trợ</dt>
-                        <dd class="mt-1 font-display text-2xl font-black text-secondary">@Model.TasksHelped</dd>
-                    </div>
-                </dl>
+                </div>
+                <div class="rounded-xl border-2 border-secondary bg-green-200 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Yêu cầu hoàn thành</dt>
+                    <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.TasksCompleted</dd>
+                </div>
+                <div class="rounded-xl border-2 border-secondary bg-blue-200 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Nhiệm vụ đã hỗ trợ</dt>
+                    <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.TasksHelped</dd>
+                </div>
+            </dl>
             </div>
 
             <div class="grid gap-6 lg:grid-cols-3">
@@ -151,18 +151,18 @@ else
 
                         <aside class="h-fit rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
                             <h3 class="font-display text-lg font-bold text-secondary">Thông tin liên hệ</h3>
-                            <dl class="mt-4 space-y-3 text-sm">
-                                <div class="rounded-md border border-secondary/20 bg-surface p-3">
-                                    <dt class="text-text/60">Email</dt>
-                                    <dd class="mt-1 break-all font-semibold text-text">@user.Email</dd>
+                            <dl class="mt-4 space-y-4 text-sm">
+                                <div class="rounded-xl border-2 border-secondary bg-yellow-200 p-4 shadow-[3px_3px_0_0_#2C40A7]">
+                                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Email</dt>
+                                    <dd class="mt-1 break-all font-semibold text-secondary text-base">@user.Email</dd>
                                 </div>
-                                <div class="rounded-md border border-secondary/20 bg-surface p-3">
-                                    <dt class="text-text/60">Số điện thoại</dt>
-                                    <dd class="mt-1 font-semibold text-text">@phone</dd>
+                                <div class="rounded-xl border-2 border-secondary bg-blue-200 p-4 shadow-[3px_3px_0_0_#2C40A7]">
+                                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Số điện thoại</dt>
+                                    <dd class="mt-1 font-semibold text-secondary text-base">@phone</dd>
                                 </div>
-                                <div class="rounded-md border border-secondary/20 bg-surface p-3">
-                                    <dt class="text-text/60">Địa chỉ</dt>
-                                    <dd class="mt-1 font-semibold text-text">@(string.IsNullOrWhiteSpace(user.Address) ? "Chưa cập nhật" : user.Address)</dd>
+                                <div class="rounded-xl border-2 border-secondary bg-pink-200 p-4 shadow-[3px_3px_0_0_#2C40A7]">
+                                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Địa chỉ</dt>
+                                    <dd class="mt-1 font-semibold text-secondary text-base">@(string.IsNullOrWhiteSpace(user.Address) ? "Chưa cập nhật" : user.Address)</dd>
                                 </div>
                             </dl>
                         </aside>

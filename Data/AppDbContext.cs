@@ -16,6 +16,7 @@ public class AppDbContext : IdentityDbContext<AppUser>
     public DbSet<ServiceRequest> ServiceRequests => Set<ServiceRequest>();
     public DbSet<TransactionHistory> TransactionHistories => Set<TransactionHistory>();
     public DbSet<Rating> Ratings => Set<Rating>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     public override int SaveChanges()
     {
@@ -97,6 +98,17 @@ public class AppDbContext : IdentityDbContext<AppUser>
                 .WithMany(x => x.ReceivedRatings)
                 .HasForeignKey(x => x.RevieweeId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        builder.Entity<Notification>(entity =>
+        {
+            entity.HasIndex(x => new { x.UserId, x.CreatedAt });
+            entity.HasIndex(x => new { x.UserId, x.IsRead });
+
+            entity.HasOne(x => x.User)
+                .WithMany(x => x.Notifications)
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 

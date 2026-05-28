@@ -19,7 +19,7 @@ public class TransactionService : ITransactionService
     {
         if (hours <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(hours), "Escrow hours must be greater than zero.");
+            throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ tạm giữ phải lớn hơn không.");
         }
 
         await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
@@ -27,7 +27,7 @@ public class TransactionService : ITransactionService
         var user = await GetUserForUpdate(userId, cancellationToken);
         if (user.AvailableHours < hours)
         {
-            throw new InvalidOperationException("Insufficient available hours for escrow hold.");
+            throw new InvalidOperationException("Không đủ số giờ khả dụng để thực hiện tạm giữ.");
         }
 
         var before = user.AvailableHours;
@@ -54,7 +54,7 @@ public class TransactionService : ITransactionService
     {
         if (hours <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(hours), "Refund hours must be greater than zero.");
+            throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ hoàn trả phải lớn hơn không.");
         }
 
         await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
@@ -62,7 +62,7 @@ public class TransactionService : ITransactionService
         var user = await GetUserForUpdate(userId, cancellationToken);
         if (user.FrozenHours < hours)
         {
-            throw new InvalidOperationException("Insufficient frozen hours to refund.");
+            throw new InvalidOperationException("Không đủ số giờ đang đóng băng để hoàn trả.");
         }
 
         var before = user.AvailableHours;
@@ -92,11 +92,11 @@ public class TransactionService : ITransactionService
         var request = await _dbContext.ServiceRequests
             .AsTracking()
             .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
-            ?? throw new InvalidOperationException($"Request #{requestId} was not found.");
+            ?? throw new InvalidOperationException($"Không tìm thấy yêu cầu #{requestId}.");
 
         if (string.IsNullOrWhiteSpace(request.HelperId))
         {
-            throw new InvalidOperationException("Cannot complete transfer without an assigned helper.");
+            throw new InvalidOperationException("Không thể hoàn tất giao dịch nếu chưa có người hỗ trợ được chỉ định.");
         }
 
         var creator = await GetUserForUpdate(request.CreatorId, cancellationToken);
@@ -105,7 +105,7 @@ public class TransactionService : ITransactionService
         var hours = request.RequiredHours;
         if (creator.FrozenHours < hours)
         {
-            throw new InvalidOperationException("Creator does not have sufficient frozen hours for transfer.");
+            throw new InvalidOperationException("Người tạo không đủ số giờ đóng băng để thực hiện giao dịch.");
         }
 
         var creatorBefore = creator.AvailableHours;
@@ -146,12 +146,12 @@ public class TransactionService : ITransactionService
     {
         if (hours == 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(hours), "Balance adjustment cannot be zero.");
+            throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ điều chỉnh số dư không được bằng không.");
         }
 
         if (string.IsNullOrWhiteSpace(description))
         {
-            throw new ArgumentException("Adjustment description is required.", nameof(description));
+            throw new ArgumentException("Bắt buộc phải có mô tả cho việc điều chỉnh.", nameof(description));
         }
 
         await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
@@ -162,7 +162,7 @@ public class TransactionService : ITransactionService
 
         if (after < 0)
         {
-            throw new InvalidOperationException("Balance adjustment would produce a negative available balance.");
+            throw new InvalidOperationException("Việc điều chỉnh sẽ dẫn đến số dư khả dụng bị âm.");
         }
 
         user.AvailableHours = after;
@@ -220,12 +220,12 @@ public class TransactionService : ITransactionService
     {
         if (string.IsNullOrWhiteSpace(userId))
         {
-            throw new ArgumentException("User id is required.", nameof(userId));
+            throw new ArgumentException("Bắt buộc phải cung cấp ID người dùng.", nameof(userId));
         }
 
         return await _dbContext.Users
             .AsTracking()
             .SingleOrDefaultAsync(x => x.Id == userId, cancellationToken)
-            ?? throw new InvalidOperationException($"User '{userId}' was not found.");
+            ?? throw new InvalidOperationException($"Không tìm thấy người dùng '{userId}'.");
     }
 }

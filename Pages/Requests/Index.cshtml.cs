@@ -36,7 +36,7 @@ public class IndexModel : PageModel
     public IReadOnlyDictionary<string, double> CreatorAverageRatings { get; private set; } = new Dictionary<string, double>();
     public int TotalCount { get; private set; }
     public int TotalPages { get; private set; }
-    public const int PageSize = 9;
+    public const int PageSize = 6;
 
     public async Task OnGetAsync()
     {

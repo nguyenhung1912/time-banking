@@ -55,7 +55,7 @@
                         {
                             <tr class="border-t border-secondary/10">
                                 <td class="px-4 py-3">
-                                    <p class="font-semibold text-text">#@req.Id @req.Title</p>
+                                    <p class="font-semibold text-text"><span class="inline-flex rounded-md border-2 border-secondary bg-surface px-1.5 py-0.5 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7]">#@req.Id</span> @req.Title</p>
                                     <p class="text-xs text-text/70">@req.Category.Name | @req.RequiredHours.ToString("0.##")h</p>
                                 </td>
                                 <td class="px-4 py-3">@req.Status</td>
@@ -69,27 +69,22 @@
                                     <td class="px-4 py-3">
                                         @if (req.IsRemoved)
                                         {
-                                            <span
-                                                class="rounded-full border border-danger/40 bg-danger/10 px-2 py-1 text-xs font-semibold text-danger">Đã
-                                                gỡ</span>
+                                            <span class="inline-flex rounded-full border-2 border-danger bg-danger/10 px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7]">Đã gỡ</span>
                                                 <p class="mt-1 max-w-xs text-xs text-text/70">@req.RemovedReason</p>
                                             }
                             else
                                             {
-                                                <span
-                                                    class="rounded-full border border-success/40 bg-success/10 px-2 py-1 text-xs font-semibold text-success">Đang
-                                                    hiển thị</span>
+                                                <span class="inline-flex rounded-full border-2 border-success bg-success/10 px-2 py-1 text-xs font-bold text-success shadow-[2px_2px_0_0_#2C40A7]">Đang hiển thị</span>
                                                 }
                                             </td>
                                             <td class="px-4 py-3">
                                                 <div class="flex flex-wrap gap-2">
                                                     <a asp-page="/Requests/Detail" asp-route-id="@req.Id"
-                                                       class="rounded-md border border-secondary/40 px-2 py-1 text-xs font-semibold text-secondary hover:bg-secondary/10">Chi
-                                                        tiết</a>
+                                                       class="rounded-md border-2 border-secondary bg-white px-2 py-1 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">Chi tiết</a>
                                                         @if (!req.IsRemoved)
                                                         {
                                                             <button type="button"
-                                                                    class="rounded-md border border-danger/40 px-2 py-1 text-xs font-semibold text-danger hover:bg-danger/10"
+                                                                    class="rounded-md border-2 border-danger bg-white px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]"
                                                                     onclick="openRemoveModal(@req.Id)">
                                                                 Gỡ bài
                                                             </button>
@@ -112,16 +107,14 @@
                                 <a asp-page="/Admin/Requests/Index" asp-route-Status="@Model.Status" asp-route-DateFrom="@Model.DateFrom"
                                    asp-route-DateTo="@Model.DateTo" asp-route-UserKeyword="@Model.UserKeyword"
                                    asp-route-IsRemoved="@Model.IsRemoved" asp-route-PageNumber="@(Model.PageNumber - 1)"
-                                   class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang
-                                    trước</a>
+                                   class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Trang trước</a>
                                 }
                                 @if (Model.PageNumber < Model.TotalPages)
                                 {
                                     <a asp-page="/Admin/Requests/Index" asp-route-Status="@Model.Status" asp-route-DateFrom="@Model.DateFrom"
                                        asp-route-DateTo="@Model.DateTo" asp-route-UserKeyword="@Model.UserKeyword"
                                        asp-route-IsRemoved="@Model.IsRemoved" asp-route-PageNumber="@(Model.PageNumber + 1)"
-                                       class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang
-                                        sau</a>
+                                       class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Trang sau</a>
                                     }
                                 </div>
                             </section>

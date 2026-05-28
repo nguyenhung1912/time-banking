@@ -60,6 +60,8 @@
                                     <a asp-page="/Requests/MyTasks" class="text-sm font-semibold text-text hover:text-primary">Công việc
                                         đã nhận</a>
 
+                                        @await Component.InvokeAsync("NotificationBell")
+
                                         <div class="relative" x-on:keydown.escape.window="profileOpen = false">
                                             @{
                                                 var currentUser = await UserManager.GetUserAsync(User);

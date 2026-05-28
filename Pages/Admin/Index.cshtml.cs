@@ -23,6 +23,10 @@ public class IndexModel : PageModel
     public int PreviousUsers { get; private set; }
     public int PreviousRequests { get; private set; }
     public decimal TotalEscrowedHours { get; private set; }
+    
+    public int OpenRequests { get; private set; }
+    public int CompletedRequests { get; private set; }
+    public int CanceledRequests { get; private set; }
 
     public class CategoryMetric
     {
@@ -43,6 +47,18 @@ public class IndexModel : PageModel
         ActiveTasks = await _dbContext.ServiceRequests
             .AsNoTracking()
             .CountAsync(x => x.Status == RequestStatus.InProgress);
+            
+        OpenRequests = await _dbContext.ServiceRequests
+            .AsNoTracking()
+            .CountAsync(x => x.Status == RequestStatus.Open);
+            
+        CompletedRequests = await _dbContext.ServiceRequests
+            .AsNoTracking()
+            .CountAsync(x => x.Status == RequestStatus.Completed);
+            
+        CanceledRequests = await _dbContext.ServiceRequests
+            .AsNoTracking()
+            .CountAsync(x => x.Status == RequestStatus.Canceled);
 
         // Actual TimeBanking stats
         TotalEscrowedHours = await _dbContext.Users.AsNoTracking().SumAsync(x => x.FrozenHours);

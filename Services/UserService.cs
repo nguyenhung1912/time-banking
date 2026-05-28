@@ -103,12 +103,13 @@ public class UserService : IUserService
 
         if (!string.IsNullOrWhiteSpace(filter.Keyword))
         {
-            var keyword = filter.Keyword.Trim();
+            var keyword = filter.Keyword.Trim().ToLower();
             query = query.Where(x =>
-                x.FirstName.Contains(keyword) ||
-                x.LastName.Contains(keyword) ||
-                (x.Email != null && x.Email.Contains(keyword)) ||
-                (x.UserName != null && x.UserName.Contains(keyword)));
+                x.FirstName.ToLower().Contains(keyword) ||
+                x.LastName.ToLower().Contains(keyword) ||
+                (x.FirstName + " " + x.LastName).ToLower().Contains(keyword) ||
+                (x.Email != null && x.Email.ToLower().Contains(keyword)) ||
+                (x.UserName != null && x.UserName.ToLower().Contains(keyword)));
         }
 
         if (filter.IsBanned.HasValue)
@@ -118,8 +119,7 @@ public class UserService : IUserService
 
         var totalCount = await query.CountAsync(cancellationToken);
         var items = await query
-            .OrderBy(x => x.FirstName)
-            .ThenBy(x => x.LastName)
+            .OrderByDescending(x => x.CreatedAt)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);

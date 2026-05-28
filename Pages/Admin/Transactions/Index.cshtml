@@ -6,14 +6,14 @@
 }
 
 <section class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-    <form method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-        <input asp-for="UserKeyword" placeholder="Tìm tên, ID, Email..." class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+    <form id="searchForm" method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+        <input asp-for="UserKeyword" type="search" placeholder="Tìm tên, ID, Email..." class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
         <select asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
             <option value="">Tất cả loại GD</option>
         </select>
         <input asp-for="DateFrom" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
         <input asp-for="DateTo" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
-        <button type="submit" class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Lọc dữ liệu</button>
+        <button type="button" id="clearFiltersBtn" class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Xóa bộ lọc</button>
         <a asp-page="/Admin/Transactions/Index"
            asp-page-handler="ExportCsv"
            asp-route-UserKeyword="@Model.UserKeyword"
@@ -26,7 +26,7 @@
     </form>
 </section>
 
-<section class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
+<section id="tableContainer" class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
     <div class="overflow-x-auto">
         <table class="min-w-full text-sm">
             <thead class="bg-secondary/10">
@@ -66,7 +66,7 @@
                         <td class="px-4 py-3">
                             @if (row.RequestId.HasValue)
                             {
-                                <a asp-page="/Requests/Detail" asp-route-id="@row.RequestId.Value" class="rounded-md border border-secondary/40 px-2 py-1 text-xs font-semibold text-secondary hover:bg-secondary/10">#@row.RequestId</a>
+                                <a asp-page="/Requests/Detail" asp-route-id="@row.RequestId.Value" class="rounded-md border-2 border-secondary bg-surface px-1.5 py-0.5 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">#@row.RequestId</a>
                             }
                             else
                             {
@@ -82,7 +82,7 @@
     </div>
 </section>
 
-<section class="mt-4 flex items-center justify-between text-sm">
+<section id="paginationContainer" class="mt-4 flex items-center justify-between text-sm">
     <p class="text-text/70">Trang @Model.PageNumber / @Model.TotalPages (Tổng @Model.TotalCount lịch sử)</p>
     <div class="flex items-center gap-2">
         @if (Model.PageNumber > 1)
@@ -93,7 +93,7 @@
                asp-route-DateFrom="@Model.DateFrom"
                asp-route-DateTo="@Model.DateTo"
                asp-route-PageNumber="@(Model.PageNumber - 1)"
-               class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang trước</a>
+               class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Trang trước</a>
         }
         @if (Model.PageNumber < Model.TotalPages)
         {
@@ -103,7 +103,71 @@
                asp-route-DateFrom="@Model.DateFrom"
                asp-route-DateTo="@Model.DateTo"
                asp-route-PageNumber="@(Model.PageNumber + 1)"
-               class="rounded-md border border-secondary/40 px-3 py-1 font-semibold text-secondary hover:bg-secondary/10">Trang sau</a>
+               class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Trang sau</a>
         }
     </div>
 </section>
+
+@section Scripts {
+    <script>
+        const keywordInput = document.getElementById('UserKeyword');
+        const typeSelect = document.getElementById('Type');
+        const dateFromInput = document.getElementById('DateFrom');
+        const dateToInput = document.getElementById('DateTo');
+        const tableContainer = document.getElementById('tableContainer');
+        const paginationContainer = document.getElementById('paginationContainer');
+
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+
+        function debounce(func, wait) {
+            let timeout;
+            return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        const performSearch = async () => {
+            const url = new URL(window.location.href);
+            url.searchParams.set('UserKeyword', keywordInput.value);
+            url.searchParams.set('Type', typeSelect.value);
+            
+            if (dateFromInput.value) url.searchParams.set('DateFrom', dateFromInput.value);
+            else url.searchParams.delete('DateFrom');
+            
+            if (dateToInput.value) url.searchParams.set('DateTo', dateToInput.value);
+            else url.searchParams.delete('DateTo');
+            
+            url.searchParams.set('PageNumber', 1);
+
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                const newTable = doc.getElementById('tableContainer');
+                if (newTable) tableContainer.innerHTML = newTable.innerHTML;
+
+                const newPagination = doc.getElementById('paginationContainer');
+                if (newPagination) paginationContainer.innerHTML = newPagination.innerHTML;
+                
+                window.history.replaceState({}, '', url);
+            } catch (error) {
+                console.error("Lỗi khi tìm kiếm:", error);
+            }
+        };
+
+        clearFiltersBtn.addEventListener('click', () => {
+            keywordInput.value = '';
+            typeSelect.value = '';
+            dateFromInput.value = '';
+            dateToInput.value = '';
+            performSearch();
+        });
+
+        keywordInput.addEventListener('input', debounce(performSearch, 300));
+        typeSelect.addEventListener('change', performSearch);
+        dateFromInput.addEventListener('change', performSearch);
+        dateToInput.addEventListener('change', performSearch);
+    </script>
+}

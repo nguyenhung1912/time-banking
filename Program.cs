@@ -22,8 +22,6 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.Configure<AdminSeedOptions>(
-    builder.Configuration.GetSection(AdminSeedOptions.SectionName));
 builder.Services.Configure<CloudinaryOptions>(
     builder.Configuration.GetSection(CloudinaryOptions.SectionName));
 
@@ -97,7 +95,7 @@ using (var scope = app.Services.CreateScope())
                 ALTER TABLE [AspNetUsers] ADD [Address] nvarchar(500) NULL;
             END
             """);
-        await IdentitySeeder.SeedAsync(services);
+
     }
     catch (Exception ex)
     {

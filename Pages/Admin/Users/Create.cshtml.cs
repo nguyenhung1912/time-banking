@@ -60,7 +60,8 @@ public class CreateModel : PageModel
             return Page();
         }
 
-        TempData["SuccessMessage"] = $"Đã tạo thành công người dùng {user.Email}.";
+        TempData["Toast.Message"] = $"Đã tạo thành công người dùng {user.Email}.";
+        TempData["Toast.Type"] = "success";
         return RedirectToPage("/Admin/Users/Index");
     }
 

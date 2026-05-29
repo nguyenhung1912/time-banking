@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
 using time_banking.Models;
+using time_banking.Models.Dtos;
 using time_banking.Models.Enums;
 using time_banking.Services;
 
@@ -11,11 +12,13 @@ namespace time_banking.Pages.Requests;
 public class IndexModel : PageModel
 {
     private readonly IRequestService _requestService;
+    private readonly ICategoryService _categoryService;
     private readonly AppDbContext _dbContext;
 
-    public IndexModel(IRequestService requestService, AppDbContext dbContext)
+    public IndexModel(IRequestService requestService, ICategoryService categoryService, AppDbContext dbContext)
     {
         _requestService = requestService;
+        _categoryService = categoryService;
         _dbContext = dbContext;
     }
 
@@ -40,10 +43,7 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync()
     {
-        Categories = await _dbContext.Categories
-            .AsNoTracking()
-            .OrderBy(x => x.Name)
-            .ToListAsync();
+        Categories = await _categoryService.GetAllAsync();
 
         var result = await _requestService.GetFilteredRequests(new RequestSearchFilter
         {

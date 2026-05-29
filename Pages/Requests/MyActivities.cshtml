@@ -1,0 +1,149 @@
+@page
+@model time_banking.Pages.Requests.MyActivitiesModel
+@{
+    var isCreator = Model.Role == "creator";
+    ViewData["Title"] = isCreator ? "Yêu cầu của tôi" : "Công việc đã nhận";
+}
+
+<section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-secondary/10 pb-4">
+        <div>
+            <h1 class="font-display text-3xl font-bold text-secondary">Hoạt động của tôi</h1>
+            <p class="mt-1 text-sm text-text/70">Quản lý các công việc bạn đăng tải và đảm nhận.</p>
+        </div>
+        <p class="text-sm font-semibold text-text/70">Tổng cộng @Model.TotalCount yêu cầu</p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="mt-4 flex gap-4">
+        <a href="@Model.BuildTabUrl("creator")" 
+           class="rounded-md px-4 py-2 text-sm font-bold transition-all @(isCreator ? "bg-secondary text-white shadow-[4px_4px_0_0_#F237A1]" : "bg-surface text-secondary hover:bg-secondary/10")">
+            Việc tôi đăng
+        </a>
+        <a href="@Model.BuildTabUrl("helper")" 
+           class="rounded-md px-4 py-2 text-sm font-bold transition-all @(!isCreator ? "bg-secondary text-white shadow-[4px_4px_0_0_#F237A1]" : "bg-surface text-secondary hover:bg-secondary/10")">
+            Việc tôi nhận
+        </a>
+    </div>
+
+    <form method="get" class="mt-5 flex flex-wrap items-end gap-3">
+        <input type="hidden" name="role" value="@Model.Role" />
+        <div>
+            <label for="status" class="mb-1 block text-xs font-semibold uppercase tracking-wide text-text/70">Trạng thái</label>
+            <select id="status" name="status"
+                    class="rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none">
+                <option value="">Tất cả</option>
+                <option value="Open" selected="@(Model.Status?.Equals("Open", StringComparison.OrdinalIgnoreCase) == true)">Đang mở</option>
+                <option value="InProgress" selected="@(Model.Status?.Equals("InProgress", StringComparison.OrdinalIgnoreCase) == true)">Đang thực hiện</option>
+                <option value="Completed" selected="@(Model.Status?.Equals("Completed", StringComparison.OrdinalIgnoreCase) == true)">Đã hoàn thành</option>
+                <option value="Canceled" selected="@(Model.Status?.Equals("Canceled", StringComparison.OrdinalIgnoreCase) == true)">Đã hủy</option>
+            </select>
+        </div>
+        <button type="submit"
+                class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
+            Lọc dữ liệu
+        </button>
+        <a href="?role=@Model.Role"
+           class="rounded-md border-2 border-secondary bg-white px-4 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7] hover:bg-surface transition-all">
+            Xóa bộ lọc
+        </a>
+    </form>
+</section>
+
+@if (Model.Requests.Count == 0)
+{
+    <section class="mt-6">
+        @{
+            ViewData["Title"] = isCreator ? "Chưa có yêu cầu nào" : "Chưa nhận công việc nào";
+            ViewData["Message"] = isCreator ? "Bạn chưa đăng bất kỳ yêu cầu hỗ trợ nào." : "Bạn chưa nhận hỗ trợ bất kỳ yêu cầu nào.";
+            ViewData["Icon"] = isCreator ? "inbox" : "list-checks";
+        }
+        <partial name="_EmptyState" />
+    </section>
+}
+else
+{
+    <section class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        @foreach (var request in Model.Requests)
+        {
+            <article x-data="{ expanded: false }" class="group flex flex-col overflow-hidden rounded-2xl border-[3px] border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7] transition-all hover:-translate-y-1 hover:shadow-[8px_8px_0_0_#2C40A7]">
+                
+                <!-- Header (Category & Status) -->
+                <div class="flex items-center justify-between border-b-[3px] border-secondary bg-surface px-5 py-3 rounded-t-xl">
+                    <span class="font-display text-sm font-black uppercase tracking-widest text-primary">
+                        @request.Category.Name
+                    </span>
+                    @{
+                        ViewData["Status"] = request.Status.ToString();
+                    }
+                    <partial name="_Badge" />
+                </div>
+
+                <!-- Main Content -->
+                <div class="flex flex-1 flex-col p-5">
+                    <h2 class="font-display text-xl font-black leading-tight text-secondary">
+                        @request.Title
+                    </h2>
+
+                    <!-- Highlights (Hours) -->
+                    <div class="mt-4 flex flex-col gap-1 text-sm font-semibold text-text/80">
+                        <p><span class="text-text/60">Chi phí:</span> <span class="text-primary">@request.RequiredHours.ToString("0.##") giờ</span></p>
+                        @if (!isCreator && request.AcceptedAt.HasValue)
+                        {
+                            <p><span class="text-text/60">Nhận lúc:</span> <span>@request.AcceptedAt.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span></p>
+                        }
+                    </div>
+
+                    <!-- Description with Alpine.js Expand/Collapse -->
+                    <div class="mt-5 relative">
+                        <p class="text-sm font-medium leading-relaxed text-text/80 transition-all"
+                           :class="expanded ? '' : 'line-clamp-3'">
+                            @request.Description
+                        </p>
+                        <button type="button" 
+                                x-on:click="expanded = !expanded" 
+                                class="mt-2 inline-flex items-center gap-1 text-xs font-black uppercase tracking-wide text-primary hover:text-secondary">
+                            <span x-text="expanded ? 'Thu gọn' : 'Đọc thêm'"></span>
+                            <svg class="h-4 w-4 transition-transform duration-200" :class="expanded ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Meta Info (Compact Grid) -->
+                <div class="border-t-[3px] border-secondary bg-surface/50 p-4 text-xs font-bold text-secondary">
+                    <div class="flex items-center gap-2">
+                        <svg class="h-4 w-4 shrink-0 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span class="truncate">Đăng lúc: @request.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</span>
+                    </div>
+                </div>
+
+                <!-- Footer Action -->
+                <div class="border-t-[3px] border-secondary p-4 rounded-b-2xl bg-white">
+                    <a asp-page="/Requests/Detail"
+                       asp-route-id="@request.Id"
+                       class="flex w-full items-center justify-center gap-2 rounded-lg border-[3px] border-secondary bg-secondary px-4 py-3 text-sm font-black text-white transition-all hover:bg-primary hover:border-primary hover:shadow-[4px_4px_0_0_#2C40A7]">
+                        XEM CHI TIẾT
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                        </svg>
+                    </a>
+                </div>
+            </article>
+        }
+    </section>
+
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="mt-6 flex items-center justify-center gap-2" aria-label="Pagination">
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                var active = i == Model.PageNumber;
+                var classes = active ? "border-primary bg-primary text-white" : "border-secondary bg-white text-secondary hover:bg-secondary/10";
+                <a href="@Model.BuildPageUrl(i, Model.Status)"
+                   class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border-2 px-3 text-sm font-semibold @classes">@i</a>
+            }
+        </nav>
+    }
+}

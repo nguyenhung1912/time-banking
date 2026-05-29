@@ -3,9 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using time_banking.Data;
 using time_banking.Models;
 using time_banking.Services;
 
@@ -14,18 +11,18 @@ namespace time_banking.Pages.Requests;
 [Authorize]
 public class CreateModel : PageModel
 {
-    private readonly AppDbContext _dbContext;
+    private readonly ICategoryService _categoryService;
     private readonly IRequestService _requestService;
     private readonly UserManager<AppUser> _userManager;
     private readonly IValidator<InputModel> _validator;
 
     public CreateModel(
-        AppDbContext dbContext,
+        ICategoryService categoryService,
         IRequestService requestService,
         UserManager<AppUser> userManager,
         IValidator<InputModel> validator)
     {
-        _dbContext = dbContext;
+        _categoryService = categoryService;
         _requestService = requestService;
         _userManager = userManager;
         _validator = validator;
@@ -34,10 +31,10 @@ public class CreateModel : PageModel
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
-    public List<SelectListItem> CategoryOptions { get; private set; } = [];
+    public IReadOnlyList<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem> CategoryOptions { get; private set; } = [];
     public decimal AvailableHours { get; private set; }
 
-    public async Task<IActionResult> OnGetAsync()
+    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user is null)
@@ -46,11 +43,11 @@ public class CreateModel : PageModel
         }
 
         AvailableHours = user.AvailableHours;
-        await LoadCategoryOptionsAsync();
+        CategoryOptions = await _categoryService.GetSelectListAsync(cancellationToken);
         return Page();
     }
 
-    public async Task<IActionResult> OnPostAsync()
+    public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
         var user = await _userManager.GetUserAsync(User);
         if (user is null)
@@ -71,12 +68,12 @@ public class CreateModel : PageModel
 
         if (Input.RequiredHours > AvailableHours)
         {
-            ModelState.AddModelError("Input.RequiredHours", "Insufficient available hours for this request.");
+            ModelState.AddModelError("Input.RequiredHours", "Số giờ yêu cầu vượt quá số giờ khả dụng.");
         }
 
         if (!ModelState.IsValid)
         {
-            await LoadCategoryOptionsAsync();
+            CategoryOptions = await _categoryService.GetSelectListAsync(cancellationToken);
             return Page();
         }
 
@@ -90,19 +87,6 @@ public class CreateModel : PageModel
             Input.RequiredHours!.Value);
 
         return RedirectToPage("/Requests/Detail", new { id = request.Id });
-    }
-
-    private async Task LoadCategoryOptionsAsync()
-    {
-        CategoryOptions = await _dbContext.Categories
-            .AsNoTracking()
-            .OrderBy(x => x.Name)
-            .Select(x => new SelectListItem
-            {
-                Value = x.Id.ToString(),
-                Text = x.Name
-            })
-            .ToListAsync();
     }
 
     public sealed class InputModel

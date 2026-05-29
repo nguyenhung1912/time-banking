@@ -2,19 +2,19 @@ using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Models;
 using time_banking.Models.Enums;
+using time_banking.Pages.Shared;
 using time_banking.Services;
+using time_banking.Helpers;
 
 namespace time_banking.Pages.Requests;
 
 [Authorize]
-public class RateModel : PageModel
+public class RateModel : AuthenticatedPageModel
 {
     private readonly IRequestService _requestService;
     private readonly IRatingService _ratingService;
-    private readonly UserManager<AppUser> _userManager;
     private readonly IValidator<InputModel> _validator;
 
     public RateModel(
@@ -22,10 +22,10 @@ public class RateModel : PageModel
         IRatingService ratingService,
         UserManager<AppUser> userManager,
         IValidator<InputModel> validator)
+        : base(userManager)
     {
         _requestService = requestService;
         _ratingService = ratingService;
-        _userManager = userManager;
         _validator = validator;
     }
 
@@ -37,38 +37,38 @@ public class RateModel : PageModel
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser is null)
+        var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId is null)
         {
             return Challenge();
         }
 
         RequestItem = await _requestService.GetRequestDetails(id);
-        if (!CanRate(RequestItem, currentUser.Id))
+        if (!CanRate(RequestItem, currentUserId))
         {
             return Forbid();
         }
 
-        RevieweeName = ResolveRevieweeName(RequestItem, currentUser.Id);
+        RevieweeName = ResolveRevieweeName(RequestItem, currentUserId);
         Input.Score = 5;
         return Page();
     }
 
     public async Task<IActionResult> OnPostAsync(int id)
     {
-        var currentUser = await _userManager.GetUserAsync(User);
-        if (currentUser is null)
+        var currentUserId = await GetCurrentUserIdAsync();
+        if (currentUserId is null)
         {
             return Challenge();
         }
 
         RequestItem = await _requestService.GetRequestDetails(id);
-        if (!CanRate(RequestItem, currentUser.Id))
+        if (!CanRate(RequestItem, currentUserId))
         {
             return Forbid();
         }
 
-        RevieweeName = ResolveRevieweeName(RequestItem, currentUser.Id);
+        RevieweeName = ResolveRevieweeName(RequestItem, currentUserId);
 
         var validationResult = await _validator.ValidateAsync(Input);
         if (!validationResult.IsValid)
@@ -86,9 +86,8 @@ public class RateModel : PageModel
 
         try
         {
-            await _ratingService.SubmitRating(id, currentUser.Id, Input.Score, Input.Comment);
-            TempData["Toast.Message"] = "Gửi đánh giá thành công.";
-            TempData["Toast.Type"] = "success";
+            await _ratingService.SubmitRating(id, currentUserId, Input.Score, Input.Comment);
+            this.Success("Gửi đánh giá thành công.");
             return RedirectToPage("/Requests/Detail", new { id });
         }
         catch (Exception ex)

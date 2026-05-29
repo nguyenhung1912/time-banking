@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Models;
+using time_banking.Services;
 
 namespace time_banking.Pages.Account;
 
@@ -11,15 +12,18 @@ public class RegisterModel : PageModel
     private readonly UserManager<AppUser> _userManager;
     private readonly SignInManager<AppUser> _signInManager;
     private readonly IValidator<InputModel> _validator;
+    private readonly ITransactionService _transactionService;
 
     public RegisterModel(
         UserManager<AppUser> userManager,
         SignInManager<AppUser> signInManager,
-        IValidator<InputModel> validator)
+        IValidator<InputModel> validator,
+        ITransactionService transactionService)
     {
         _userManager = userManager;
         _signInManager = signInManager;
         _validator = validator;
+        _transactionService = transactionService;
     }
 
     [BindProperty]
@@ -69,6 +73,7 @@ public class RegisterModel : PageModel
         }
 
         await _userManager.AddToRoleAsync(user, "Member");
+        await _transactionService.GrantInitialBonus(user.Id);
         await _signInManager.SignInAsync(user, isPersistent: false);
 
         if (!string.IsNullOrWhiteSpace(ReturnUrl) && Url.IsLocalUrl(ReturnUrl))

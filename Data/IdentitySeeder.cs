@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using time_banking.Models;
+using time_banking.Options;
 
 namespace time_banking.Data;
 

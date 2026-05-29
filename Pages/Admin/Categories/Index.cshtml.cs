@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
+using time_banking.Helpers;
 using time_banking.Models;
 
 namespace time_banking.Pages.Admin.Categories;
@@ -35,12 +36,8 @@ public class IndexModel : PageModel
         }
 
         TotalCount = await _dbContext.Categories.CountAsync(cancellationToken);
-        TotalPages = Math.Max(1, (int)Math.Ceiling((double)TotalCount / PageSize));
-
-        if (PageNumber > TotalPages)
-        {
-            PageNumber = TotalPages;
-        }
+        TotalPages = PaginationHelper.ComputeTotalPages(TotalCount, PageSize);
+        PageNumber = PaginationHelper.ClampPage(PageNumber, TotalPages);
 
         Categories = await _dbContext.Categories
             .AsNoTracking()
@@ -59,20 +56,23 @@ public class IndexModel : PageModel
 
         if (category is null)
         {
-            TempData["Error"] = "Không tìm thấy danh mục.";
+            TempData["Toast.Message"] = "Không tìm thấy danh mục.";
+            TempData["Toast.Type"] = "danger";
             return RedirectToPage(new { PageNumber });
         }
 
         if (category.ServiceRequests.Any())
         {
-            TempData["Error"] = $"Không thể xóa danh mục \"{category.Name}\" vì đang có yêu cầu dịch vụ liên quan.";
+            TempData["Toast.Message"] = $"Không thể xóa danh mục \"{category.Name}\" vì đang có yêu cầu dịch vụ liên quan.";
+            TempData["Toast.Type"] = "danger";
             return RedirectToPage(new { PageNumber });
         }
 
         _dbContext.Categories.Remove(category);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        TempData["Success"] = $"Xóa danh mục \"{category.Name}\" thành công.";
+        TempData["Toast.Message"] = $"Xóa danh mục \"{category.Name}\" thành công.";
+        TempData["Toast.Type"] = "success";
         return RedirectToPage(new { PageNumber });
     }
 }

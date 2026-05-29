@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
+using time_banking.Helpers;
 using time_banking.Models;
 using time_banking.Models.Enums;
 
@@ -76,7 +77,6 @@ public class IndexModel : PageModel
 
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        var page = PageNumber < 1 ? 1 : PageNumber;
         var query = _dbContext.ServiceRequests
             .AsNoTracking()
             .Include(x => x.Creator)
@@ -119,7 +119,9 @@ public class IndexModel : PageModel
         }
 
         TotalCount = await query.CountAsync(cancellationToken);
-        TotalPages = Math.Max(1, (int)Math.Ceiling((double)TotalCount / PageSize));
+        TotalPages = PaginationHelper.ComputeTotalPages(TotalCount, PageSize);
+
+        var page = PaginationHelper.ClampPage(PageNumber, TotalPages);
 
         Requests = await query
             .OrderByDescending(x => x.CreatedAt)

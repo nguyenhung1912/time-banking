@@ -1,31 +1,26 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Models;
 using time_banking.Models.Enums;
+using time_banking.Pages.Shared;
 using time_banking.Services;
+using time_banking.Helpers;
 
 namespace time_banking.Pages.Requests;
 
-public class DetailModel : PageModel
+public class DetailModel : AuthenticatedPageModel
 {
     private readonly IRequestService _requestService;
-    private readonly UserManager<AppUser> _userManager;
 
     public DetailModel(IRequestService requestService, UserManager<AppUser> userManager)
+        : base(userManager)
     {
         _requestService = requestService;
-        _userManager = userManager;
     }
 
     public ServiceRequest RequestItem { get; private set; } = null!;
     public string? CurrentUserId { get; private set; }
 
-    [TempData]
-    public string? ToastMessage { get; set; }
-
-    [TempData]
-    public string? ToastType { get; set; }
 
     public bool IsCreator => CurrentUserId is not null && RequestItem.CreatorId == CurrentUserId;
     public bool IsHelper => CurrentUserId is not null && RequestItem.HelperId == CurrentUserId;
@@ -33,7 +28,6 @@ public class DetailModel : PageModel
     public bool CanCancelOpen => IsCreator && RequestItem.Status == RequestStatus.Open;
     public bool CanMarkFinished => IsHelper && RequestItem.Status == RequestStatus.InProgress;
     public bool CanConfirmCompletion => IsCreator && RequestItem.Status == RequestStatus.InProgress && RequestItem.CompletionReportedAt.HasValue;
-
     public bool CanRequestCancelInProgress => IsCreator && RequestItem.Status == RequestStatus.InProgress && !RequestItem.CompletionReportedAt.HasValue;
 
     public async Task<IActionResult> OnGetAsync(int id)
@@ -54,22 +48,22 @@ public class DetailModel : PageModel
         {
             var parsed = Convert.FromBase64String(rowVersion);
             await _requestService.AcceptRequest(id, currentUserId, parsed);
-            SetToast("Đã nhận công việc thành công.", "success");
+            this.Success("Đã nhận công việc thành công.");
         }
         catch (FormatException)
         {
-            SetToast("Phiên bản yêu cầu không hợp lệ. Vui lòng tải lại trang.", "danger");
+            this.Error("Phiên bản yêu cầu không hợp lệ. Vui lòng tải lại trang.");
         }
         catch (InvalidOperationException ex)
         {
             if (ex.Message.Contains("already modified", StringComparison.OrdinalIgnoreCase) ||
                 ex.Message.Contains("already accepted", StringComparison.OrdinalIgnoreCase))
             {
-                SetToast("Công việc này đã có người nhận.", "warning");
+                this.Warning("Công việc này đã có người nhận.");
             }
             else
             {
-                SetToast(ex.Message, "danger");
+                this.Error(ex.Message);
             }
         }
         catch (UnauthorizedAccessException)
@@ -91,7 +85,7 @@ public class DetailModel : PageModel
         try
         {
             await _requestService.CancelRequest(id, currentUserId);
-            SetToast("Đã hủy yêu cầu.", "success");
+            this.Success("Đã hủy yêu cầu.");
         }
         catch (UnauthorizedAccessException)
         {
@@ -99,7 +93,7 @@ public class DetailModel : PageModel
         }
         catch (Exception ex)
         {
-            SetToast(ex.Message, "danger");
+            this.Error(ex.Message);
         }
 
         return RedirectToPage(new { id });
@@ -116,7 +110,7 @@ public class DetailModel : PageModel
         try
         {
             await _requestService.ReportCompletion(id, currentUserId);
-            SetToast("Đã đánh dấu hoàn thành. Đang chờ người đăng xác nhận.", "success");
+            this.Success("Đã đánh dấu hoàn thành. Đang chờ người đăng xác nhận.");
         }
         catch (UnauthorizedAccessException)
         {
@@ -124,7 +118,7 @@ public class DetailModel : PageModel
         }
         catch (Exception ex)
         {
-            SetToast(ex.Message, "danger");
+            this.Error(ex.Message);
         }
 
         return RedirectToPage(new { id });
@@ -141,7 +135,7 @@ public class DetailModel : PageModel
         try
         {
             await _requestService.ConfirmCompletion(id, currentUserId);
-            SetToast("Đã xác nhận hoàn thành. Số giờ đã được chuyển.", "success");
+            this.Success("Đã xác nhận hoàn thành. Số giờ đã được chuyển.");
         }
         catch (UnauthorizedAccessException)
         {
@@ -149,12 +143,11 @@ public class DetailModel : PageModel
         }
         catch (Exception ex)
         {
-            SetToast(ex.Message, "danger");
+            this.Error(ex.Message);
         }
 
         return RedirectToPage(new { id });
     }
-
 
     private async Task LoadAsync(int id)
     {
@@ -162,16 +155,5 @@ public class DetailModel : PageModel
         CurrentUserId = await GetCurrentUserIdAsync();
     }
 
-    private async Task<string?> GetCurrentUserIdAsync()
-    {
-        var user = await _userManager.GetUserAsync(User);
-        return user?.Id;
-    }
 
-    private void SetToast(string message, string type)
-    {
-        TempData["Toast.Message"] = message;
-        TempData["Toast.Type"] = type;
-    }
 }
-

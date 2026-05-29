@@ -1,40 +1,37 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using time_banking.Data;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using time_banking.Helpers;
 using time_banking.Models;
-using time_banking.Models.Enums;
+using time_banking.Models.Dtos;
+using time_banking.Pages.Shared;
 using time_banking.Services;
 
 namespace time_banking.Pages.Account;
 
-public class ProfileModel : PageModel
+[Authorize]
+public class ProfileModel : AuthenticatedPageModel
 {
-    private readonly AppDbContext _dbContext;
-    private readonly UserManager<AppUser> _userManager;
     private readonly IUserService _userService;
     private readonly IRatingService _ratingService;
     private readonly IAvatarStorageService _avatarStorageService;
 
     public ProfileModel(
-        AppDbContext dbContext,
         UserManager<AppUser> userManager,
         IUserService userService,
         IRatingService ratingService,
         IAvatarStorageService avatarStorageService)
+        : base(userManager)
     {
-        _dbContext = dbContext;
-        _userManager = userManager;
         _userService = userService;
         _ratingService = ratingService;
         _avatarStorageService = avatarStorageService;
     }
 
     public UserProfileDto? Profile { get; private set; }
-    public IReadOnlyList<Rating> RecentRatings { get; private set; } = [];
+    public IReadOnlyList<Models.Rating> RecentRatings { get; private set; } = [];
     public int TasksCompleted { get; private set; }
     public int TasksHelped { get; private set; }
     public bool IsSelfProfile { get; private set; }
@@ -77,23 +74,13 @@ public class ProfileModel : PageModel
             return Page();
         }
 
-        var user = await _dbContext.Users.SingleOrDefaultAsync(x => x.Id == currentUser.Id, cancellationToken);
-        if (user is null)
-        {
-            return NotFound();
-        }
-
-        user.FirstName = Input.FirstName.Trim();
-        user.LastName = Input.LastName?.Trim() ?? string.Empty;
-        user.PhoneNumber = string.IsNullOrWhiteSpace(Input.PhoneNumber) ? null : Input.PhoneNumber.Trim();
-        user.Address = string.IsNullOrWhiteSpace(Input.Address) ? null : Input.Address.Trim();
-
+        string? newAvatarUrl = null;
         if (AvatarFile is not null)
         {
             try
             {
-                var uploaded = await _avatarStorageService.UploadAvatarAsync(AvatarFile, user.Id, cancellationToken);
-                user.AvatarUrl = uploaded.Url;
+                var uploaded = await _avatarStorageService.UploadAvatarAsync(AvatarFile, currentUser.Id, cancellationToken);
+                newAvatarUrl = uploaded.Url;
             }
             catch (Exception ex)
             {
@@ -103,10 +90,16 @@ public class ProfileModel : PageModel
             }
         }
 
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        await _userService.UpdateProfile(currentUser.Id, new UpdateProfileDto
+        {
+            FirstName = Input.FirstName,
+            LastName = Input.LastName,
+            PhoneNumber = Input.PhoneNumber,
+            Address = Input.Address,
+            AvatarUrl = newAvatarUrl
+        }, cancellationToken);
 
-        TempData["Toast.Message"] = "Cập nhật hồ sơ thành công.";
-        TempData["Toast.Type"] = "success";
+        this.Success("Cập nhật hồ sơ thành công.");
 
         return RedirectToPage(new { userId = currentUser.Id });
     }
@@ -116,13 +109,10 @@ public class ProfileModel : PageModel
         Profile = await _userService.GetUserProfile(profileUserId, cancellationToken);
         RecentRatings = (await _ratingService.GetUserRatings(profileUserId, cancellationToken)).Take(8).ToList();
 
-        TasksCompleted = await _dbContext.ServiceRequests.CountAsync(
-            x => x.CreatorId == profileUserId && x.Status == RequestStatus.Completed,
-            cancellationToken);
-
-        TasksHelped = await _dbContext.ServiceRequests.CountAsync(
-            x => x.HelperId == profileUserId && x.Status == RequestStatus.Completed,
-            cancellationToken);
+        // Dùng GetUserDashboardStats thay vì query DbContext trực tiếp
+        var stats = await _userService.GetUserDashboardStats(profileUserId, cancellationToken);
+        TasksCompleted = stats.CompletedRequestsCreated;
+        TasksHelped = stats.TasksHelpedTotal;
 
         var currentUser = await _userManager.GetUserAsync(User);
         IsSelfProfile = currentUser is not null && string.Equals(currentUser.Id, profileUserId, StringComparison.Ordinal);
@@ -146,8 +136,7 @@ public class ProfileModel : PageModel
             return userId;
         }
 
-        var currentUser = await _userManager.GetUserAsync(User);
-        return currentUser?.Id;
+        return await GetCurrentUserIdAsync();
     }
 
     public sealed class EditProfileInput

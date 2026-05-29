@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using FluentValidation;
 using time_banking.Data;
 using time_banking.Models;
+using time_banking.Options;
 using time_banking.Pages.Account;
 using time_banking.Pages.Requests;
 using time_banking.Services;
@@ -67,7 +68,8 @@ builder.Services.AddScoped<IRequestService, RequestService>();
 builder.Services.AddScoped<IRatingService, RatingService>();
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IAvatarStorageService, CloudinaryAvatarStorageService>();
-builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddScoped<IAdminDashboardService, AdminDashboardService>();
 
 builder.Services.AddRazorPages(options =>
 {

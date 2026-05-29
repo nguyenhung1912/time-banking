@@ -167,9 +167,6 @@ namespace time_banking.Data.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
-                    b.Property<int>("Age")
-                        .HasColumnType("int");
-
                     b.Property<decimal>("AvailableHours")
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
@@ -184,9 +181,6 @@ namespace time_banking.Data.Migrations
 
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
-
-                    b.Property<DateOnly?>("DateOfBirth")
-                        .HasColumnType("date");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -274,43 +268,6 @@ namespace time_banking.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
-                });
-
-            modelBuilder.Entity("time_banking.Models.Notification", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<DateTime>("CreatedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<bool>("IsRead")
-                        .HasColumnType("bit");
-
-                    b.Property<string>("Link")
-                        .HasMaxLength(2000)
-                        .HasColumnType("nvarchar(2000)");
-
-                    b.Property<string>("Message")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
-
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasMaxLength(450)
-                        .HasColumnType("nvarchar(450)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("UserId", "CreatedAt");
-
-                    b.HasIndex("UserId", "IsRead");
-
-                    b.ToTable("Notifications");
                 });
 
             modelBuilder.Entity("time_banking.Models.Rating", b =>
@@ -538,17 +495,6 @@ namespace time_banking.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("time_banking.Models.Notification", b =>
-                {
-                    b.HasOne("time_banking.Models.AppUser", "User")
-                        .WithMany("Notifications")
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("User");
-                });
-
             modelBuilder.Entity("time_banking.Models.Rating", b =>
                 {
                     b.HasOne("time_banking.Models.ServiceRequest", "Request")
@@ -627,8 +573,6 @@ namespace time_banking.Data.Migrations
                     b.Navigation("CreatedRequests");
 
                     b.Navigation("GivenRatings");
-
-                    b.Navigation("Notifications");
 
                     b.Navigation("ReceivedRatings");
 

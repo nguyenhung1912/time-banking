@@ -28,33 +28,33 @@ public class IndexModel : PageModel
     public bool? IsBanned { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public int PageNumber { get; set; } = 1;
+    public int CurrentPage { get; set; } = 1;
 
     [BindProperty]
     public BalanceAdjustmentInput Adjustment { get; set; } = new();
 
-    public async Task OnGetAsync(CancellationToken cancellationToken)
+    public async Task OnGetAsync([FromQuery(Name = "page")] int page = 1, CancellationToken cancellationToken = default)
     {
-        await LoadAsync(cancellationToken);
+        await LoadAsync(page, cancellationToken);
     }
 
     public async Task<IActionResult> OnPostBanAsync(string userId, CancellationToken cancellationToken)
     {
         await _userService.BanUser(userId, cancellationToken);
-        return RedirectToPage(new { Keyword, IsBanned, PageNumber });
+        return RedirectToPage(new { Keyword, IsBanned, page = CurrentPage });
     }
 
     public async Task<IActionResult> OnPostUnbanAsync(string userId, CancellationToken cancellationToken)
     {
         await _userService.UnbanUser(userId, cancellationToken);
-        return RedirectToPage(new { Keyword, IsBanned, PageNumber });
+        return RedirectToPage(new { Keyword, IsBanned, page = CurrentPage });
     }
 
     public async Task<IActionResult> OnPostAdjustBalanceAsync(CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
-            await LoadAsync(cancellationToken);
+            await LoadAsync(CurrentPage, cancellationToken);
             return Page();
         }
 
@@ -64,20 +64,30 @@ public class IndexModel : PageModel
             $"Admin điều chỉnh: {Adjustment.Reason.Trim()}",
             cancellationToken);
 
-        return RedirectToPage(new { Keyword, IsBanned, PageNumber });
+        return RedirectToPage(new { Keyword, IsBanned, page = CurrentPage });
     }
 
-    private async Task LoadAsync(CancellationToken cancellationToken)
+    private async Task LoadAsync([FromQuery(Name = "page")] int page = 1, CancellationToken cancellationToken = default)
     {
+        CurrentPage = page < 1 ? 1 : page;
         Result = await _userService.GetAllUsers(
             new UserSearchFilter
             {
                 Keyword = Keyword,
                 IsBanned = IsBanned,
-                Page = PageNumber,
+                Page = CurrentPage,
                 PageSize = 5
             },
             cancellationToken);
+
+        var queryParams = new List<string>();
+        if (!string.IsNullOrWhiteSpace(Keyword)) queryParams.Add($"keyword={Uri.EscapeDataString(Keyword)}");
+        if (IsBanned.HasValue) queryParams.Add($"isBanned={IsBanned.Value}");
+
+        ViewData["BaseUrl"] = "/Admin/Users/Index" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
+        ViewData["CurrentPage"] = CurrentPage;
+        var totalPages = (int)Math.Ceiling((double)Result.TotalCount / Result.PageSize);
+        ViewData["TotalPages"] = totalPages == 0 ? 1 : totalPages;
     }
 
     public sealed class BalanceAdjustmentInput

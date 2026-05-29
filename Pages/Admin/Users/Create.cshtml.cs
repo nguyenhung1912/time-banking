@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Models;
+using time_banking.Services;
 
 namespace time_banking.Pages.Admin.Users;
 
@@ -11,10 +12,12 @@ namespace time_banking.Pages.Admin.Users;
 public class CreateModel : PageModel
 {
     private readonly UserManager<AppUser> _userManager;
+    private readonly ITransactionService _transactionService;
 
-    public CreateModel(UserManager<AppUser> userManager)
+    public CreateModel(UserManager<AppUser> userManager, ITransactionService transactionService)
     {
         _userManager = userManager;
+        _transactionService = transactionService;
     }
 
     [BindProperty]
@@ -59,6 +62,8 @@ public class CreateModel : PageModel
             }
             return Page();
         }
+
+        await _transactionService.GrantInitialBonus(user.Id);
 
         TempData["Toast.Message"] = $"Đã tạo thành công người dùng {user.Email}.";
         TempData["Toast.Type"] = "success";

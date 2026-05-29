@@ -44,7 +44,7 @@ public class ProfileModel : AuthenticatedPageModel
 
     public async Task<IActionResult> OnGetAsync(string? userId, CancellationToken cancellationToken)
     {
-        var profileUserId = await ResolveProfileUserId(userId);
+        var profileUserId = ResolveProfileUserId(userId);
         if (profileUserId is null)
         {
             return Challenge();
@@ -129,14 +129,14 @@ public class ProfileModel : AuthenticatedPageModel
         }
     }
 
-    private async Task<string?> ResolveProfileUserId(string? userId)
+    private string? ResolveProfileUserId(string? userId)
     {
         if (!string.IsNullOrWhiteSpace(userId))
         {
             return userId;
         }
 
-        return await GetCurrentUserIdAsync();
+        return GetCurrentUserId();
     }
 
     public sealed class EditProfileInput

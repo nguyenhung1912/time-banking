@@ -22,8 +22,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<AppUser>(entity =>
         {
-            entity.Property(x => x.AvailableHours).HasPrecision(18, 2);
-            entity.Property(x => x.FrozenHours).HasPrecision(18, 2);
+            entity.Property(x => x.AvailableHours).HasPrecision(18, 2).IsConcurrencyToken();
+            entity.Property(x => x.FrozenHours).HasPrecision(18, 2).IsConcurrencyToken();
         });
 
         builder.Entity<ServiceRequest>(entity =>

@@ -28,18 +28,19 @@ public class MyActivitiesModel : RequestListPageModel
     [BindProperty(SupportsGet = true)]
     public string Role { get; set; } = "creator"; // "creator" or "helper"
 
-    [BindProperty(SupportsGet = true, Name = "page")]
-    public int PageNumber { get; set; } = 1;
+    [BindProperty(SupportsGet = true)]
+    public int CurrentPage { get; set; } = 1;
 
     public IReadOnlyList<ServiceRequest> Requests { get; private set; } = [];
     public int TotalCount { get; private set; }
     public int TotalPages { get; private set; }
     public RequestStatus? SelectedStatus { get; private set; }
 
-    public async Task<IActionResult> OnGetAsync()
+    public async Task<IActionResult> OnGetAsync([FromQuery(Name = "page")] int page = 1)
     {
-        var user = await _userManager.GetUserAsync(User);
-        if (user is null)
+        CurrentPage = page < 1 ? 1 : page;
+        var userId = GetCurrentUserId();
+        if (userId is null)
         {
             return Challenge();
         }
@@ -56,10 +57,10 @@ public class MyActivitiesModel : RequestListPageModel
         {
             Status = SelectedStatus,
             SortBy = "newest",
-            Page = PageNumber,
+            Page = CurrentPage,
             PageSize = PageSize,
-            HelperId = isHelper ? user.Id : null,
-            CreatorId = !isHelper ? user.Id : null
+            HelperId = isHelper ? userId : null,
+            CreatorId = !isHelper ? userId : null
         };
 
         var result = await _requestService.GetFilteredRequests(filter);
@@ -67,6 +68,15 @@ public class MyActivitiesModel : RequestListPageModel
         Requests = result.Items;
         TotalCount = result.TotalCount;
         TotalPages = PaginationHelper.ComputeTotalPages(TotalCount, PageSize);
+
+        var query = new List<string> { $"role={Role}" };
+        if (!string.IsNullOrWhiteSpace(Status))
+        {
+            query.Add($"status={Uri.EscapeDataString(Status)}");
+        }
+        ViewData["BaseUrl"] = $"{PagePath}?" + string.Join("&", query);
+        ViewData["CurrentPage"] = CurrentPage;
+        ViewData["TotalPages"] = TotalPages;
 
         return Page();
     }

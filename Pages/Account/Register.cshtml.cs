@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Models;
 using time_banking.Services;
+using time_banking.Helpers;
 
 namespace time_banking.Pages.Account;
 
@@ -39,13 +40,7 @@ public class RegisterModel : PageModel
     public async Task<IActionResult> OnPostAsync()
     {
         var validationResult = await _validator.ValidateAsync(Input);
-        if (!validationResult.IsValid)
-        {
-            foreach (var error in validationResult.Errors)
-            {
-                ModelState.AddModelError($"Input.{error.PropertyName}", error.ErrorMessage);
-            }
-        }
+        validationResult.AddToModelState(ModelState, "Input.");
 
         if (!ModelState.IsValid)
         {

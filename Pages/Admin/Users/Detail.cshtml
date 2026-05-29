@@ -122,27 +122,8 @@ else
         </div>
     </section>
 
-    <section class="mt-4 flex items-center justify-between text-sm">
-        <p class="text-text/70">Trang @Model.PageNumber / @totalPages</p>
-
-        <div class="flex items-center gap-2">
-            @if (Model.PageNumber > 1)
-            {
-                <a asp-page="/Admin/Users/Detail" asp-route-userId="@Model.UserId"
-                   asp-route-pageNumber="@(Model.PageNumber - 1)"
-                   class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">
-                    Trang trước
-                </a>
-            }
-
-            @if (Model.PageNumber < totalPages)
-            {
-                <a asp-page="/Admin/Users/Detail" asp-route-userId="@Model.UserId"
-                   asp-route-pageNumber="@(Model.PageNumber + 1)"
-                   class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">
-                    Trang sau
-                </a>
-            }
-        </div>
+    <section class="mt-4 flex flex-col sm:flex-row items-center justify-between text-sm gap-4">
+        <p class="text-text/70">Trang @Model.CurrentPage / @totalPages</p>
+        <partial name="_Pagination" />
     </section>
 }

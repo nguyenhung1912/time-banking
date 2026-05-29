@@ -170,36 +170,46 @@ public class RequestService : IRequestService
         var request = await _dbContext.ServiceRequests
             .AsTracking()
             .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
-            ?? throw new InvalidOperationException("Request not found.");
+            ?? throw new InvalidOperationException("Yêu cầu không tồn tại.");
 
         if (!string.Equals(request.CreatorId, userId, StringComparison.Ordinal))
         {
-            throw new UnauthorizedAccessException("Only the request creator can cancel.");
+            throw new UnauthorizedAccessException("Chỉ có người tạo yêu cầu mới có quyền hủy.");
         }
 
-        if (request.Status == RequestStatus.Open)
+        if (request.Status != RequestStatus.Open)
         {
-            await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
-            request.Status = RequestStatus.Canceled;
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            return;
+            throw new InvalidOperationException("Chỉ có thể hủy yêu cầu đang ở trạng thái Đang mở.");
         }
 
-        if (request.Status == RequestStatus.InProgress)
+        await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
+        request.Status = RequestStatus.Canceled;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task WithdrawRequest(int requestId, string helperId, CancellationToken cancellationToken = default)
+    {
+        var request = await _dbContext.ServiceRequests
+            .AsTracking()
+            .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
+            ?? throw new InvalidOperationException("Yêu cầu không tồn tại.");
+
+        if (request.Status != RequestStatus.InProgress)
         {
-            var otherUserId = request.HelperId;
-
-            await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
-            request.Status = RequestStatus.Canceled;
-            await _dbContext.SaveChangesAsync(cancellationToken);
-
-            if (!string.IsNullOrEmpty(otherUserId))
-            {
-            }
-            return;
+            throw new InvalidOperationException("Chỉ có thể hủy nhận công việc đang trong quá trình thực hiện.");
         }
 
-        throw new InvalidOperationException("Only open or in-progress requests can be canceled.");
+        if (!string.Equals(request.HelperId, helperId, StringComparison.Ordinal))
+        {
+            throw new UnauthorizedAccessException("Chỉ có người nhận công việc mới có thể hủy nhận.");
+        }
+
+        request.HelperId = null;
+        request.Status = RequestStatus.Open;
+        request.AcceptedAt = null;
+        request.CompletionReportedAt = null;
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
 

@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
 using time_banking.Models;
@@ -21,17 +20,11 @@ public sealed class CategoryService : ICategoryService
             .OrderBy(x => x.Name)
             .ToListAsync(cancellationToken);
     }
-
-    public async Task<IReadOnlyList<SelectListItem>> GetSelectListAsync(CancellationToken cancellationToken = default)
+    public async Task<Category> CreateAsync(string name, CancellationToken cancellationToken = default)
     {
-        return await _dbContext.Categories
-            .AsNoTracking()
-            .OrderBy(x => x.Name)
-            .Select(x => new SelectListItem
-            {
-                Value = x.Id.ToString(),
-                Text = x.Name
-            })
-            .ToListAsync(cancellationToken);
+        var category = new Category { Name = name };
+        _dbContext.Categories.Add(category);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return category;
     }
 }

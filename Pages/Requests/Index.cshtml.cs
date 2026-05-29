@@ -32,7 +32,7 @@ public class IndexModel : PageModel
     public string SortBy { get; set; } = "newest";
 
     [BindProperty(SupportsGet = true)]
-    public int PageNumber { get; set; } = 1;
+    public int CurrentPage { get; set; } = 1;
 
     public IReadOnlyList<ServiceRequest> Requests { get; private set; } = [];
     public IReadOnlyList<Category> Categories { get; private set; } = [];
@@ -43,7 +43,7 @@ public class IndexModel : PageModel
 
     public async Task OnGetAsync([FromQuery(Name = "page")] int page = 1)
     {
-        PageNumber = page < 1 ? 1 : page;
+        CurrentPage = page < 1 ? 1 : page;
         Categories = await _categoryService.GetAllAsync();
 
         var result = await _requestService.GetFilteredRequests(new RequestSearchFilter
@@ -51,7 +51,7 @@ public class IndexModel : PageModel
             Keyword = Keyword,
             CategoryId = CategoryId,
             SortBy = SortBy,
-            Page = PageNumber,
+            Page = CurrentPage,
             PageSize = PageSize,
             Status = RequestStatus.Open
         });
@@ -78,6 +78,14 @@ public class IndexModel : PageModel
                 })
                 .ToDictionaryAsync(x => x.UserId, x => x.AverageScore);
         }
+
+        var query = new List<string>();
+        if (!string.IsNullOrWhiteSpace(Keyword)) query.Add($"keyword={Uri.EscapeDataString(Keyword)}");
+        if (CategoryId.HasValue) query.Add($"categoryId={CategoryId.Value}");
+        if (!string.IsNullOrWhiteSpace(SortBy)) query.Add($"sortBy={Uri.EscapeDataString(SortBy)}");
+        ViewData["BaseUrl"] = "/Requests/Index" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
+        ViewData["CurrentPage"] = CurrentPage;
+        ViewData["TotalPages"] = TotalPages;
     }
 
     public string BuildPageUrl(int page)

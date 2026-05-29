@@ -1,4 +1,5 @@
 using System.Text;
+using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -34,14 +35,15 @@ public class IndexModel : PageModel
     public DateOnly? DateTo { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public int PageNumber { get; set; } = 1;
+    public int CurrentPage { get; set; } = 1;
 
     public IReadOnlyList<TransactionHistory> Transactions { get; private set; } = [];
     public int TotalCount { get; private set; }
     public int TotalPages { get; private set; }
 
-    public async Task OnGetAsync(CancellationToken cancellationToken)
+    public async Task OnGetAsync([FromQuery(Name = "page")] int page = 1, CancellationToken cancellationToken = default)
     {
+        CurrentPage = page < 1 ? 1 : page;
         await LoadAsync(cancellationToken);
     }
 
@@ -78,8 +80,9 @@ public class IndexModel : PageModel
                 Esc(row.Description)));
         }
 
+        var fileBytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
         return File(
-            Encoding.UTF8.GetBytes(sb.ToString()),
+            fileBytes,
             "text/csv",
             $"transactions-{DateTime.UtcNow:yyyyMMdd-HHmmss}.csv");
     }
@@ -91,16 +94,26 @@ public class IndexModel : PageModel
         TotalCount = await query.CountAsync(cancellationToken);
         TotalPages = PaginationHelper.ComputeTotalPages(TotalCount, PageSize);
 
-        var page = PaginationHelper.ClampPage(PageNumber, TotalPages);
+        var pageClamped = PaginationHelper.ClampPage(CurrentPage, TotalPages);
 
         Transactions = await query
             .OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
-            .Skip((page - 1) * PageSize)
+            .Skip((pageClamped - 1) * PageSize)
             .Take(PageSize)
             .ToListAsync(cancellationToken);
 
-        PageNumber = page;
+        CurrentPage = pageClamped;
+
+        var queryParams = new List<string>();
+        if (!string.IsNullOrWhiteSpace(UserKeyword)) queryParams.Add($"userKeyword={Uri.EscapeDataString(UserKeyword)}");
+        if (Type.HasValue) queryParams.Add($"type={Type.Value}");
+        if (DateFrom.HasValue) queryParams.Add($"dateFrom={DateFrom.Value:yyyy-MM-dd}");
+        if (DateTo.HasValue) queryParams.Add($"dateTo={DateTo.Value:yyyy-MM-dd}");
+
+        ViewData["BaseUrl"] = "/Admin/Transactions/Index" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
+        ViewData["CurrentPage"] = CurrentPage;
+        ViewData["TotalPages"] = TotalPages;
     }
 
 

@@ -12,12 +12,3 @@ public interface IUserService
     Task UnbanUser(string userId, CancellationToken cancellationToken = default);
     Task<UserSearchResult> GetAllUsers(UserSearchFilter filter, CancellationToken cancellationToken = default);
 }
-
-public sealed class UpdateProfileDto
-{
-    public required string FirstName { get; init; }
-    public string? LastName { get; init; }
-    public string? PhoneNumber { get; init; }
-    public string? Address { get; init; }
-    public string? AvatarUrl { get; init; }
-}

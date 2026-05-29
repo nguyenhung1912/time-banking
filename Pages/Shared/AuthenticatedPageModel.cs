@@ -13,9 +13,8 @@ public abstract class AuthenticatedPageModel : PageModel
         _userManager = userManager;
     }
 
-    protected async Task<string?> GetCurrentUserIdAsync(CancellationToken cancellationToken = default)
+    protected string? GetCurrentUserId()
     {
-        var user = await _userManager.GetUserAsync(User);
-        return user?.Id;
+        return _userManager.GetUserId(User);
     }
 }

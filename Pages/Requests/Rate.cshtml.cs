@@ -37,7 +37,7 @@ public class RateModel : AuthenticatedPageModel
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
-        var currentUserId = await GetCurrentUserIdAsync();
+        var currentUserId = GetCurrentUserId();
         if (currentUserId is null)
         {
             return Challenge();
@@ -56,7 +56,7 @@ public class RateModel : AuthenticatedPageModel
 
     public async Task<IActionResult> OnPostAsync(int id)
     {
-        var currentUserId = await GetCurrentUserIdAsync();
+        var currentUserId = GetCurrentUserId();
         if (currentUserId is null)
         {
             return Challenge();
@@ -71,13 +71,7 @@ public class RateModel : AuthenticatedPageModel
         RevieweeName = ResolveRevieweeName(RequestItem, currentUserId);
 
         var validationResult = await _validator.ValidateAsync(Input);
-        if (!validationResult.IsValid)
-        {
-            foreach (var error in validationResult.Errors)
-            {
-                ModelState.AddModelError($"Input.{error.PropertyName}", error.ErrorMessage);
-            }
-        }
+        validationResult.AddToModelState(ModelState, "Input.");
 
         if (!ModelState.IsValid)
         {

@@ -46,7 +46,7 @@
                                 
                                 <form method="post" asp-page-handler="Delete" class="inline m-0 p-0">
                                     <input type="hidden" name="id" value="@category.Id" />
-                                    <input type="hidden" asp-for="PageNumber" />
+                                    <input type="hidden" asp-for="CurrentPage" />
                                     <button type="submit" 
                                             onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục &quot;@category.Name&quot;? Hành động này không thể hoàn tác.');" 
                                             class="rounded-md border-2 border-danger bg-white px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">
@@ -63,16 +63,7 @@
     </div>
 </section>
 
-<section class="mt-4 flex items-center justify-between text-sm">
-    <p class="text-text/70">Trang @Model.PageNumber / @Model.TotalPages (Tổng cộng @Model.TotalCount danh mục)</p>
-    <div class="flex items-center gap-2">
-        @if (Model.PageNumber > 1)
-        {
-            <a asp-page="/Admin/Categories/Index" asp-route-PageNumber="@(Model.PageNumber - 1)" class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Trang trước</a>
-        }
-        @if (Model.PageNumber < Model.TotalPages)
-        {
-            <a asp-page="/Admin/Categories/Index" asp-route-PageNumber="@(Model.PageNumber + 1)" class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Trang sau</a>
-        }
-    </div>
+<section class="mt-4 flex flex-col sm:flex-row items-center justify-between text-sm gap-4">
+    <p class="text-text/70">Trang @Model.CurrentPage / @Model.TotalPages (Tổng cộng @Model.TotalCount danh mục)</p>
+    <partial name="_Pagination" />
 </section>

@@ -91,6 +91,16 @@
                             </form>
                         }
 
+                        @if (Model.CanWithdraw)
+                        {
+                            <form method="post" asp-page-handler="Withdraw">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@Model.RequestItem.Id" />
+                                <button type="submit"
+                                        class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Hủy nhận việc</button>
+                            </form>
+                        }
+
                         @if (Model.CanConfirmCompletion)
                         {
                             <form method="post" asp-page-handler="ConfirmCompletion">

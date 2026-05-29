@@ -82,30 +82,9 @@
     </div>
 </section>
 
-<section id="paginationContainer" class="mt-4 flex items-center justify-between text-sm">
-    <p class="text-text/70">Trang @Model.PageNumber / @Model.TotalPages (Tổng @Model.TotalCount lịch sử)</p>
-    <div class="flex items-center gap-2">
-        @if (Model.PageNumber > 1)
-        {
-            <a asp-page="/Admin/Transactions/Index"
-               asp-route-UserKeyword="@Model.UserKeyword"
-               asp-route-Type="@Model.Type"
-               asp-route-DateFrom="@Model.DateFrom"
-               asp-route-DateTo="@Model.DateTo"
-               asp-route-PageNumber="@(Model.PageNumber - 1)"
-               class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Trang trước</a>
-        }
-        @if (Model.PageNumber < Model.TotalPages)
-        {
-            <a asp-page="/Admin/Transactions/Index"
-               asp-route-UserKeyword="@Model.UserKeyword"
-               asp-route-Type="@Model.Type"
-               asp-route-DateFrom="@Model.DateFrom"
-               asp-route-DateTo="@Model.DateTo"
-               asp-route-PageNumber="@(Model.PageNumber + 1)"
-               class="rounded-md border-2 border-secondary bg-white px-3 py-1 font-bold text-secondary shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Trang sau</a>
-        }
-    </div>
+<section id="paginationContainer" class="mt-4 flex flex-col sm:flex-row items-center justify-between text-sm gap-4">
+    <p class="text-text/70">Trang @Model.CurrentPage / @Model.TotalPages (Tổng @Model.TotalCount lịch sử)</p>
+    <partial name="_Pagination" />
 </section>
 
 @section Scripts {
@@ -138,7 +117,8 @@
             if (dateToInput.value) url.searchParams.set('DateTo', dateToInput.value);
             else url.searchParams.delete('DateTo');
             
-            url.searchParams.set('PageNumber', 1);
+            url.searchParams.set('page', 1);
+            url.searchParams.delete('CurrentPage');
 
             try {
                 const response = await fetch(url);

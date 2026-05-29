@@ -78,8 +78,6 @@ builder.Services.AddRazorPages(options =>
     options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 });
 
-builder.Services.AddControllers();
-
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -124,6 +122,5 @@ app.UseAuthorization();
 app.MapStaticAssets();
 app.MapRazorPages()
    .WithStaticAssets();
-app.MapControllers();
 
 app.Run();

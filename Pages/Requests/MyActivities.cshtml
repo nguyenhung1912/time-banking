@@ -134,16 +134,5 @@ else
         }
     </section>
 
-    @if (Model.TotalPages > 1)
-    {
-        <nav class="mt-6 flex items-center justify-center gap-2" aria-label="Pagination">
-            @for (var i = 1; i <= Model.TotalPages; i++)
-            {
-                var active = i == Model.PageNumber;
-                var classes = active ? "border-primary bg-primary text-white" : "border-secondary bg-white text-secondary hover:bg-secondary/10";
-                <a href="@Model.BuildPageUrl(i, Model.Status)"
-                   class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border-2 px-3 text-sm font-semibold @classes">@i</a>
-            }
-        </nav>
-    }
+    <partial name="_Pagination" />
 }

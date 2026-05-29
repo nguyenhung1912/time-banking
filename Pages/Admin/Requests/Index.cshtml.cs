@@ -7,6 +7,7 @@ using time_banking.Data;
 using time_banking.Helpers;
 using time_banking.Models;
 using time_banking.Models.Enums;
+using time_banking.Services;
 
 namespace time_banking.Pages.Admin.Requests;
 
@@ -14,11 +15,13 @@ namespace time_banking.Pages.Admin.Requests;
 public class IndexModel : PageModel
 {
     private readonly AppDbContext _dbContext;
+    private readonly ITransactionService _transactionService;
     private const int PageSize = 5;
 
-    public IndexModel(AppDbContext dbContext)
+    public IndexModel(AppDbContext dbContext, ITransactionService transactionService)
     {
         _dbContext = dbContext;
+        _transactionService = transactionService;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -37,7 +40,7 @@ public class IndexModel : PageModel
     public bool? IsRemoved { get; set; }
 
     [BindProperty(SupportsGet = true)]
-    public int PageNumber { get; set; } = 1;
+    public int CurrentPage { get; set; } = 1;
 
     [BindProperty]
     public RemoveInput Input { get; set; } = new();
@@ -46,8 +49,9 @@ public class IndexModel : PageModel
     public int TotalCount { get; private set; }
     public int TotalPages { get; private set; }
 
-    public async Task OnGetAsync(CancellationToken cancellationToken)
+    public async Task OnGetAsync([FromQuery(Name = "page")] int page = 1, CancellationToken cancellationToken = default)
     {
+        CurrentPage = page < 1 ? 1 : page;
         await LoadAsync(cancellationToken);
     }
 
@@ -67,12 +71,18 @@ public class IndexModel : PageModel
             return NotFound();
         }
 
+        if (request.Status == RequestStatus.Open || request.Status == RequestStatus.InProgress)
+        {
+            await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
+            request.Status = RequestStatus.Canceled;
+        }
+
         request.IsRemoved = true;
         request.RemovedAt = DateTime.UtcNow;
         request.RemovedReason = Input.Reason.Trim();
 
         await _dbContext.SaveChangesAsync(cancellationToken);
-        return RedirectToPage(new { Status, DateFrom, DateTo, UserKeyword, IsRemoved, PageNumber });
+        return RedirectToPage(new { Status, DateFrom, DateTo, UserKeyword, IsRemoved, page = CurrentPage });
     }
 
     private async Task LoadAsync(CancellationToken cancellationToken)
@@ -121,16 +131,27 @@ public class IndexModel : PageModel
         TotalCount = await query.CountAsync(cancellationToken);
         TotalPages = PaginationHelper.ComputeTotalPages(TotalCount, PageSize);
 
-        var page = PaginationHelper.ClampPage(PageNumber, TotalPages);
+        var pageClamped = PaginationHelper.ClampPage(CurrentPage, TotalPages);
 
         Requests = await query
             .OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
-            .Skip((page - 1) * PageSize)
+            .Skip((pageClamped - 1) * PageSize)
             .Take(PageSize)
             .ToListAsync(cancellationToken);
 
-        PageNumber = page;
+        CurrentPage = pageClamped;
+
+        var queryParams = new List<string>();
+        if (Status.HasValue) queryParams.Add($"status={Status.Value}");
+        if (DateFrom.HasValue) queryParams.Add($"dateFrom={DateFrom.Value:yyyy-MM-dd}");
+        if (DateTo.HasValue) queryParams.Add($"dateTo={DateTo.Value:yyyy-MM-dd}");
+        if (!string.IsNullOrWhiteSpace(UserKeyword)) queryParams.Add($"userKeyword={Uri.EscapeDataString(UserKeyword)}");
+        if (IsRemoved.HasValue) queryParams.Add($"isRemoved={IsRemoved.Value}");
+
+        ViewData["BaseUrl"] = "/Admin/Requests/Index" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
+        ViewData["CurrentPage"] = CurrentPage;
+        ViewData["TotalPages"] = TotalPages;
     }
 
     public sealed class RemoveInput

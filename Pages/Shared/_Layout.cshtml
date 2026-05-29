@@ -46,21 +46,24 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         document.addEventListener("submit", function (event) {
-        const form = event.target;
-        if (!(form instanceof HTMLFormElement)) {
-        return;
-        }
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement)) {
+                return;
+            }
 
-        const submitButton = form.querySelector("button[type='submit']");
-        if (!(submitButton instanceof HTMLButtonElement) || submitButton.disabled) {
-        return;
-        }
+            const submitButton = form.querySelector("button[type='submit']");
+            if (!(submitButton instanceof HTMLButtonElement) || submitButton.disabled) {
+                return;
+            }
 
-        const originalText = submitButton.innerHTML;
-        submitButton.dataset.originalText = originalText;
-        submitButton.innerHTML = "Đang xử lý...";
-        submitButton.disabled = true;
-        submitButton.classList.add("opacity-60", "cursor-not-allowed");
+            const originalText = submitButton.innerHTML;
+            submitButton.dataset.originalText = originalText;
+            submitButton.innerHTML = "Đang xử lý...";
+            
+            setTimeout(() => {
+                submitButton.disabled = true;
+                submitButton.classList.add("opacity-60", "cursor-not-allowed");
+            }, 0);
         });
     </script>
 

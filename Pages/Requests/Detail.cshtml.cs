@@ -29,6 +29,7 @@ public class DetailModel : AuthenticatedPageModel
     public bool CanMarkFinished => IsHelper && RequestItem.Status == RequestStatus.InProgress;
     public bool CanConfirmCompletion => IsCreator && RequestItem.Status == RequestStatus.InProgress && RequestItem.CompletionReportedAt.HasValue;
     public bool CanRequestCancelInProgress => IsCreator && RequestItem.Status == RequestStatus.InProgress && !RequestItem.CompletionReportedAt.HasValue;
+    public bool CanWithdraw => IsHelper && RequestItem.Status == RequestStatus.InProgress;
 
     public async Task<IActionResult> OnGetAsync(int id)
     {
@@ -38,7 +39,7 @@ public class DetailModel : AuthenticatedPageModel
 
     public async Task<IActionResult> OnPostAcceptAsync(int id, string rowVersion)
     {
-        var currentUserId = await GetCurrentUserIdAsync();
+        var currentUserId = GetCurrentUserId();
         if (currentUserId is null)
         {
             return Challenge();
@@ -76,7 +77,7 @@ public class DetailModel : AuthenticatedPageModel
 
     public async Task<IActionResult> OnPostCancelAsync(int id)
     {
-        var currentUserId = await GetCurrentUserIdAsync();
+        var currentUserId = GetCurrentUserId();
         if (currentUserId is null)
         {
             return Challenge();
@@ -101,7 +102,7 @@ public class DetailModel : AuthenticatedPageModel
 
     public async Task<IActionResult> OnPostMarkFinishedAsync(int id)
     {
-        var currentUserId = await GetCurrentUserIdAsync();
+        var currentUserId = GetCurrentUserId();
         if (currentUserId is null)
         {
             return Challenge();
@@ -126,7 +127,7 @@ public class DetailModel : AuthenticatedPageModel
 
     public async Task<IActionResult> OnPostConfirmCompletionAsync(int id)
     {
-        var currentUserId = await GetCurrentUserIdAsync();
+        var currentUserId = GetCurrentUserId();
         if (currentUserId is null)
         {
             return Challenge();
@@ -149,10 +150,35 @@ public class DetailModel : AuthenticatedPageModel
         return RedirectToPage(new { id });
     }
 
+    public async Task<IActionResult> OnPostWithdrawAsync(int id)
+    {
+        var currentUserId = GetCurrentUserId();
+        if (currentUserId is null)
+        {
+            return Challenge();
+        }
+
+        try
+        {
+            await _requestService.WithdrawRequest(id, currentUserId);
+            this.Success("Đã hủy nhận công việc thành công.");
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Forbid();
+        }
+        catch (Exception ex)
+        {
+            this.Error(ex.Message);
+        }
+
+        return RedirectToPage(new { id });
+    }
+
     private async Task LoadAsync(int id)
     {
         RequestItem = await _requestService.GetRequestDetails(id);
-        CurrentUserId = await GetCurrentUserIdAsync();
+        CurrentUserId = GetCurrentUserId();
     }
 
 

@@ -1,3 +1,4 @@
+using System.Linq;
 using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -5,6 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Models;
 using time_banking.Services;
+using time_banking.Helpers;
 
 namespace time_banking.Pages.Requests;
 
@@ -43,7 +45,18 @@ public class CreateModel : PageModel
         }
 
         AvailableHours = user.AvailableHours;
-        CategoryOptions = await _categoryService.GetSelectListAsync(cancellationToken);
+        var options = (await _categoryService.GetAllAsync(cancellationToken))
+            .Select(x => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = x.Id.ToString(),
+                Text = x.Name
+            }).ToList();
+        options.Add(new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+        {
+            Value = "0",
+            Text = "Khác"
+        });
+        CategoryOptions = options;
         return Page();
     }
 
@@ -57,14 +70,8 @@ public class CreateModel : PageModel
 
         AvailableHours = user.AvailableHours;
 
-        var validationResult = await _validator.ValidateAsync(Input);
-        if (!validationResult.IsValid)
-        {
-            foreach (var error in validationResult.Errors)
-            {
-                ModelState.AddModelError($"Input.{error.PropertyName}", error.ErrorMessage);
-            }
-        }
+        var validationResult = await _validator.ValidateAsync(Input, cancellationToken);
+        validationResult.AddToModelState(ModelState, "Input.");
 
         if (Input.RequiredHours > AvailableHours)
         {
@@ -73,13 +80,31 @@ public class CreateModel : PageModel
 
         if (!ModelState.IsValid)
         {
-            CategoryOptions = await _categoryService.GetSelectListAsync(cancellationToken);
+            var options = (await _categoryService.GetAllAsync(cancellationToken))
+                .Select(x => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+                {
+                    Value = x.Id.ToString(),
+                    Text = x.Name
+                }).ToList();
+            options.Add(new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem
+            {
+                Value = "0",
+                Text = "Khác"
+            });
+            CategoryOptions = options;
             return Page();
+        }
+
+        int finalCategoryId = Input.CategoryId!.Value;
+        if (finalCategoryId == 0 && !string.IsNullOrWhiteSpace(Input.NewCategoryName))
+        {
+            var newCategory = await _categoryService.CreateAsync(Input.NewCategoryName, cancellationToken);
+            finalCategoryId = newCategory.Id;
         }
 
         var request = await _requestService.CreateRequest(
             user.Id,
-            Input.CategoryId!.Value,
+            finalCategoryId,
             Input.Title!,
             Input.Description!,
             Input.ContactPhone!,
@@ -91,22 +116,12 @@ public class CreateModel : PageModel
 
     public sealed class InputModel
     {
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập tiêu đề yêu cầu.")]
         public string? Title { get; set; }
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập mô tả chi tiết công việc.")]
         public string? Description { get; set; }
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập số điện thoại liên hệ.")]
         public string? ContactPhone { get; set; }
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập địa chỉ cụ thể.")]
         public string? Address { get; set; }
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng chọn danh mục dịch vụ.")]
         public int? CategoryId { get; set; }
-
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Vui lòng nhập số giờ ngân sách.")]
+        public string? NewCategoryName { get; set; }
         public decimal? RequiredHours { get; set; } = 1;
     }
 }

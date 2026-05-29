@@ -29,10 +29,11 @@ public class DetailModel : PageModel
     public string UserId { get; set; } = string.Empty;
 
     [BindProperty(SupportsGet = true)]
-    public int PageNumber { get; set; } = 1;
+    public int CurrentPage { get; set; } = 1;
 
-    public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync([FromQuery(Name = "page")] int page = 1, CancellationToken cancellationToken = default)
     {
+        CurrentPage = page < 1 ? 1 : page;
         if (string.IsNullOrWhiteSpace(UserId))
         {
             return BadRequest();
@@ -41,7 +42,7 @@ public class DetailModel : PageModel
         Profile = await _userService.GetUserProfile(UserId, cancellationToken);
 
         const int pageSize = 5;
-        var page = PageNumber < 1 ? 1 : PageNumber;
+        var pageClamped = CurrentPage < 1 ? 1 : CurrentPage;
         var query = _dbContext.TransactionHistories
             .AsNoTracking()
             .Where(x => x.UserId == UserId);
@@ -50,10 +51,18 @@ public class DetailModel : PageModel
         Transactions = await query
             .OrderByDescending(x => x.CreatedAt)
             .ThenByDescending(x => x.Id)
-            .Skip((page - 1) * pageSize)
+            .Skip((pageClamped - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
-        PageNumber = page;
+        CurrentPage = pageClamped;
+
+        var queryParams = new List<string>();
+        if (!string.IsNullOrWhiteSpace(UserId)) queryParams.Add($"userId={Uri.EscapeDataString(UserId)}");
+
+        var computedTotalPages = TotalTransactions == 0 ? 1 : (int)Math.Ceiling((double)TotalTransactions / pageSize);
+        ViewData["BaseUrl"] = "/Admin/Users/Detail" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
+        ViewData["CurrentPage"] = CurrentPage;
+        ViewData["TotalPages"] = computedTotalPages;
 
         return Page();
     }

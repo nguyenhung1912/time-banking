@@ -259,9 +259,9 @@ public class RequestService : IRequestService
 
         query = (filter.SortBy ?? "newest").ToLowerInvariant() switch
         {
-            "hours_asc" => query.OrderBy(x => x.RequiredHours).ThenByDescending(x => x.CreatedAt),
-            "hours_desc" => query.OrderByDescending(x => x.RequiredHours).ThenByDescending(x => x.CreatedAt),
-            _ => query.OrderByDescending(x => x.CreatedAt)
+            "hours_asc" => query.OrderBy(x => x.RequiredHours).ThenByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id),
+            "hours_desc" => query.OrderByDescending(x => x.RequiredHours).ThenByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id),
+            _ => query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id)
         };
 
         var totalCount = await query.CountAsync(cancellationToken);

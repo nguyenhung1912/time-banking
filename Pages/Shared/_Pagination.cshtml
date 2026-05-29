@@ -1,4 +1,4 @@
-﻿@{
+@{
     var currentPage = int.TryParse(ViewData["CurrentPage"]?.ToString(), out var cp) ? cp : 1;
     var totalPages = int.TryParse(ViewData["TotalPages"]?.ToString(), out var tp) ? tp : 1;
     var baseUrl = ViewData["BaseUrl"]?.ToString() ?? "?page=";
@@ -11,8 +11,22 @@
 
 @if (totalPages > 1)
 {
-    <nav aria-label="Pagination" class="mt-6 flex items-center justify-center gap-2">
-        @for (var i = 1; i <= totalPages; i++)
+    <nav aria-label="Pagination" class="mt-6 flex flex-wrap items-center justify-center gap-2">
+        @{
+            var startPage = Math.Max(1, currentPage - 2);
+            var endPage = Math.Min(totalPages, currentPage + 2);
+        }
+
+        @if (startPage > 1)
+        {
+            <a href="@(baseUrl + 1)" class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border-2 px-3 text-sm font-semibold border-secondary bg-white text-secondary hover:bg-secondary/10">1</a>
+            @if (startPage > 2)
+            {
+                <span class="inline-flex h-9 items-end justify-center px-2 text-secondary">...</span>
+            }
+        }
+
+        @for (var i = startPage; i <= endPage; i++)
         {
             var active = i == currentPage;
             var classes = active
@@ -20,6 +34,15 @@
                 : "border-secondary bg-white text-secondary hover:bg-secondary/10";
 
             <a href="@(baseUrl + i)" class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border-2 px-3 text-sm font-semibold @classes">@i</a>
+        }
+
+        @if (endPage < totalPages)
+        {
+            @if (endPage < totalPages - 1)
+            {
+                <span class="inline-flex h-9 items-end justify-center px-2 text-secondary">...</span>
+            }
+            <a href="@(baseUrl + totalPages)" class="inline-flex h-9 min-w-9 items-center justify-center rounded-md border-2 px-3 text-sm font-semibold border-secondary bg-white text-secondary hover:bg-secondary/10">@totalPages</a>
         }
     </nav>
 }

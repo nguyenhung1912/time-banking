@@ -31,7 +31,7 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string SortBy { get; set; } = "newest";
 
-    [BindProperty(SupportsGet = true, Name = "page")]
+    [BindProperty(SupportsGet = true)]
     public int PageNumber { get; set; } = 1;
 
     public IReadOnlyList<ServiceRequest> Requests { get; private set; } = [];
@@ -41,8 +41,9 @@ public class IndexModel : PageModel
     public int TotalPages { get; private set; }
     public const int PageSize = 6;
 
-    public async Task OnGetAsync()
+    public async Task OnGetAsync([FromQuery(Name = "page")] int page = 1)
     {
+        PageNumber = page < 1 ? 1 : page;
         Categories = await _categoryService.GetAllAsync();
 
         var result = await _requestService.GetFilteredRequests(new RequestSearchFilter

@@ -5,6 +5,7 @@ using time_banking.Data;
 using time_banking.Models;
 using time_banking.Models.Dtos;
 using time_banking.Models.Enums;
+using time_banking.Helpers;
 using time_banking.Services;
 
 namespace time_banking.Pages.Requests;
@@ -58,7 +59,7 @@ public class IndexModel : PageModel
 
         Requests = result.Items;
         TotalCount = result.TotalCount;
-        TotalPages = (int)Math.Ceiling((double)TotalCount / PageSize);
+        TotalPages = PaginationHelper.ComputeTotalPages(TotalCount, PageSize);
 
         var creatorIds = Requests
             .Select(x => x.CreatorId)
@@ -86,27 +87,5 @@ public class IndexModel : PageModel
         ViewData["BaseUrl"] = "/Requests/Index" + (query.Count > 0 ? "?" + string.Join("&", query) : "");
         ViewData["CurrentPage"] = CurrentPage;
         ViewData["TotalPages"] = TotalPages;
-    }
-
-    public string BuildPageUrl(int page)
-    {
-        var query = new List<string> { $"page={page}" };
-
-        if (!string.IsNullOrWhiteSpace(Keyword))
-        {
-            query.Add($"keyword={Uri.EscapeDataString(Keyword)}");
-        }
-
-        if (CategoryId.HasValue)
-        {
-            query.Add($"categoryId={CategoryId.Value}");
-        }
-
-        if (!string.IsNullOrWhiteSpace(SortBy))
-        {
-            query.Add($"sortBy={Uri.EscapeDataString(SortBy)}");
-        }
-
-        return $"/Requests/Index?{string.Join("&", query)}";
     }
 }

@@ -24,8 +24,12 @@ public class LoginModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
 
-    public void OnGet()
+    public void OnGet(bool banned = false)
     {
+        if (banned)
+        {
+            ModelState.AddModelError(string.Empty, "Tài khoản của bạn đã bị khóa.");
+        }
     }
 
     public async Task<IActionResult> OnPostAsync()
@@ -35,6 +39,13 @@ public class LoginModel : PageModel
 
         if (!ModelState.IsValid)
         {
+            return Page();
+        }
+
+        var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email!);
+        if (user?.IsBanned == true)
+        {
+            ModelState.AddModelError(string.Empty, "Tài khoản đã bị khóa.");
             return Page();
         }
 
@@ -50,8 +61,6 @@ public class LoginModel : PageModel
             {
                 return LocalRedirect(ReturnUrl);
             }
-
-            var user = await _signInManager.UserManager.FindByEmailAsync(Input.Email!);
             if (user != null && await _signInManager.UserManager.IsInRoleAsync(user, "Admin"))
             {
                 return RedirectToPage("/Admin/Index");

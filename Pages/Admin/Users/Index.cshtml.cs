@@ -52,6 +52,11 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostAdjustBalanceAsync(CancellationToken cancellationToken)
     {
+        if (Adjustment.HoursDelta == 0)
+        {
+            ModelState.AddModelError("Adjustment.HoursDelta", "Số giờ điều chỉnh không được bằng không.");
+        }
+
         if (!ModelState.IsValid)
         {
             await LoadAsync(CurrentPage, cancellationToken);
@@ -67,7 +72,7 @@ public class IndexModel : PageModel
         return RedirectToPage(new { Keyword, IsBanned, page = CurrentPage });
     }
 
-    private async Task LoadAsync([FromQuery(Name = "page")] int page = 1, CancellationToken cancellationToken = default)
+    private async Task LoadAsync(int page = 1, CancellationToken cancellationToken = default)
     {
         CurrentPage = page < 1 ? 1 : page;
         Result = await _userService.GetAllUsers(

@@ -53,7 +53,6 @@ builder.Services.ConfigureApplicationCookie(options =>
 
 builder.Services.AddAuthorization(options =>
 {
-    options.AddPolicy("RequireMemberRole", policy => policy.RequireRole("Member", "Admin"));
     options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
 });
 
@@ -87,12 +86,15 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<AppDbContext>();
         await context.Database.MigrateAsync();
-        await context.Database.ExecuteSqlRawAsync("""
-            IF COL_LENGTH('AspNetUsers', 'Address') IS NULL
-            BEGIN
-                ALTER TABLE [AspNetUsers] ADD [Address] nvarchar(500) NULL;
-            END
-            """);
+
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        foreach (var roleName in new[] { "Admin", "Member" })
+        {
+            if (!await roleManager.RoleExistsAsync(roleName))
+            {
+                await roleManager.CreateAsync(new IdentityRole(roleName));
+            }
+        }
 
     }
     catch (Exception ex)
@@ -118,6 +120,7 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseMiddleware<time_banking.Helpers.BanCheckMiddleware>();
 
 app.MapStaticAssets();
 app.MapRazorPages()

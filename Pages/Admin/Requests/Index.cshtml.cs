@@ -2,10 +2,9 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using time_banking.Data;
 using time_banking.Helpers;
 using time_banking.Models;
+using time_banking.Models.Dtos;
 using time_banking.Models.Enums;
 using time_banking.Services;
 
@@ -14,14 +13,12 @@ namespace time_banking.Pages.Admin.Requests;
 [Authorize(Roles = "Admin")]
 public class IndexModel : PageModel
 {
-    private readonly AppDbContext _dbContext;
-    private readonly ITransactionService _transactionService;
+    private readonly IRequestService _requestService;
     private const int PageSize = 5;
 
-    public IndexModel(AppDbContext dbContext, ITransactionService transactionService)
+    public IndexModel(IRequestService requestService)
     {
-        _dbContext = dbContext;
-        _transactionService = transactionService;
+        _requestService = requestService;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -63,83 +60,50 @@ public class IndexModel : PageModel
             return Page();
         }
 
-        var request = await _dbContext.ServiceRequests
-            .SingleOrDefaultAsync(x => x.Id == Input.RequestId, cancellationToken);
-
-        if (request is null)
+        try
+        {
+            await _requestService.RemoveRequestAsync(Input.RequestId, Input.Reason, cancellationToken);
+        }
+        catch (InvalidOperationException)
         {
             return NotFound();
         }
 
-        if (request.Status == RequestStatus.Open || request.Status == RequestStatus.InProgress)
-        {
-            await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
-            request.Status = RequestStatus.Canceled;
-        }
-
-        request.IsRemoved = true;
-        request.RemovedAt = DateTime.UtcNow;
-        request.RemovedReason = Input.Reason.Trim();
-
-        await _dbContext.SaveChangesAsync(cancellationToken);
         return RedirectToPage(new { Status, DateFrom, DateTo, UserKeyword, IsRemoved, page = CurrentPage });
     }
 
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        var query = _dbContext.ServiceRequests
-            .AsNoTracking()
-            .Include(x => x.Creator)
-            .Include(x => x.Helper)
-            .Include(x => x.Category)
-            .AsQueryable();
-
-        if (Status.HasValue)
+        var result = await _requestService.GetFilteredRequests(new RequestSearchFilter
         {
-            query = query.Where(x => x.Status == Status.Value);
-        }
+            Status = Status,
+            DateFrom = DateFrom,
+            DateTo = DateTo,
+            UserKeyword = UserKeyword,
+            IsRemoved = IsRemoved,
+            Page = CurrentPage,
+            PageSize = PageSize
+        }, cancellationToken);
 
-        if (DateFrom.HasValue)
-        {
-            var from = DateFrom.Value.ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.CreatedAt >= from);
-        }
-
-        if (DateTo.HasValue)
-        {
-            var toExclusive = DateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.CreatedAt < toExclusive);
-        }
-
-        if (!string.IsNullOrWhiteSpace(UserKeyword))
-        {
-            var keyword = UserKeyword.Trim();
-            query = query.Where(x =>
-                x.Creator.Email!.Contains(keyword) ||
-                x.Creator.FirstName.Contains(keyword) ||
-                x.Creator.LastName.Contains(keyword) ||
-                (x.Helper != null && x.Helper.Email!.Contains(keyword)) ||
-                (x.Helper != null && x.Helper.FirstName.Contains(keyword)) ||
-                (x.Helper != null && x.Helper.LastName.Contains(keyword)));
-        }
-
-        if (IsRemoved.HasValue)
-        {
-            query = query.Where(x => x.IsRemoved == IsRemoved.Value);
-        }
-
-        TotalCount = await query.CountAsync(cancellationToken);
+        TotalCount = result.TotalCount;
         TotalPages = PaginationHelper.ComputeTotalPages(TotalCount, PageSize);
 
         var pageClamped = PaginationHelper.ClampPage(CurrentPage, TotalPages);
+        if (pageClamped != CurrentPage)
+        {
+            result = await _requestService.GetFilteredRequests(new RequestSearchFilter
+            {
+                Status = Status,
+                DateFrom = DateFrom,
+                DateTo = DateTo,
+                UserKeyword = UserKeyword,
+                IsRemoved = IsRemoved,
+                Page = pageClamped,
+                PageSize = PageSize
+            }, cancellationToken);
+        }
 
-        Requests = await query
-            .OrderByDescending(x => x.CreatedAt)
-            .ThenByDescending(x => x.Id)
-            .Skip((pageClamped - 1) * PageSize)
-            .Take(PageSize)
-            .ToListAsync(cancellationToken);
-
+        Requests = result.Items;
         CurrentPage = pageClamped;
 
         var queryParams = new List<string>();

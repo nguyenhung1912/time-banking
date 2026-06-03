@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using time_banking.Data;
 using time_banking.Models;
 using time_banking.Models.Dtos;
 using time_banking.Services;
@@ -12,13 +10,13 @@ namespace time_banking.Pages.Admin.Users;
 [Authorize(Roles = "Admin")]
 public class DetailModel : PageModel
 {
-    private readonly AppDbContext _dbContext;
     private readonly IUserService _userService;
+    private readonly ITransactionService _transactionService;
 
-    public DetailModel(AppDbContext dbContext, IUserService userService)
+    public DetailModel(IUserService userService, ITransactionService transactionService)
     {
-        _dbContext = dbContext;
         _userService = userService;
+        _transactionService = transactionService;
     }
 
     public UserProfileDto? Profile { get; private set; }
@@ -43,17 +41,16 @@ public class DetailModel : PageModel
 
         const int pageSize = 5;
         var pageClamped = CurrentPage < 1 ? 1 : CurrentPage;
-        var query = _dbContext.TransactionHistories
-            .AsNoTracking()
-            .Where(x => x.UserId == UserId);
 
-        TotalTransactions = await query.CountAsync(cancellationToken);
-        Transactions = await query
-            .OrderByDescending(x => x.CreatedAt)
-            .ThenByDescending(x => x.Id)
-            .Skip((pageClamped - 1) * pageSize)
-            .Take(pageSize)
-            .ToListAsync(cancellationToken);
+        var result = await _transactionService.GetFilteredTransactions(new TransactionSearchFilter
+        {
+            UserId = UserId,
+            Page = pageClamped,
+            PageSize = pageSize
+        }, cancellationToken);
+
+        Transactions = result.Items;
+        TotalTransactions = result.TotalCount;
         CurrentPage = pageClamped;
 
         var queryParams = new List<string>();

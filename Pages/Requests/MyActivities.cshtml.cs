@@ -5,14 +5,16 @@ using time_banking.Helpers;
 using time_banking.Models;
 using time_banking.Models.Dtos;
 using time_banking.Models.Enums;
+using time_banking.Pages.Shared;
 using time_banking.Services;
 
 namespace time_banking.Pages.Requests;
 
 [Authorize]
-public class MyActivitiesModel : RequestListPageModel
+public class MyActivitiesModel : AuthenticatedPageModel
 {
     private readonly IRequestService _requestService;
+    public const int PageSize = 6;
 
     public MyActivitiesModel(IRequestService requestService, UserManager<AppUser> userManager)
         : base(userManager)
@@ -20,7 +22,7 @@ public class MyActivitiesModel : RequestListPageModel
         _requestService = requestService;
     }
 
-    protected override string PagePath => "/Requests/MyActivities";
+    protected string PagePath => "/Requests/MyActivities";
 
     [BindProperty(SupportsGet = true)]
     public string? Status { get; set; }
@@ -93,15 +95,15 @@ public class MyActivitiesModel : RequestListPageModel
         return $"{PagePath}?{string.Join("&", parts)}";
     }
 
-    public new string BuildPageUrl(int page, string? status = null)
+    private static RequestStatus? ParseStatus(string? value)
     {
-        var parts = new List<string> { $"role={Role}", $"page={page}" };
-
-        if (!string.IsNullOrWhiteSpace(status))
+        if (string.IsNullOrWhiteSpace(value))
         {
-            parts.Add($"status={Uri.EscapeDataString(status)}");
+            return null;
         }
 
-        return $"{PagePath}?{string.Join("&", parts)}";
+        return Enum.TryParse<RequestStatus>(value, ignoreCase: true, out var status)
+            ? status
+            : null;
     }
 }

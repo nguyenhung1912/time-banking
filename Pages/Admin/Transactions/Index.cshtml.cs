@@ -3,23 +3,23 @@ using System.Linq;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
-using Microsoft.EntityFrameworkCore;
-using time_banking.Data;
 using time_banking.Helpers;
 using time_banking.Models;
+using time_banking.Models.Dtos;
 using time_banking.Models.Enums;
+using time_banking.Services;
 
 namespace time_banking.Pages.Admin.Transactions;
 
 [Authorize(Roles = "Admin")]
 public class IndexModel : PageModel
 {
-    private readonly AppDbContext _dbContext;
+    private readonly ITransactionService _transactionService;
     private const int PageSize = 5;
 
-    public IndexModel(AppDbContext dbContext)
+    public IndexModel(ITransactionService transactionService)
     {
-        _dbContext = dbContext;
+        _transactionService = transactionService;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -49,12 +49,17 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnGetExportCsvAsync(CancellationToken cancellationToken)
     {
-        var query = BuildQuery();
-        var items = await query
-            .OrderByDescending(x => x.CreatedAt)
-            .ThenByDescending(x => x.Id)
-            .Take(2000)
-            .ToListAsync(cancellationToken);
+        var result = await _transactionService.GetFilteredTransactions(new TransactionSearchFilter
+        {
+            UserKeyword = UserKeyword,
+            Type = Type,
+            DateFrom = DateFrom,
+            DateTo = DateTo,
+            Page = 1,
+            PageSize = 2000
+        }, cancellationToken);
+
+        var items = result.Items;
 
         var sb = new StringBuilder();
         sb.AppendLine("Id,CreatedAtUtc,UserId,UserEmail,RequestId,Type,Hours,BalanceBefore,BalanceAfter,Description");
@@ -89,20 +94,34 @@ public class IndexModel : PageModel
 
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
-        var query = BuildQuery();
+        var result = await _transactionService.GetFilteredTransactions(new TransactionSearchFilter
+        {
+            UserKeyword = UserKeyword,
+            Type = Type,
+            DateFrom = DateFrom,
+            DateTo = DateTo,
+            Page = CurrentPage,
+            PageSize = PageSize
+        }, cancellationToken);
 
-        TotalCount = await query.CountAsync(cancellationToken);
+        TotalCount = result.TotalCount;
         TotalPages = PaginationHelper.ComputeTotalPages(TotalCount, PageSize);
 
         var pageClamped = PaginationHelper.ClampPage(CurrentPage, TotalPages);
+        if (pageClamped != CurrentPage)
+        {
+            result = await _transactionService.GetFilteredTransactions(new TransactionSearchFilter
+            {
+                UserKeyword = UserKeyword,
+                Type = Type,
+                DateFrom = DateFrom,
+                DateTo = DateTo,
+                Page = pageClamped,
+                PageSize = PageSize
+            }, cancellationToken);
+        }
 
-        Transactions = await query
-            .OrderByDescending(x => x.CreatedAt)
-            .ThenByDescending(x => x.Id)
-            .Skip((pageClamped - 1) * PageSize)
-            .Take(PageSize)
-            .ToListAsync(cancellationToken);
-
+        Transactions = result.Items;
         CurrentPage = pageClamped;
 
         var queryParams = new List<string>();
@@ -114,43 +133,5 @@ public class IndexModel : PageModel
         ViewData["BaseUrl"] = "/Admin/Transactions/Index" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
         ViewData["CurrentPage"] = CurrentPage;
         ViewData["TotalPages"] = TotalPages;
-    }
-
-
-    private IQueryable<TransactionHistory> BuildQuery()
-    {
-        var query = _dbContext.TransactionHistories
-            .AsNoTracking()
-            .Include(x => x.User)
-            .AsQueryable();
-
-        if (!string.IsNullOrWhiteSpace(UserKeyword))
-        {
-            var keyword = UserKeyword.Trim();
-            query = query.Where(x =>
-                x.UserId.Contains(keyword) ||
-                (x.User.Email != null && x.User.Email.Contains(keyword)) ||
-                x.User.FirstName.Contains(keyword) ||
-                x.User.LastName.Contains(keyword));
-        }
-
-        if (Type.HasValue)
-        {
-            query = query.Where(x => x.Type == Type.Value);
-        }
-
-        if (DateFrom.HasValue)
-        {
-            var from = DateFrom.Value.ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.CreatedAt >= from);
-        }
-
-        if (DateTo.HasValue)
-        {
-            var toExclusive = DateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
-            query = query.Where(x => x.CreatedAt < toExclusive);
-        }
-
-        return query;
     }
 }

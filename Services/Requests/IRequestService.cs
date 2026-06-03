@@ -11,6 +11,7 @@ public interface IRequestService
     Task ConfirmCompletion(int requestId, string creatorId, CancellationToken cancellationToken = default);
     Task CancelRequest(int requestId, string userId, CancellationToken cancellationToken = default);
     Task WithdrawRequest(int requestId, string helperId, CancellationToken cancellationToken = default);
+    Task RemoveRequestAsync(int requestId, string reason, CancellationToken cancellationToken = default);
     Task<ServiceRequest> GetRequestDetails(int requestId, CancellationToken cancellationToken = default);
     Task<RequestSearchResult> GetFilteredRequests(RequestSearchFilter filter, CancellationToken cancellationToken = default);
 }

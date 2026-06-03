@@ -71,27 +71,6 @@ public sealed class CloudinaryAvatarStorageService : IAvatarStorageService
         };
     }
 
-    public async Task<bool> DeleteAvatarAsync(string? avatarUrl, CancellationToken cancellationToken = default)
-    {
-        EnsureConfigured();
-
-        var publicId = TryExtractPublicId(avatarUrl);
-        if (string.IsNullOrWhiteSpace(publicId))
-        {
-            return false;
-        }
-
-        var request = new DeletionParams(publicId)
-        {
-            ResourceType = ResourceType.Image,
-            Invalidate = true
-        };
-
-        var result = await _cloudinary!.DestroyAsync(request);
-        return string.Equals(result.Result, "ok", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(result.Result, "not found", StringComparison.OrdinalIgnoreCase);
-    }
-
     private void EnsureConfigured()
     {
         if (_isConfigured)
@@ -107,54 +86,5 @@ public sealed class CloudinaryAvatarStorageService : IAvatarStorageService
     private static string Sanitize(string input)
     {
         return new string(input.Where(ch => char.IsLetterOrDigit(ch) || ch is '-' or '_').ToArray());
-    }
-
-    private static string? TryExtractPublicId(string? avatarUrl)
-    {
-        if (string.IsNullOrWhiteSpace(avatarUrl))
-        {
-            return null;
-        }
-
-        if (!Uri.TryCreate(avatarUrl, UriKind.Absolute, out var uri))
-        {
-            return null;
-        }
-
-        var path = uri.AbsolutePath;
-        var marker = "/upload/";
-        var idx = path.IndexOf(marker, StringComparison.OrdinalIgnoreCase);
-        if (idx < 0)
-        {
-            return null;
-        }
-
-        var afterUpload = path[(idx + marker.Length)..];
-        var segments = afterUpload.Split('/', StringSplitOptions.RemoveEmptyEntries).ToList();
-        if (segments.Count == 0)
-        {
-            return null;
-        }
-
-        if (segments[0].StartsWith("v", StringComparison.OrdinalIgnoreCase)
-            && segments[0].Length > 1
-            && segments[0][1..].All(char.IsDigit))
-        {
-            segments.RemoveAt(0);
-        }
-
-        if (segments.Count == 0)
-        {
-            return null;
-        }
-
-        var last = segments[^1];
-        var extIndex = last.LastIndexOf('.');
-        if (extIndex > 0)
-        {
-            segments[^1] = last[..extIndex];
-        }
-
-        return string.Join("/", segments);
     }
 }

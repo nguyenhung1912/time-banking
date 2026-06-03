@@ -31,6 +31,7 @@ public class CreateRequestInputValidator : AbstractValidator<CreateModel.InputMo
             .MaximumLength(100).WithMessage("Tên danh mục không được dài quá 100 ký tự.");
 
         RuleFor(x => x.RequiredHours)
+            .NotNull().WithMessage("Vui lòng nhập số giờ yêu cầu.")
             .InclusiveBetween(1, 24).WithMessage("Số giờ yêu cầu phải nằm trong khoảng từ 1 đến 24 giờ.");
     }
 }

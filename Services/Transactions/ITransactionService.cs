@@ -1,4 +1,6 @@
-﻿namespace time_banking.Services;
+using time_banking.Models.Dtos;
+
+namespace time_banking.Services;
 
 public interface ITransactionService
 {
@@ -7,4 +9,5 @@ public interface ITransactionService
     Task CompleteTransfer(int requestId, CancellationToken cancellationToken = default);
     Task AdjustBalance(string userId, decimal hours, string description, CancellationToken cancellationToken = default);
     Task GrantInitialBonus(string userId, CancellationToken cancellationToken = default);
+    Task<TransactionSearchResult> GetFilteredTransactions(TransactionSearchFilter filter, CancellationToken cancellationToken = default);
 }

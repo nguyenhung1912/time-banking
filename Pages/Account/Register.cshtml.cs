@@ -67,7 +67,18 @@ public class RegisterModel : PageModel
             return Page();
         }
 
-        await _userManager.AddToRoleAsync(user, "Member");
+        var roleResult = await _userManager.AddToRoleAsync(user, "Member");
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            foreach (var error in roleResult.Errors)
+            {
+                ModelState.AddModelError(string.Empty, error.Description);
+            }
+
+            return Page();
+        }
+
         await _transactionService.GrantInitialBonus(user.Id);
         await _signInManager.SignInAsync(user, isPersistent: false);
 

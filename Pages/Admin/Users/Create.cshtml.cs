@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Models;
 using time_banking.Services;
+using time_banking.Helpers;
 
 namespace time_banking.Pages.Admin.Users;
 
@@ -56,6 +57,7 @@ public class CreateModel : PageModel
         var roleResult = await _userManager.AddToRoleAsync(user, "Member");
         if (!roleResult.Succeeded)
         {
+            await _userManager.DeleteAsync(user);
             foreach (var error in roleResult.Errors)
             {
                 ModelState.AddModelError(string.Empty, error.Description);
@@ -65,8 +67,7 @@ public class CreateModel : PageModel
 
         await _transactionService.GrantInitialBonus(user.Id);
 
-        TempData["Toast.Message"] = $"Đã tạo thành công người dùng {user.Email}.";
-        TempData["Toast.Type"] = "success";
+        this.Success($"Đã tạo thành công người dùng {user.Email}.");
         return RedirectToPage("/Admin/Users/Index");
     }
 

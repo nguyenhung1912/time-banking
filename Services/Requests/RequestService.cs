@@ -58,21 +58,21 @@ public class RequestService : IRequestService
             CreatedAt = DateTime.UtcNow
         };
 
-        _dbContext.ServiceRequests.Add(request);
-        await _dbContext.SaveChangesAsync(cancellationToken);
-
+        await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
         try
         {
+            _dbContext.ServiceRequests.Add(request);
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
             await _transactionService.CreateEscrowHold(creatorId, request.Id, requiredHours, cancellationToken);
+
+            await tx.CommitAsync(cancellationToken);
+            return request;
         }
         catch
         {
-            _dbContext.ServiceRequests.Remove(request);
-            await _dbContext.SaveChangesAsync(cancellationToken);
             throw;
         }
-
-        return request;
     }
 
     public async Task AcceptRequest(int requestId, string helperId, byte[] rowVersion, CancellationToken cancellationToken = default)
@@ -157,12 +157,21 @@ public class RequestService : IRequestService
             throw new InvalidOperationException("Helper has not reported completion yet.");
         }
 
-        await _transactionService.CompleteTransfer(requestId, cancellationToken);
+        await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await _transactionService.CompleteTransfer(requestId, cancellationToken);
 
-        request.Status = RequestStatus.Completed;
-        request.CompletedAt = DateTime.UtcNow;
-        await _dbContext.SaveChangesAsync(cancellationToken);
+            request.Status = RequestStatus.Completed;
+            request.CompletedAt = DateTime.UtcNow;
+            await _dbContext.SaveChangesAsync(cancellationToken);
 
+            await tx.CommitAsync(cancellationToken);
+        }
+        catch
+        {
+            throw;
+        }
     }
 
     public async Task CancelRequest(int requestId, string userId, CancellationToken cancellationToken = default)
@@ -182,9 +191,19 @@ public class RequestService : IRequestService
             throw new InvalidOperationException("Chỉ có thể hủy yêu cầu đang ở trạng thái Đang mở.");
         }
 
-        await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
-        request.Status = RequestStatus.Canceled;
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
+            request.Status = RequestStatus.Canceled;
+            await _dbContext.SaveChangesAsync(cancellationToken);
+
+            await tx.CommitAsync(cancellationToken);
+        }
+        catch
+        {
+            throw;
+        }
     }
 
     public async Task WithdrawRequest(int requestId, string helperId, CancellationToken cancellationToken = default)
@@ -212,6 +231,35 @@ public class RequestService : IRequestService
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task RemoveRequestAsync(int requestId, string reason, CancellationToken cancellationToken = default)
+    {
+        var request = await _dbContext.ServiceRequests
+            .AsTracking()
+            .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
+            ?? throw new InvalidOperationException("Yêu cầu không tồn tại.");
+
+        await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+        try
+        {
+            if (request.Status == RequestStatus.Open || request.Status == RequestStatus.InProgress)
+            {
+                await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
+                request.Status = RequestStatus.Canceled;
+            }
+
+            request.IsRemoved = true;
+            request.RemovedAt = DateTime.UtcNow;
+            request.RemovedReason = reason.Trim();
+
+            await _dbContext.SaveChangesAsync(cancellationToken);
+            await tx.CommitAsync(cancellationToken);
+        }
+        catch
+        {
+            throw;
+        }
+    }
+
 
     public async Task<ServiceRequest> GetRequestDetails(int requestId, CancellationToken cancellationToken = default)
     {
@@ -223,7 +271,7 @@ public class RequestService : IRequestService
             .Include(x => x.Category)
             .Include(x => x.Transactions)
             .Include(x => x.Ratings)
-            .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
+            .SingleOrDefaultAsync(x => x.Id == requestId && !x.IsRemoved, cancellationToken)
             ?? throw new InvalidOperationException("Request not found.");
     }
 
@@ -238,13 +286,45 @@ public class RequestService : IRequestService
             .Include(x => x.Creator)
             .Include(x => x.Helper)
             .Include(x => x.Category)
-            .Where(x => !x.IsRemoved)
             .AsQueryable();
+
+        if (filter.IsRemoved.HasValue)
+        {
+            query = query.Where(x => x.IsRemoved == filter.IsRemoved.Value);
+        }
+        else
+        {
+            query = query.Where(x => !x.IsRemoved);
+        }
 
         if (!string.IsNullOrWhiteSpace(filter.Keyword))
         {
             var keyword = filter.Keyword.Trim();
             query = query.Where(x => x.Title.Contains(keyword) || x.Description.Contains(keyword));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.UserKeyword))
+        {
+            var userKeyword = filter.UserKeyword.Trim();
+            query = query.Where(x =>
+                x.Creator.Email!.Contains(userKeyword) ||
+                x.Creator.FirstName.Contains(userKeyword) ||
+                x.Creator.LastName.Contains(userKeyword) ||
+                (x.Helper != null && x.Helper.Email!.Contains(userKeyword)) ||
+                (x.Helper != null && x.Helper.FirstName.Contains(userKeyword)) ||
+                (x.Helper != null && x.Helper.LastName.Contains(userKeyword)));
+        }
+
+        if (filter.DateFrom.HasValue)
+        {
+            var from = filter.DateFrom.Value.ToDateTime(TimeOnly.MinValue);
+            query = query.Where(x => x.CreatedAt >= from);
+        }
+
+        if (filter.DateTo.HasValue)
+        {
+            var toExclusive = filter.DateTo.Value.AddDays(1).ToDateTime(TimeOnly.MinValue);
+            query = query.Where(x => x.CreatedAt < toExclusive);
         }
 
         if (filter.CategoryId.HasValue)

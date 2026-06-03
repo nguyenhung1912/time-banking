@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Models.Dtos;
 using time_banking.Services;
+using time_banking.Helpers;
 
 namespace time_banking.Pages.Admin.Users;
 
@@ -91,8 +92,7 @@ public class IndexModel : PageModel
 
         ViewData["BaseUrl"] = "/Admin/Users/Index" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
         ViewData["CurrentPage"] = CurrentPage;
-        var totalPages = (int)Math.Ceiling((double)Result.TotalCount / Result.PageSize);
-        ViewData["TotalPages"] = totalPages == 0 ? 1 : totalPages;
+        ViewData["TotalPages"] = PaginationHelper.ComputeTotalPages(Result.TotalCount, Result.PageSize);
     }
 
     public sealed class BalanceAdjustmentInput

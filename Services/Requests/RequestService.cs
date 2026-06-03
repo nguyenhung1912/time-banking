@@ -59,20 +59,13 @@ public class RequestService : IRequestService
         };
 
         await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            _dbContext.ServiceRequests.Add(request);
-            await _dbContext.SaveChangesAsync(cancellationToken);
+        _dbContext.ServiceRequests.Add(request);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
-            await _transactionService.CreateEscrowHold(creatorId, request.Id, requiredHours, cancellationToken);
+        await _transactionService.CreateEscrowHold(creatorId, request.Id, requiredHours, cancellationToken);
 
-            await tx.CommitAsync(cancellationToken);
-            return request;
-        }
-        catch
-        {
-            throw;
-        }
+        await tx.CommitAsync(cancellationToken);
+        return request;
     }
 
     public async Task AcceptRequest(int requestId, string helperId, byte[] rowVersion, CancellationToken cancellationToken = default)
@@ -158,20 +151,13 @@ public class RequestService : IRequestService
         }
 
         await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            await _transactionService.CompleteTransfer(requestId, cancellationToken);
+        await _transactionService.CompleteTransfer(requestId, cancellationToken);
 
-            request.Status = RequestStatus.Completed;
-            request.CompletedAt = DateTime.UtcNow;
-            await _dbContext.SaveChangesAsync(cancellationToken);
+        request.Status = RequestStatus.Completed;
+        request.CompletedAt = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
-            await tx.CommitAsync(cancellationToken);
-        }
-        catch
-        {
-            throw;
-        }
+        await tx.CommitAsync(cancellationToken);
     }
 
     public async Task CancelRequest(int requestId, string userId, CancellationToken cancellationToken = default)
@@ -192,18 +178,11 @@ public class RequestService : IRequestService
         }
 
         await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-        try
-        {
-            await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
-            request.Status = RequestStatus.Canceled;
-            await _dbContext.SaveChangesAsync(cancellationToken);
+        await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
+        request.Status = RequestStatus.Canceled;
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
-            await tx.CommitAsync(cancellationToken);
-        }
-        catch
-        {
-            throw;
-        }
+        await tx.CommitAsync(cancellationToken);
     }
 
     public async Task WithdrawRequest(int requestId, string helperId, CancellationToken cancellationToken = default)
@@ -239,25 +218,18 @@ public class RequestService : IRequestService
             ?? throw new InvalidOperationException("Yêu cầu không tồn tại.");
 
         await using var tx = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-        try
+        if (request.Status == RequestStatus.Open || request.Status == RequestStatus.InProgress)
         {
-            if (request.Status == RequestStatus.Open || request.Status == RequestStatus.InProgress)
-            {
-                await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
-                request.Status = RequestStatus.Canceled;
-            }
-
-            request.IsRemoved = true;
-            request.RemovedAt = DateTime.UtcNow;
-            request.RemovedReason = reason.Trim();
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            await tx.CommitAsync(cancellationToken);
+            await _transactionService.RefundEscrow(request.CreatorId, request.Id, request.RequiredHours, cancellationToken);
+            request.Status = RequestStatus.Canceled;
         }
-        catch
-        {
-            throw;
-        }
+
+        request.IsRemoved = true;
+        request.RemovedAt = DateTime.UtcNow;
+        request.RemovedReason = reason.Trim();
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        await tx.CommitAsync(cancellationToken);
     }
 
 

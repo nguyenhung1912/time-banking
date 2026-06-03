@@ -23,46 +23,29 @@ public class TransactionService : ITransactionService
             throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ tạm giữ phải lớn hơn không.");
         }
 
-        var activeTx = _dbContext.Database.CurrentTransaction;
-        var tx = activeTx == null ? await _dbContext.Database.BeginTransactionAsync(cancellationToken) : null;
-        try
+        var user = await GetUserForUpdate(userId, cancellationToken);
+        if (user.AvailableHours < hours)
         {
-            var user = await GetUserForUpdate(userId, cancellationToken);
-            if (user.AvailableHours < hours)
-            {
-                throw new InvalidOperationException("Không đủ số giờ khả dụng để thực hiện tạm giữ.");
-            }
-
-            var before = user.AvailableHours;
-            user.AvailableHours -= hours;
-            user.FrozenHours += hours;
-
-            _dbContext.TransactionHistories.Add(new TransactionHistory
-            {
-                UserId = user.Id,
-                RequestId = requestId,
-                Type = TransactionType.EscrowHold,
-                Hours = hours,
-                BalanceBefore = before,
-                BalanceAfter = user.AvailableHours,
-                Description = $"Tạm giữ cho yêu cầu #{requestId}.",
-                CreatedAt = DateTime.UtcNow
-            });
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            if (tx != null)
-            {
-                await tx.CommitAsync(cancellationToken);
-            }
+            throw new InvalidOperationException("Không đủ số giờ khả dụng để thực hiện tạm giữ.");
         }
-        catch
+
+        var before = user.AvailableHours;
+        user.AvailableHours -= hours;
+        user.FrozenHours += hours;
+
+        _dbContext.TransactionHistories.Add(new TransactionHistory
         {
-            if (tx != null)
-            {
-                await tx.RollbackAsync(cancellationToken);
-            }
-            throw;
-        }
+            UserId = user.Id,
+            RequestId = requestId,
+            Type = TransactionType.EscrowHold,
+            Hours = hours,
+            BalanceBefore = before,
+            BalanceAfter = user.AvailableHours,
+            Description = $"Tạm giữ cho yêu cầu #{requestId}.",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task RefundEscrow(string userId, int requestId, decimal hours, CancellationToken cancellationToken = default)
@@ -72,117 +55,83 @@ public class TransactionService : ITransactionService
             throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ hoàn trả phải lớn hơn không.");
         }
 
-        var activeTx = _dbContext.Database.CurrentTransaction;
-        var tx = activeTx == null ? await _dbContext.Database.BeginTransactionAsync(cancellationToken) : null;
-        try
+        var user = await GetUserForUpdate(userId, cancellationToken);
+        if (user.FrozenHours < hours)
         {
-            var user = await GetUserForUpdate(userId, cancellationToken);
-            if (user.FrozenHours < hours)
-            {
-                throw new InvalidOperationException("Không đủ số giờ đang đóng băng để hoàn trả.");
-            }
-
-            var before = user.AvailableHours;
-            user.FrozenHours -= hours;
-            user.AvailableHours += hours;
-
-            _dbContext.TransactionHistories.Add(new TransactionHistory
-            {
-                UserId = user.Id,
-                RequestId = requestId,
-                Type = TransactionType.EscrowRefund,
-                Hours = hours,
-                BalanceBefore = before,
-                BalanceAfter = user.AvailableHours,
-                Description = $"Hoàn trả từ yêu cầu #{requestId}.",
-                CreatedAt = DateTime.UtcNow
-            });
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            if (tx != null)
-            {
-                await tx.CommitAsync(cancellationToken);
-            }
+            throw new InvalidOperationException("Không đủ số giờ đang đóng băng để hoàn trả.");
         }
-        catch
+
+        var before = user.AvailableHours;
+        user.FrozenHours -= hours;
+        user.AvailableHours += hours;
+
+        _dbContext.TransactionHistories.Add(new TransactionHistory
         {
-            if (tx != null)
-            {
-                await tx.RollbackAsync(cancellationToken);
-            }
-            throw;
-        }
+            UserId = user.Id,
+            RequestId = requestId,
+            Type = TransactionType.EscrowRefund,
+            Hours = hours,
+            BalanceBefore = before,
+            BalanceAfter = user.AvailableHours,
+            Description = $"Hoàn trả từ yêu cầu #{requestId}.",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task CompleteTransfer(int requestId, CancellationToken cancellationToken = default)
     {
-        var activeTx = _dbContext.Database.CurrentTransaction;
-        var tx = activeTx == null ? await _dbContext.Database.BeginTransactionAsync(cancellationToken) : null;
-        try
+        var request = await _dbContext.ServiceRequests
+            .AsTracking()
+            .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
+            ?? throw new InvalidOperationException($"Không tìm thấy yêu cầu #{requestId}.");
+
+        if (string.IsNullOrWhiteSpace(request.HelperId))
         {
-            var request = await _dbContext.ServiceRequests
-                .AsTracking()
-                .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
-                ?? throw new InvalidOperationException($"Không tìm thấy yêu cầu #{requestId}.");
-
-            if (string.IsNullOrWhiteSpace(request.HelperId))
-            {
-                throw new InvalidOperationException("Không thể hoàn tất giao dịch nếu chưa có người hỗ trợ được chỉ định.");
-            }
-
-            var creator = await GetUserForUpdate(request.CreatorId, cancellationToken);
-            var helper = await GetUserForUpdate(request.HelperId, cancellationToken);
-
-            var hours = request.RequiredHours;
-            if (creator.FrozenHours < hours)
-            {
-                throw new InvalidOperationException("Người tạo không đủ số giờ đóng băng để thực hiện giao dịch.");
-            }
-
-            var creatorBefore = creator.AvailableHours;
-            var helperBefore = helper.AvailableHours;
-
-            creator.FrozenHours -= hours;
-            helper.AvailableHours += hours;
-
-            _dbContext.TransactionHistories.Add(new TransactionHistory
-            {
-                UserId = creator.Id,
-                RequestId = request.Id,
-                Type = TransactionType.PaymentTransfer,
-                Hours = hours,
-                BalanceBefore = creatorBefore,
-                BalanceAfter = creator.AvailableHours,
-                Description = $"Chuyển thanh toán cho yêu cầu #{request.Id}.",
-                CreatedAt = DateTime.UtcNow
-            });
-
-            _dbContext.TransactionHistories.Add(new TransactionHistory
-            {
-                UserId = helper.Id,
-                RequestId = request.Id,
-                Type = TransactionType.PaymentTransfer,
-                Hours = hours,
-                BalanceBefore = helperBefore,
-                BalanceAfter = helper.AvailableHours,
-                Description = $"Nhận thanh toán từ yêu cầu #{request.Id}.",
-                CreatedAt = DateTime.UtcNow
-            });
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            if (tx != null)
-            {
-                await tx.CommitAsync(cancellationToken);
-            }
+            throw new InvalidOperationException("Không thể hoàn tất giao dịch nếu chưa có người hỗ trợ được chỉ định.");
         }
-        catch
+
+        var creator = await GetUserForUpdate(request.CreatorId, cancellationToken);
+        var helper = await GetUserForUpdate(request.HelperId, cancellationToken);
+
+        var hours = request.RequiredHours;
+        if (creator.FrozenHours < hours)
         {
-            if (tx != null)
-            {
-                await tx.RollbackAsync(cancellationToken);
-            }
-            throw;
+            throw new InvalidOperationException("Người tạo không đủ số giờ đóng băng để thực hiện giao dịch.");
         }
+
+        var creatorBefore = creator.AvailableHours;
+        var helperBefore = helper.AvailableHours;
+
+        creator.FrozenHours -= hours;
+        helper.AvailableHours += hours;
+
+        _dbContext.TransactionHistories.Add(new TransactionHistory
+        {
+            UserId = creator.Id,
+            RequestId = request.Id,
+            Type = TransactionType.PaymentTransfer,
+            Hours = hours,
+            BalanceBefore = creatorBefore,
+            BalanceAfter = creator.AvailableHours,
+            Description = $"Chuyển thanh toán cho yêu cầu #{request.Id}.",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        _dbContext.TransactionHistories.Add(new TransactionHistory
+        {
+            UserId = helper.Id,
+            RequestId = request.Id,
+            Type = TransactionType.PaymentTransfer,
+            Hours = hours,
+            BalanceBefore = helperBefore,
+            BalanceAfter = helper.AvailableHours,
+            Description = $"Nhận thanh toán từ yêu cầu #{request.Id}.",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task AdjustBalance(string userId, decimal hours, string description, CancellationToken cancellationToken = default)
@@ -197,97 +146,59 @@ public class TransactionService : ITransactionService
             throw new ArgumentException("Bắt buộc phải có mô tả cho việc điều chỉnh.", nameof(description));
         }
 
-        var activeTx = _dbContext.Database.CurrentTransaction;
-        var tx = activeTx == null ? await _dbContext.Database.BeginTransactionAsync(cancellationToken) : null;
-        try
+        var user = await GetUserForUpdate(userId, cancellationToken);
+        var before = user.AvailableHours;
+        var after = before + hours;
+
+        if (after < 0)
         {
-            var user = await GetUserForUpdate(userId, cancellationToken);
-            var before = user.AvailableHours;
-            var after = before + hours;
-
-            if (after < 0)
-            {
-                throw new InvalidOperationException("Việc điều chỉnh sẽ dẫn đến số dư khả dụng bị âm.");
-            }
-
-            user.AvailableHours = after;
-
-            _dbContext.TransactionHistories.Add(new TransactionHistory
-            {
-                UserId = user.Id,
-                Type = hours > 0 ? TransactionType.InitialBonus : TransactionType.EscrowRefund,
-                Hours = Math.Abs(hours),
-                BalanceBefore = before,
-                BalanceAfter = after,
-                Description = description,
-                CreatedAt = DateTime.UtcNow
-            });
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            if (tx != null)
-            {
-                await tx.CommitAsync(cancellationToken);
-            }
+            throw new InvalidOperationException("Việc điều chỉnh sẽ dẫn đến số dư khả dụng bị âm.");
         }
-        catch
+
+        user.AvailableHours = after;
+
+        _dbContext.TransactionHistories.Add(new TransactionHistory
         {
-            if (tx != null)
-            {
-                await tx.RollbackAsync(cancellationToken);
-            }
-            throw;
-        }
+            UserId = user.Id,
+            Type = hours > 0 ? TransactionType.InitialBonus : TransactionType.EscrowRefund,
+            Hours = Math.Abs(hours),
+            BalanceBefore = before,
+            BalanceAfter = after,
+            Description = description,
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task GrantInitialBonus(string userId, CancellationToken cancellationToken = default)
     {
-        var activeTx = _dbContext.Database.CurrentTransaction;
-        var tx = activeTx == null ? await _dbContext.Database.BeginTransactionAsync(cancellationToken) : null;
-        try
+        var user = await GetUserForUpdate(userId, cancellationToken);
+
+        var alreadyGranted = await _dbContext.TransactionHistories
+            .AsNoTracking()
+            .AnyAsync(x => x.UserId == userId && x.Type == TransactionType.InitialBonus, cancellationToken);
+
+        if (alreadyGranted)
         {
-            var user = await GetUserForUpdate(userId, cancellationToken);
-
-            var alreadyGranted = await _dbContext.TransactionHistories
-                .AsNoTracking()
-                .AnyAsync(x => x.UserId == userId && x.Type == TransactionType.InitialBonus, cancellationToken);
-
-            if (alreadyGranted)
-            {
-                if (tx != null)
-                {
-                    await tx.CommitAsync(cancellationToken);
-                }
-                return;
-            }
-
-            var before = user.AvailableHours;
-            user.AvailableHours += InitialBonusHours;
-
-            _dbContext.TransactionHistories.Add(new TransactionHistory
-            {
-                UserId = user.Id,
-                Type = TransactionType.InitialBonus,
-                Hours = InitialBonusHours,
-                BalanceBefore = before,
-                BalanceAfter = user.AvailableHours,
-                Description = "Thưởng đăng ký dành cho người dùng mới.",
-                CreatedAt = DateTime.UtcNow
-            });
-
-            await _dbContext.SaveChangesAsync(cancellationToken);
-            if (tx != null)
-            {
-                await tx.CommitAsync(cancellationToken);
-            }
+            return;
         }
-        catch
+
+        var before = user.AvailableHours;
+        user.AvailableHours += InitialBonusHours;
+
+        _dbContext.TransactionHistories.Add(new TransactionHistory
         {
-            if (tx != null)
-            {
-                await tx.RollbackAsync(cancellationToken);
-            }
-            throw;
-        }
+            UserId = user.Id,
+            Type = TransactionType.InitialBonus,
+            Hours = InitialBonusHours,
+            BalanceBefore = before,
+            BalanceAfter = user.AvailableHours,
+            Description = "Thưởng đăng ký dành cho người dùng mới.",
+            CreatedAt = DateTime.UtcNow
+        });
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     private async Task<AppUser> GetUserForUpdate(string userId, CancellationToken cancellationToken)

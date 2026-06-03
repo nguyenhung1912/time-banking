@@ -78,7 +78,7 @@ public sealed class AdminDashboardService : IAdminDashboardService
                 x.CreatedAt < endDateExclusive &&
                 x.Type == TransactionType.PaymentTransfer)
             .GroupBy(x => x.CreatedAt.Date)
-            .Select(g => new { Day = g.Key, Hours = g.Sum(t => t.Hours) })
+            .Select(g => new { Day = g.Key, Hours = g.Sum(t => t.Hours) / 2m })
             .ToDictionaryAsync(x => x.Day, x => x.Hours, cancellationToken);
 
         var labels = new List<string>();

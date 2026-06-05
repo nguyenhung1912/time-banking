@@ -63,10 +63,13 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("RequireAdminRole", policy => policy.RequireRole("Admin"));
 });
 
+// đăng ký fluentvalidation
 builder.Services.AddScoped<IValidator<RegisterModel.InputModel>, RegisterInputValidator>();
 builder.Services.AddScoped<IValidator<LoginModel.InputModel>, LoginInputValidator>();
 builder.Services.AddScoped<IValidator<CreateModel.InputModel>, CreateRequestInputValidator>();
 builder.Services.AddScoped<IValidator<RateModel.InputModel>, RateRequestInputValidator>();
+
+// đăng ký service
 builder.Services.AddScoped<ITransactionService, TransactionService>();
 builder.Services.AddScoped<IRequestService, RequestService>();
 builder.Services.AddScoped<IRatingService, RatingService>();

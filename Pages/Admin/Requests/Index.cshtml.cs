@@ -34,6 +34,9 @@ public class IndexModel : PageModel
     public string? UserKeyword { get; set; }
 
     [BindProperty(SupportsGet = true)]
+    public bool? IsRemoved { get; set; }
+
+    [BindProperty(SupportsGet = true)]
     public int CurrentPage { get; set; } = 1;
 
     public IReadOnlyList<ServiceRequest> Requests { get; private set; } = [];
@@ -46,6 +49,21 @@ public class IndexModel : PageModel
         await LoadAsync(cancellationToken);
     }
 
+    public async Task<IActionResult> OnPostRemoveAsync(int id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await _requestService.RemoveRequestAsync(id, "Bị xóa khỏi DB bởi Admin", cancellationToken);
+            this.Success("Gỡ bài đăng thành công.");
+        }
+        catch (Exception ex)
+        {
+            this.Error(ex.Message);
+        }
+
+        return RedirectToPage("/Admin/Requests/Index", new { Status, DateFrom, DateTo, UserKeyword, IsRemoved, page = CurrentPage });
+    }
+
     private async Task LoadAsync(CancellationToken cancellationToken)
     {
         var result = await _requestService.GetFilteredRequests(new RequestSearchFilter
@@ -54,6 +72,7 @@ public class IndexModel : PageModel
             DateFrom = DateFrom,
             DateTo = DateTo,
             UserKeyword = UserKeyword,
+            IsRemoved = IsRemoved,
             Page = CurrentPage,
             PageSize = PageSize
         }, cancellationToken);
@@ -70,6 +89,7 @@ public class IndexModel : PageModel
                 DateFrom = DateFrom,
                 DateTo = DateTo,
                 UserKeyword = UserKeyword,
+                IsRemoved = IsRemoved,
                 Page = pageClamped,
                 PageSize = PageSize
             }, cancellationToken);
@@ -83,31 +103,11 @@ public class IndexModel : PageModel
         if (DateFrom.HasValue) queryParams.Add($"dateFrom={DateFrom.Value:yyyy-MM-dd}");
         if (DateTo.HasValue) queryParams.Add($"dateTo={DateTo.Value:yyyy-MM-dd}");
         if (!string.IsNullOrWhiteSpace(UserKeyword)) queryParams.Add($"userKeyword={Uri.EscapeDataString(UserKeyword)}");
+        if (IsRemoved.HasValue) queryParams.Add($"isRemoved={IsRemoved.Value}");
 
         ViewData["BaseUrl"] = "/Admin/Requests/Index" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
         ViewData["CurrentPage"] = CurrentPage;
         ViewData["TotalPages"] = TotalPages;
     }
 
-    public async Task<IActionResult> OnPostDeleteAsync(int id, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await _requestService.RemoveRequestAsync(id, "Bị xóa bởi Quản trị viên", cancellationToken);
-            this.Success("Xóa yêu cầu thành công.");
-        }
-        catch (Exception ex)
-        {
-            this.Error(ex.Message);
-        }
-
-        return RedirectToPage("/Admin/Requests/Index", new
-        {
-            status = Status,
-            dateFrom = DateFrom?.ToString("yyyy-MM-dd"),
-            dateTo = DateTo?.ToString("yyyy-MM-dd"),
-            userKeyword = UserKeyword,
-            page = CurrentPage
-        });
-    }
 }

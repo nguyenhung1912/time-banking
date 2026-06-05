@@ -101,7 +101,7 @@ public class ProfileModel : AuthenticatedPageModel
 
         this.Success("Cập nhật hồ sơ thành công.");
 
-        return RedirectToPage(new { userId = currentUser.Id });
+        return RedirectToPage("/Account/Profile", new { userId = currentUser.Id });
     }
 
     private async Task LoadProfileAsync(string profileUserId, CancellationToken cancellationToken)

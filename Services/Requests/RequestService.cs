@@ -224,9 +224,13 @@ public class RequestService : IRequestService
             request.Status = RequestStatus.Canceled;
         }
 
-        request.IsRemoved = true;
-        request.RemovedAt = DateTime.UtcNow;
-        request.RemovedReason = reason.Trim();
+        var ratings = await _dbContext.Ratings.Where(r => r.RequestId == requestId).ToListAsync(cancellationToken);
+        _dbContext.Ratings.RemoveRange(ratings);
+
+        var txs = await _dbContext.TransactionHistories.Where(t => t.RequestId == requestId).ToListAsync(cancellationToken);
+        _dbContext.TransactionHistories.RemoveRange(txs);
+
+        _dbContext.ServiceRequests.Remove(request);
 
         await _dbContext.SaveChangesAsync(cancellationToken);
         await tx.CommitAsync(cancellationToken);

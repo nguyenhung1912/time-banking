@@ -72,7 +72,7 @@ public class DetailModel : AuthenticatedPageModel
             return Forbid();
         }
 
-        return RedirectToPage(new { id });
+        return RedirectToPage("/Requests/Detail", new { id });
     }
 
     public async Task<IActionResult> OnPostCancelAsync(int id)
@@ -97,7 +97,7 @@ public class DetailModel : AuthenticatedPageModel
             this.Error(ex.Message);
         }
 
-        return RedirectToPage(new { id });
+        return RedirectToPage("/Requests/Detail", new { id });
     }
 
     public async Task<IActionResult> OnPostMarkFinishedAsync(int id)
@@ -122,7 +122,7 @@ public class DetailModel : AuthenticatedPageModel
             this.Error(ex.Message);
         }
 
-        return RedirectToPage(new { id });
+        return RedirectToPage("/Requests/Detail", new { id });
     }
 
     public async Task<IActionResult> OnPostConfirmCompletionAsync(int id)
@@ -147,7 +147,7 @@ public class DetailModel : AuthenticatedPageModel
             this.Error(ex.Message);
         }
 
-        return RedirectToPage(new { id });
+        return RedirectToPage("/Requests/Detail", new { id });
     }
 
     public async Task<IActionResult> OnPostWithdrawAsync(int id)
@@ -172,7 +172,7 @@ public class DetailModel : AuthenticatedPageModel
             this.Error(ex.Message);
         }
 
-        return RedirectToPage(new { id });
+        return RedirectToPage("/Requests/Detail", new { id });
     }
 
     private async Task LoadAsync(int id)

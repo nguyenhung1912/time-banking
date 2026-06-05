@@ -42,13 +42,13 @@ public class IndexModel : PageModel
     public async Task<IActionResult> OnPostBanAsync(string userId, CancellationToken cancellationToken)
     {
         await _userService.BanUser(userId, cancellationToken);
-        return RedirectToPage(new { Keyword, IsBanned, page = CurrentPage });
+        return RedirectToPage("/Admin/Users/Index", new { Keyword, IsBanned, page = CurrentPage });
     }
 
     public async Task<IActionResult> OnPostUnbanAsync(string userId, CancellationToken cancellationToken)
     {
         await _userService.UnbanUser(userId, cancellationToken);
-        return RedirectToPage(new { Keyword, IsBanned, page = CurrentPage });
+        return RedirectToPage("/Admin/Users/Index", new { Keyword, IsBanned, page = CurrentPage });
     }
 
     public async Task<IActionResult> OnPostAdjustBalanceAsync(CancellationToken cancellationToken)
@@ -70,7 +70,7 @@ public class IndexModel : PageModel
             $"Admin điều chỉnh: {Adjustment.Reason.Trim()}",
             cancellationToken);
 
-        return RedirectToPage(new { Keyword, IsBanned, page = CurrentPage });
+        return RedirectToPage("/Admin/Users/Index", new { Keyword, IsBanned, page = CurrentPage });
     }
 
     private async Task LoadAsync(int page = 1, CancellationToken cancellationToken = default)

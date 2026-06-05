@@ -57,23 +57,20 @@ public class IndexModel : PageModel
 
         if (category is null)
         {
-            TempData["Toast.Message"] = "Không tìm thấy danh mục.";
-            TempData["Toast.Type"] = "danger";
-            return RedirectToPage(new { page = CurrentPage });
+            this.Error("Không tìm thấy danh mục.");
+            return RedirectToPage("/Admin/Categories/Index", new { page = CurrentPage });
         }
 
         if (category.ServiceRequests.Any())
         {
-            TempData["Toast.Message"] = $"Không thể xóa danh mục \"{category.Name}\" vì đang có yêu cầu dịch vụ liên quan.";
-            TempData["Toast.Type"] = "danger";
-            return RedirectToPage(new { page = CurrentPage });
+            this.Error($"Không thể xóa danh mục \"{category.Name}\" vì đang có yêu cầu dịch vụ liên quan.");
+            return RedirectToPage("/Admin/Categories/Index", new { page = CurrentPage });
         }
 
         _dbContext.Categories.Remove(category);
         await _dbContext.SaveChangesAsync(cancellationToken);
 
-        TempData["Toast.Message"] = $"Xóa danh mục \"{category.Name}\" thành công.";
-        TempData["Toast.Type"] = "success";
-        return RedirectToPage(new { page = CurrentPage });
+        this.Success($"Xóa danh mục \"{category.Name}\" thành công.");
+        return RedirectToPage("/Admin/Categories/Index", new { page = CurrentPage });
     }
 }

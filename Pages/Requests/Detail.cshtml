@@ -43,9 +43,23 @@
         </div>
         <div class="rounded-md border border-secondary/20 bg-surface p-3">
             <dt class="text-text/60">Người nhận</dt>
-            <dd class="font-semibold">@(Model.RequestItem.Helper is null ? "Chưa có người nhận" :
-                                $"{Model.RequestItem.Helper.FirstName} {Model.RequestItem.Helper.LastName}")</dd>
-            </div>
+            <dd class="font-semibold">
+                @if (Model.RequestItem.Helper is null)
+                {
+                    @:Chưa có người nhận
+                }
+                else if (Model.IsCreator)
+                {
+                    <a asp-page="/Account/Profile" asp-route-userId="@Model.RequestItem.HelperId" class="text-primary hover:underline">
+                        @Model.RequestItem.Helper.FirstName @Model.RequestItem.Helper.LastName
+                    </a>
+                }
+                else
+                {
+                    @($"{Model.RequestItem.Helper.FirstName} {Model.RequestItem.Helper.LastName}")
+                }
+            </dd>
+        </div>
             <div class="rounded-md border border-secondary/20 bg-surface p-3">
                 <dt class="text-text/60">Ngày tạo</dt>
                 <dd class="font-semibold">@Model.RequestItem.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>

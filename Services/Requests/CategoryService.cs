@@ -22,7 +22,15 @@ public sealed class CategoryService : ICategoryService
     }
     public async Task<Category> CreateAsync(string name, CancellationToken cancellationToken = default)
     {
-        var category = new Category { Name = name };
+        var trimmed = name.Trim();
+        var existing = await _dbContext.Categories
+            .FirstOrDefaultAsync(x => x.Name.ToLower() == trimmed.ToLower(), cancellationToken);
+        if (existing is not null)
+        {
+            return existing;
+        }
+
+        var category = new Category { Name = trimmed };
         _dbContext.Categories.Add(category);
         await _dbContext.SaveChangesAsync(cancellationToken);
         return category;

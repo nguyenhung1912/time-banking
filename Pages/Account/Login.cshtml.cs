@@ -13,11 +13,16 @@ public class LoginModel : PageModel
 {
     private readonly SignInManager<AppUser> _signInManager;
     private readonly IValidator<InputModel> _validator;
+    private readonly ITransactionService _transactionService;
 
-    public LoginModel(SignInManager<AppUser> signInManager, IValidator<InputModel> validator)
+    public LoginModel(
+        SignInManager<AppUser> signInManager,
+        IValidator<InputModel> validator,
+        ITransactionService transactionService)
     {
         _signInManager = signInManager;
         _validator = validator;
+        _transactionService = transactionService;
     }
 
     [BindProperty]
@@ -186,8 +191,7 @@ public class LoginModel : PageModel
                 var addLoginResult = await _signInManager.UserManager.AddLoginAsync(newUser, info);
                 if (addLoginResult.Succeeded)
                 {
-                    var transactionService = HttpContext.RequestServices.GetRequiredService<ITransactionService>();
-                    await transactionService.GrantInitialBonus(newUser.Id, cancellationToken);
+                    await _transactionService.GrantInitialBonus(newUser.Id, cancellationToken);
 
                     await _signInManager.SignInAsync(newUser, isPersistent: false, info.LoginProvider);
                     return LocalRedirect(returnUrl);

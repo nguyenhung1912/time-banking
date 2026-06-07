@@ -1,7 +1,7 @@
 @page
 @model time_banking.Pages.Admin.Users.DetailModel
 @{
-    ViewData["Title"] = "Chi tiết thành viên";
+    ViewData["Title"] = "Chi tiết người dùng";
     var user = Model.Profile?.User;
     const int pageSize = 5;
     var totalPages = Model.TotalTransactions == 0 ? 1 : (int)Math.Ceiling((double)Model.TotalTransactions / pageSize);
@@ -10,7 +10,7 @@
 @if (user is null)
 {
     <div class="rounded-md border-2 border-danger bg-danger/10 p-4 text-danger">
-        Không tìm thấy thành viên.
+        Không tìm thấy người dùng.
     </div>
 }
 else
@@ -57,13 +57,15 @@ else
                 <dd class="mt-1">
                     @if (user.IsBanned)
                     {
-                        <span class="inline-flex rounded-full border-2 border-danger bg-danger/10 px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7]">
+                        <span
+                            class="inline-flex rounded-full border-2 border-danger bg-danger/10 px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7]">
                             Đã khóa
                         </span>
                     }
                     else
                     {
-                        <span class="inline-flex rounded-full border-2 border-success bg-success/10 px-2 py-1 text-xs font-bold text-success shadow-[2px_2px_0_0_#2C40A7]">
+                        <span
+                            class="inline-flex rounded-full border-2 border-success bg-success/10 px-2 py-1 text-xs font-bold text-success shadow-[2px_2px_0_0_#2C40A7]">
                             Đang hoạt động
                         </span>
                     }

@@ -1,0 +1,21 @@
+@page
+@model time_banking.Pages.StatusModel
+@{
+    ViewData["Title"] = $"{Model.Code} Status";
+}
+
+<section
+    class="mx-auto max-w-2xl rounded-xl border-2 border-secondary bg-white p-8 text-center shadow-[8px_8px_0_0_#2C40A7]">
+    <p class="font-mono text-sm text-secondary">HTTP @Model.Code</p>
+    <h1 class="mt-2 font-display text-3xl font-bold text-secondary">@Model.Title</h1>
+    <p class="mt-3 text-sm text-text/75">@Model.Message</p>
+    <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+        <a asp-page="/Index"
+           class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
+            Về trang chủ
+        </a>
+        <a asp-page="/Requests/Index"
+           class="rounded-md border-2 border-secondary px-4 py-2 text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">Xem
+            danh sách yêu cầu</a>
+        </div>
+    </section>

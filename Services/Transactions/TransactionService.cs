@@ -20,7 +20,7 @@ public class TransactionService : ITransactionService
     {
         if (hours <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ tạm giữ phải lớn hơn không.");
+            throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ tạm giữ phải > 0.");
         }
 
         var user = await GetUserForUpdate(userId, cancellationToken);
@@ -52,7 +52,7 @@ public class TransactionService : ITransactionService
     {
         if (hours <= 0)
         {
-            throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ hoàn trả phải lớn hơn không.");
+            throw new ArgumentOutOfRangeException(nameof(hours), "Số giờ hoàn trả phải > 0.");
         }
 
         var user = await GetUserForUpdate(userId, cancellationToken);
@@ -98,7 +98,7 @@ public class TransactionService : ITransactionService
         var hours = request.RequiredHours;
         if (creator.FrozenHours < hours)
         {
-            throw new InvalidOperationException("Người tạo không đủ số giờ đóng băng để thực hiện giao dịch.");
+            throw new InvalidOperationException("Người tạo không đủ số giờ để thực hiện giao dịch.");
         }
 
         var creatorBefore = creator.AvailableHours;

@@ -115,8 +115,6 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-app.UseStatusCodePagesWithReExecute("/Status", "?code={0}");
-
 app.UseHttpsRedirection();
 
 app.UseRouting();

@@ -1,4 +1,3 @@
-using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -44,51 +43,6 @@ public class IndexModel : PageModel
     {
         CurrentPage = page < 1 ? 1 : page;
         await LoadAsync(cancellationToken);
-    }
-
-    public async Task<IActionResult> OnGetExportCsvAsync(CancellationToken cancellationToken)
-    {
-        var result = await _transactionService.GetFilteredTransactions(new TransactionSearchFilter
-        {
-            UserKeyword = UserKeyword,
-            Type = Type,
-            DateFrom = DateFrom,
-            DateTo = DateTo,
-            Page = 1,
-            PageSize = 2000
-        }, cancellationToken);
-
-        var items = result.Items;
-
-        var sb = new StringBuilder();
-        sb.AppendLine("Id,CreatedAtUtc,UserId,UserEmail,RequestId,Type,Hours,BalanceBefore,BalanceAfter,Description");
-
-        foreach (var row in items)
-        {
-            static string Esc(string? text)
-            {
-                var value = text ?? string.Empty;
-                return $"\"{value.Replace("\"", "\"\"")}\"";
-            }
-
-            sb.AppendLine(string.Join(",",
-                row.Id,
-                row.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"),
-                Esc(row.UserId),
-                Esc(row.User.Email),
-                row.RequestId?.ToString() ?? string.Empty,
-                row.Type,
-                row.Hours,
-                row.BalanceBefore,
-                row.BalanceAfter,
-                Esc(row.Description)));
-        }
-
-        var fileBytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
-        return File(
-            fileBytes,
-            "text/csv",
-            $"transactions-{DateTime.UtcNow:yyyyMMdd-HHmmss}.csv");
     }
 
     private async Task LoadAsync(CancellationToken cancellationToken)

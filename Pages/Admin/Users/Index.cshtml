@@ -1,7 +1,7 @@
 @page
 @model time_banking.Pages.Admin.Users.IndexModel
 @{
-    ViewData["Title"] = "Quản lý thành viên";
+    ViewData["Title"] = "Quản lý người dùng";
     var result = Model.Result;
     var totalPages = result is null || result.TotalCount == 0
         ? 1
@@ -29,15 +29,18 @@
             <option value="false">Đang hoạt động</option>
             <option value="true">Đã khóa</option>
         </select>
-        <button type="button" id="clearFiltersBtn" class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Xóa bộ lọc</button>
+        <button type="button" id="clearFiltersBtn"
+                class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Xóa
+            bộ lọc</button>
         </form>
     </section>
-    <section id="tableContainer" class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
+    <section id="tableContainer"
+             class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
         <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
                 <thead class="bg-secondary/10">
                     <tr>
-                        <th class="px-4 py-3 text-left font-semibold text-secondary">Thành viên</th>
+                        <th class="px-4 py-3 text-left font-semibold text-secondary">Người dùng</th>
                         <th class="px-4 py-3 text-left font-semibold text-secondary">Email</th>
                         <th class="px-4 py-3 text-center font-semibold text-secondary">Giờ khả dụng</th>
                         <th class="px-4 py-3 text-center font-semibold text-secondary">Đang đóng băng</th>
@@ -49,7 +52,7 @@
                     @if (result is null || result.Items.Count == 0)
                     {
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-text/70">Không tìm thấy thành viên nào.</td>
+                            <td colspan="6" class="px-4 py-8 text-center text-text/70">Không tìm thấy người dùng nào.</td>
                         </tr>
                     }
                     else
@@ -60,29 +63,36 @@
                                 <td class="px-4 py-3 font-semibold text-text">@user.FirstName @user.LastName</td>
                                 <td class="px-4 py-3 text-text/80">@user.Email</td>
                                 <td class="px-4 py-3 text-center">
-                                    <span class="inline-block rounded-md border-2 border-secondary bg-green-200 px-3 py-1 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7]">
+                                    <span
+                                        class="inline-block rounded-md border-2 border-secondary bg-green-200 px-3 py-1 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7]">
                                         @user.AvailableHours.ToString("0.##") h
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 text-center">
-                                    <span class="inline-block rounded-md border-2 border-secondary bg-blue-200 px-3 py-1 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7]">
+                                    <span
+                                        class="inline-block rounded-md border-2 border-secondary bg-blue-200 px-3 py-1 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7]">
                                         @user.FrozenHours.ToString("0.##") h
                                     </span>
                                 </td>
                                 <td class="px-4 py-3">
                                     @if (user.IsBanned)
                                     {
-                                        <span class="inline-flex rounded-full border-2 border-danger bg-danger/10 px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7]">Đã khóa</span>
+                                        <span
+                                            class="inline-flex rounded-full border-2 border-danger bg-danger/10 px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7]">Đã
+                                            khóa</span>
                                         }
                             else
                                         {
-                                            <span class="inline-flex rounded-full border-2 border-success bg-success/10 px-2 py-1 text-xs font-bold text-success shadow-[2px_2px_0_0_#2C40A7]">Đang hoạt động</span>
+                                            <span
+                                                class="inline-flex rounded-full border-2 border-success bg-success/10 px-2 py-1 text-xs font-bold text-success shadow-[2px_2px_0_0_#2C40A7]">Đang
+                                                hoạt động</span>
                                             }
                                         </td>
                                         <td class="px-4 py-3">
                                             <div class="flex flex-wrap gap-2">
                                                 <a asp-page="/Admin/Users/Detail" asp-route-userId="@user.Id"
-                                                   class="rounded-md border-2 border-secondary bg-white px-2 py-1 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">Chi tiết</a>
+                                                   class="rounded-md border-2 border-secondary bg-white px-2 py-1 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">Chi
+                                                    tiết</a>
 
                                                     @if (user.IsBanned)
                                                     {
@@ -92,7 +102,8 @@
                                                             <input type="hidden" asp-for="IsBanned" />
                                                             <input type="hidden" asp-for="CurrentPage" />
                                                             <button type="submit"
-                                                                    class="rounded-md border-2 border-success bg-white px-2 py-1 text-xs font-bold text-success shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">Mở khóa</button>
+                                                                    class="rounded-md border-2 border-success bg-white px-2 py-1 text-xs font-bold text-success shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">Mở
+                                                                khóa</button>
                                                             </form>
                                                         }
                                 else
@@ -103,7 +114,8 @@
                                                                 <input type="hidden" asp-for="IsBanned" />
                                                                 <input type="hidden" asp-for="CurrentPage" />
                                                                 <button type="submit"
-                                                                        class="rounded-md border-2 border-danger bg-white px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">Khóa tài khoản</button>
+                                                                        class="rounded-md border-2 border-danger bg-white px-2 py-1 text-xs font-bold text-danger shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">Khóa
+                                                                    tài khoản</button>
                                                                 </form>
                                                             }
 
@@ -129,102 +141,104 @@
                             <partial name="_Pagination" />
                         </section>
 
-                                <dialog id="adjustmentModal"
-                                        class="w-full max-w-md rounded-xl border-2 border-secondary p-0 shadow-[10px_10px_0_0_#2C40A7]">
-                                    <form method="post" asp-page-handler="AdjustBalance" class="p-5">
-                                        <input type="hidden" asp-for="Keyword" />
-                                        <input type="hidden" asp-for="IsBanned" />
-                                        <input type="hidden" asp-for="CurrentPage" />
-                                        <input type="hidden" asp-for="Adjustment.UserId" id="adjustUserId" />
+                        <dialog id="adjustmentModal"
+                                class="w-full max-w-md rounded-xl border-2 border-secondary p-0 shadow-[10px_10px_0_0_#2C40A7]">
+                            <form method="post" asp-page-handler="AdjustBalance" class="p-5">
+                                <input type="hidden" asp-for="Keyword" />
+                                <input type="hidden" asp-for="IsBanned" />
+                                <input type="hidden" asp-for="CurrentPage" />
+                                <input type="hidden" asp-for="Adjustment.UserId" id="adjustUserId" />
 
-                                        <h2 class="font-display text-xl font-bold text-secondary">Điều chỉnh giờ (Ngân sách)</h2>
-                                        <p class="mt-1 text-sm text-text/70">Thành viên: <span id="adjustUserName" class="font-semibold text-text"></span></p>
-                                        <p class="mt-1 text-sm text-text/70">Số giờ khả dụng: <span id="adjustUserCurrentHours" class="font-bold text-primary"></span> h</p>
+                                <h2 class="font-display text-xl font-bold text-secondary">Điều chỉnh giờ (Ngân sách)</h2>
+                                <p class="mt-1 text-sm text-text/70">Người dùng: <span id="adjustUserName"
+                                                                                           class="font-semibold text-text"></span></p>
+                                    <p class="mt-1 text-sm text-text/70">Số giờ khả dụng: <span id="adjustUserCurrentHours"
+                                                                                                    class="font-bold text-primary"></span> h</p>
 
-                                            <div asp-validation-summary="ModelOnly" class="mt-3 text-sm text-danger"></div>
+                                        <div asp-validation-summary="ModelOnly" class="mt-3 text-sm text-danger"></div>
+
+                                        <div class="mt-3">
+                                            <label asp-for="Adjustment.HoursDelta" class="mb-1 block text-sm font-semibold">Số giờ thay đổi
+                                                (+/-)</label>
+                                                <input asp-for="Adjustment.HoursDelta" type="number" step="0.5"
+                                                       class="w-full rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+                                                <span asp-validation-for="Adjustment.HoursDelta" class="text-sm text-danger"></span>
+                                                <p class="mt-1 text-xs text-text/60">Sử dụng số âm để trừ giờ (VD: -2).</p>
+                                            </div>
 
                                             <div class="mt-3">
-                                                <label asp-for="Adjustment.HoursDelta" class="mb-1 block text-sm font-semibold">Số giờ thay đổi
-                                                    (+/-)</label>
-                                                    <input asp-for="Adjustment.HoursDelta" type="number" step="0.5"
-                                                           class="w-full rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
-                                                    <span asp-validation-for="Adjustment.HoursDelta" class="text-sm text-danger"></span>
-                                                    <p class="mt-1 text-xs text-text/60">Sử dụng số âm để trừ giờ (VD: -2).</p>
+                                                <label asp-for="Adjustment.Reason" class="mb-1 block text-sm font-semibold">Lý do điều chỉnh</label>
+                                                <textarea asp-for="Adjustment.Reason" rows="3"
+                                                          class="w-full rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none"></textarea>
+                                                <span asp-validation-for="Adjustment.Reason" class="text-sm text-danger"></span>
+                                            </div>
+
+                                            <div class="mt-4 flex items-center justify-end gap-2">
+                                                <button type="button" onclick="document.getElementById('adjustmentModal').close();"
+                                                        class="rounded-md border border-secondary/40 px-3 py-2 text-sm font-semibold text-secondary">Hủy</button>
+                                                <button type="submit"
+                                                        class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Xác
+                                                    nhận</button>
                                                 </div>
+                                            </form>
+                                        </dialog>
 
-                                                <div class="mt-3">
-                                                    <label asp-for="Adjustment.Reason" class="mb-1 block text-sm font-semibold">Lý do điều chỉnh</label>
-                                                    <textarea asp-for="Adjustment.Reason" rows="3"
-                                                              class="w-full rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none"></textarea>
-                                                    <span asp-validation-for="Adjustment.Reason" class="text-sm text-danger"></span>
-                                                </div>
+                                        @section Scripts {
+                                            <script>
+                                                function openAdjustmentModal(userId, userName, currentHours) {
+                                                    document.getElementById("adjustUserId").value = userId;
+                                                    document.getElementById("adjustUserName").textContent = userName;
+                                                    document.getElementById("adjustUserCurrentHours").textContent = currentHours;
+                                                    document.getElementById("adjustmentModal").showModal();
+                                                }
 
-                                                <div class="mt-4 flex items-center justify-end gap-2">
-                                                    <button type="button" onclick="document.getElementById('adjustmentModal').close();"
-                                                            class="rounded-md border border-secondary/40 px-3 py-2 text-sm font-semibold text-secondary">Hủy</button>
-                                                    <button type="submit"
-                                                            class="rounded-md border-2 border-primary bg-primary px-3 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">Xác
-                                                        nhận</button>
-                                                    </div>
-                                                </form>
-                                            </dialog>
+                                                // Live Search Logic
+                                                const keywordInput = document.getElementById('Keyword');
+                                                const isBannedSelect = document.getElementById('IsBanned');
+                                                const tableContainer = document.getElementById('tableContainer');
+                                                const paginationContainer = document.getElementById('paginationContainer');
+                                                const clearFiltersBtn = document.getElementById('clearFiltersBtn');
 
-                                            @section Scripts {
-                                                <script>
-                                                    function openAdjustmentModal(userId, userName, currentHours) {
-                                                        document.getElementById("adjustUserId").value = userId;
-                                                        document.getElementById("adjustUserName").textContent = userName;
-                                                        document.getElementById("adjustUserCurrentHours").textContent = currentHours;
-                                                        document.getElementById("adjustmentModal").showModal();
-                                                    }
-
-                                                    // Live Search Logic
-                                                    const keywordInput = document.getElementById('Keyword');
-                                                    const isBannedSelect = document.getElementById('IsBanned');
-                                                    const tableContainer = document.getElementById('tableContainer');
-                                                    const paginationContainer = document.getElementById('paginationContainer');
-                                                    const clearFiltersBtn = document.getElementById('clearFiltersBtn');
-
-                                                    function debounce(func, wait) {
-                                                        let timeout;
-                                                        return function (...args) {
-                                                            clearTimeout(timeout);
-                                                            timeout = setTimeout(() => func.apply(this, args), wait);
-                                                        };
-                                                    }
-
-                                                    const performSearch = async () => {
-                                                        const url = new URL(window.location.href);
-                                                        url.searchParams.set('Keyword', keywordInput.value);
-                                                        url.searchParams.set('IsBanned', isBannedSelect.value);
-                                                        url.searchParams.set('page', 1);
-                                                        url.searchParams.delete('CurrentPage');
-
-                                                        try {
-                                                            const response = await fetch(url);
-                                                            const html = await response.text();
-                                                            const doc = new DOMParser().parseFromString(html, 'text/html');
-
-                                                            const newTable = doc.getElementById('tableContainer');
-                                                            if (newTable) tableContainer.innerHTML = newTable.innerHTML;
-
-                                                            const newPagination = doc.getElementById('paginationContainer');
-                                                            if (newPagination) paginationContainer.innerHTML = newPagination.innerHTML;
-                                                            
-                                                            window.history.replaceState({}, '', url);
-                                                        } catch (error) {
-                                                            console.error("Lỗi khi tìm kiếm:", error);
-                                                        }
+                                                function debounce(func, wait) {
+                                                    let timeout;
+                                                    return function (...args) {
+                                                        clearTimeout(timeout);
+                                                        timeout = setTimeout(() => func.apply(this, args), wait);
                                                     };
+                                                }
 
-                                                    clearFiltersBtn.addEventListener('click', () => {
-                                                        keywordInput.value = '';
-                                                        isBannedSelect.value = '';
-                                                        performSearch();
-                                                    });
+                                                const performSearch = async () => {
+                                                    const url = new URL(window.location.href);
+                                                    url.searchParams.set('Keyword', keywordInput.value);
+                                                    url.searchParams.set('IsBanned', isBannedSelect.value);
+                                                    url.searchParams.set('page', 1);
+                                                    url.searchParams.delete('CurrentPage');
 
-                                                    keywordInput.addEventListener('input', debounce(performSearch, 300));
-                                                    isBannedSelect.addEventListener('change', performSearch);
-                                                </script>
-                                            }
+                                                    try {
+                                                        const response = await fetch(url);
+                                                        const html = await response.text();
+                                                        const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                                                        const newTable = doc.getElementById('tableContainer');
+                                                        if (newTable) tableContainer.innerHTML = newTable.innerHTML;
+
+                                                        const newPagination = doc.getElementById('paginationContainer');
+                                                        if (newPagination) paginationContainer.innerHTML = newPagination.innerHTML;
+
+                                                        window.history.replaceState({}, '', url);
+                                                    } catch (error) {
+                                                        console.error("Lỗi khi tìm kiếm:", error);
+                                                    }
+                                                };
+
+                                                clearFiltersBtn.addEventListener('click', () => {
+                                                    keywordInput.value = '';
+                                                    isBannedSelect.value = '';
+                                                    performSearch();
+                                                });
+
+                                                keywordInput.addEventListener('input', debounce(performSearch, 300));
+                                                isBannedSelect.addEventListener('change', performSearch);
+                                            </script>
+                                        }
 

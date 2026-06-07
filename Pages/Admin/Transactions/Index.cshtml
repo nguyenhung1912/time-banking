@@ -6,21 +6,33 @@
 }
 
 <section class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-    <form id="searchForm" method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
-        <input asp-for="UserKeyword" type="search" placeholder="Tìm tên, ID, Email..." class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
-        <select asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
-            <option value="">Tất cả loại GD</option>
-        </select>
-        <input asp-for="DateFrom" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
-        <input asp-for="DateTo" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
-        <button type="button" id="clearFiltersBtn" class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">Xóa bộ lọc</button>
+    <form id="searchForm" method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6 items-end">
+        <div class="flex flex-col gap-1">
+            <label asp-for="UserKeyword" class="text-xs font-bold text-secondary">Tìm kiếm</label>
+            <input asp-for="UserKeyword" type="search" placeholder="Tìm tên, ID, Email..." class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        </div>
+        <div class="flex flex-col gap-1">
+            <label asp-for="Type" class="text-xs font-bold text-secondary">Loại giao dịch</label>
+            <select asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
+                <option value="">Tất cả loại GD</option>
+            </select>
+        </div>
+        <div class="flex flex-col gap-1">
+            <label asp-for="DateFrom" class="text-xs font-bold text-secondary">Ngày bắt đầu</label>
+            <input asp-for="DateFrom" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        </div>
+        <div class="flex flex-col gap-1">
+            <label asp-for="DateTo" class="text-xs font-bold text-secondary">Ngày kết thúc</label>
+            <input asp-for="DateTo" type="date" class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        </div>
+        <button type="button" id="clearFiltersBtn" class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7] h-[42px]">Xóa bộ lọc</button>
         <a asp-page="/Admin/Transactions/Index"
            asp-page-handler="ExportCsv"
            asp-route-UserKeyword="@Model.UserKeyword"
            asp-route-Type="@Model.Type"
            asp-route-DateFrom="@Model.DateFrom"
            asp-route-DateTo="@Model.DateTo"
-           class="rounded-md border-2 border-secondary px-4 py-2 text-center text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">
+           class="rounded-md border-2 border-secondary px-4 py-2 text-center text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7] h-[42px] flex items-center justify-center">
             Xuất file CSV
         </a>
     </form>

@@ -188,6 +188,7 @@ public class LoginModel : PageModel
             var roleResult = await _signInManager.UserManager.AddToRoleAsync(newUser, "Member");
             if (roleResult.Succeeded)
             {
+                // lien ket tk gg voi tk moi tao
                 var addLoginResult = await _signInManager.UserManager.AddLoginAsync(newUser, info);
                 if (addLoginResult.Succeeded)
                 {

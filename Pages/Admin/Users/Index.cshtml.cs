@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -13,11 +13,16 @@ public class IndexModel : PageModel
 {
     private readonly IUserService _userService;
     private readonly ITransactionService _transactionService;
+    private readonly IValidator<BalanceAdjustmentInput> _validator;
 
-    public IndexModel(IUserService userService, ITransactionService transactionService)
+    public IndexModel(
+        IUserService userService,
+        ITransactionService transactionService,
+        IValidator<BalanceAdjustmentInput> validator)
     {
         _userService = userService;
         _transactionService = transactionService;
+        _validator = validator;
     }
 
     public UserSearchResult? Result { get; private set; }
@@ -53,10 +58,8 @@ public class IndexModel : PageModel
 
     public async Task<IActionResult> OnPostAdjustBalanceAsync(CancellationToken cancellationToken)
     {
-        if (Adjustment.HoursDelta == 0)
-        {
-            ModelState.AddModelError("Adjustment.HoursDelta", "Số giờ điều chỉnh không được bằng không.");
-        }
+        var validationResult = await _validator.ValidateAsync(Adjustment, cancellationToken);
+        validationResult.AddToModelState(ModelState, "Adjustment.");
 
         if (!ModelState.IsValid)
         {
@@ -97,14 +100,8 @@ public class IndexModel : PageModel
 
     public sealed class BalanceAdjustmentInput
     {
-        [Required]
         public string UserId { get; set; } = string.Empty;
-
-        [Range(-1000, 1000)]
         public decimal HoursDelta { get; set; }
-
-        [Required]
-        [MaxLength(250)]
         public string Reason { get; set; } = string.Empty;
     }
 }

@@ -1,9 +1,10 @@
-using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using time_banking.Data;
 using time_banking.Models;
+using time_banking.Helpers;
 
 namespace time_banking.Pages.Admin.Categories;
 
@@ -11,10 +12,12 @@ namespace time_banking.Pages.Admin.Categories;
 public class CreateModel : PageModel
 {
     private readonly AppDbContext _dbContext;
+    private readonly IValidator<InputModel> _validator;
 
-    public CreateModel(AppDbContext dbContext)
+    public CreateModel(AppDbContext dbContext, IValidator<InputModel> validator)
     {
         _dbContext = dbContext;
+        _validator = validator;
     }
 
     [BindProperty]
@@ -26,6 +29,9 @@ public class CreateModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
+        var validationResult = await _validator.ValidateAsync(Input, cancellationToken);
+        validationResult.AddToModelState(ModelState, "Input.");
+
         if (!ModelState.IsValid)
         {
             return Page();
@@ -43,8 +49,6 @@ public class CreateModel : PageModel
 
     public sealed class InputModel
     {
-        [Required]
-        [MaxLength(100)]
         public string Name { get; set; } = string.Empty;
     }
 }

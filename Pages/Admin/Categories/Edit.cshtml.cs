@@ -1,9 +1,10 @@
-using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
 using time_banking.Data;
+using time_banking.Helpers;
 
 namespace time_banking.Pages.Admin.Categories;
 
@@ -11,10 +12,12 @@ namespace time_banking.Pages.Admin.Categories;
 public class EditModel : PageModel
 {
     private readonly AppDbContext _dbContext;
+    private readonly IValidator<InputModel> _validator;
 
-    public EditModel(AppDbContext dbContext)
+    public EditModel(AppDbContext dbContext, IValidator<InputModel> validator)
     {
         _dbContext = dbContext;
+        _validator = validator;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -44,6 +47,9 @@ public class EditModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(CancellationToken cancellationToken)
     {
+        var validationResult = await _validator.ValidateAsync(Input, cancellationToken);
+        validationResult.AddToModelState(ModelState, "Input.");
+
         if (!ModelState.IsValid)
         {
             return Page();
@@ -65,8 +71,6 @@ public class EditModel : PageModel
 
     public sealed class InputModel
     {
-        [Required]
-        [MaxLength(100)]
         public string Name { get; set; } = string.Empty;
     }
 }

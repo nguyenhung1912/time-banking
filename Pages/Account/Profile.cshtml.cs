@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -17,17 +17,20 @@ public class ProfileModel : AuthenticatedPageModel
     private readonly IUserService _userService;
     private readonly IRatingService _ratingService;
     private readonly IAvatarStorageService _avatarStorageService;
+    private readonly IValidator<EditProfileInput> _validator;
 
     public ProfileModel(
         UserManager<AppUser> userManager,
         IUserService userService,
         IRatingService ratingService,
-        IAvatarStorageService avatarStorageService)
+        IAvatarStorageService avatarStorageService,
+        IValidator<EditProfileInput> validator)
         : base(userManager)
     {
         _userService = userService;
         _ratingService = ratingService;
         _avatarStorageService = avatarStorageService;
+        _validator = validator;
     }
 
     public UserProfileDto? Profile { get; private set; }
@@ -67,6 +70,9 @@ public class ProfileModel : AuthenticatedPageModel
         {
             return Forbid();
         }
+
+        var validationResult = await _validator.ValidateAsync(Input, cancellationToken);
+        validationResult.AddToModelState(ModelState, "Input.");
 
         if (!ModelState.IsValid)
         {
@@ -141,18 +147,9 @@ public class ProfileModel : AuthenticatedPageModel
 
     public sealed class EditProfileInput
     {
-        [Required(ErrorMessage = "Vui lòng nhập tên của bạn.")]
-        [MaxLength(100, ErrorMessage = "Tên không được vượt quá 100 ký tự.")]
         public string FirstName { get; set; } = string.Empty;
-
-        [MaxLength(100)]
         public string? LastName { get; set; }
-
-        [Phone(ErrorMessage = "Số điện thoại không hợp lệ.")]
-        [MaxLength(20, ErrorMessage = "Số điện thoại không được vượt quá 20 ký tự.")]
         public string? PhoneNumber { get; set; }
-
-        [MaxLength(500, ErrorMessage = "Địa chỉ không được vượt quá 500 ký tự.")]
         public string? Address { get; set; }
     }
 }

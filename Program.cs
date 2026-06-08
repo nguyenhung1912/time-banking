@@ -9,6 +9,8 @@ using time_banking.Pages.Account;
 using time_banking.Pages.Requests;
 using time_banking.Services;
 using time_banking.Validation;
+using time_banking.Validation.Admin;
+using time_banking.Validation.Account;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -68,6 +70,11 @@ builder.Services.AddScoped<IValidator<RegisterModel.InputModel>, RegisterInputVa
 builder.Services.AddScoped<IValidator<LoginModel.InputModel>, LoginInputValidator>();
 builder.Services.AddScoped<IValidator<CreateModel.InputModel>, CreateRequestInputValidator>();
 builder.Services.AddScoped<IValidator<RateModel.InputModel>, RateRequestInputValidator>();
+builder.Services.AddScoped<IValidator<time_banking.Pages.Admin.Users.CreateModel.InputModel>, CreateUserInputValidator>();
+builder.Services.AddScoped<IValidator<ProfileModel.EditProfileInput>, EditProfileInputValidator>();
+builder.Services.AddScoped<IValidator<time_banking.Pages.Admin.Categories.CreateModel.InputModel>, CreateCategoryInputValidator>();
+builder.Services.AddScoped<IValidator<time_banking.Pages.Admin.Categories.EditModel.InputModel>, EditCategoryInputValidator>();
+builder.Services.AddScoped<IValidator<time_banking.Pages.Admin.Users.IndexModel.BalanceAdjustmentInput>, BalanceAdjustmentInputValidator>();
 
 // đăng ký service
 builder.Services.AddScoped<ITransactionService, TransactionService>();

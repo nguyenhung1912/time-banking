@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -14,11 +14,16 @@ public class CreateModel : PageModel
 {
     private readonly UserManager<AppUser> _userManager;
     private readonly ITransactionService _transactionService;
+    private readonly IValidator<InputModel> _validator;
 
-    public CreateModel(UserManager<AppUser> userManager, ITransactionService transactionService)
+    public CreateModel(
+        UserManager<AppUser> userManager,
+        ITransactionService transactionService,
+        IValidator<InputModel> validator)
     {
         _userManager = userManager;
         _transactionService = transactionService;
+        _validator = validator;
     }
 
     [BindProperty]
@@ -30,6 +35,9 @@ public class CreateModel : PageModel
 
     public async Task<IActionResult> OnPostAsync()
     {
+        var validationResult = await _validator.ValidateAsync(Input);
+        validationResult.AddToModelState(ModelState, "Input.");
+
         if (!ModelState.IsValid)
         {
             return Page();
@@ -73,28 +81,10 @@ public class CreateModel : PageModel
 
     public class InputModel
     {
-        [Required(ErrorMessage = "Vui lòng nhập tên.")]
-        [Display(Name = "Tên")]
         public string? FirstName { get; set; }
-
-        [Required(ErrorMessage = "Vui lòng nhập họ.")]
-        [Display(Name = "Họ")]
         public string? LastName { get; set; }
-
-        [Required(ErrorMessage = "Vui lòng nhập email.")]
-        [EmailAddress(ErrorMessage = "Email không hợp lệ.")]
-        [Display(Name = "Địa chỉ Email")]
         public string? Email { get; set; }
-
-        [Required(ErrorMessage = "Vui lòng nhập mật khẩu.")]
-        [StringLength(100, ErrorMessage = "{0} phải dài từ {2} đến {1} ký tự.", MinimumLength = 8)]
-        [DataType(DataType.Password)]
-        [Display(Name = "Mật khẩu")]
         public string? Password { get; set; }
-
-        [DataType(DataType.Password)]
-        [Display(Name = "Xác nhận mật khẩu")]
-        [Compare("Password", ErrorMessage = "Mật khẩu xác nhận không khớp.")]
         public string? ConfirmPassword { get; set; }
     }
 }

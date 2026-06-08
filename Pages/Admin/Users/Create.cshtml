@@ -7,59 +7,56 @@
 <div class="mx-auto max-w-2xl">
     <div class="mb-6 flex items-center justify-between">
         <h2 class="font-display text-2xl font-bold text-secondary">Thêm người dùng mới</h2>
-        <a asp-page="/Admin/Users/Index" class="text-sm font-semibold text-primary hover:underline">Quay lại danh
-            sách</a>
-        </div>
+        <a asp-page="/Admin/Users/Index" class="text-sm font-semibold text-primary hover:underline">Quay lại danh sách</a>
+    </div>
 
-        <section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7]">
-            <form method="post" class="space-y-4" novalidate>
-                <div asp-validation-summary="ModelOnly" class="text-sm text-danger"></div>
+    <section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[6px_6px_0_0_#2C40A7]">
+        <form method="post" class="space-y-4" novalidate>
+            <div asp-validation-summary="ModelOnly" class="text-sm text-danger"></div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label asp-for="Input.FirstName" class="mb-1 block text-sm font-semibold text-text">Tên</label>
-                        <input asp-for="Input.FirstName"
-                               class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                        <span asp-validation-for="Input.FirstName" class="text-sm text-danger"></span>
-                    </div>
-
-                    <div>
-                        <label asp-for="Input.LastName" class="mb-1 block text-sm font-semibold text-text">Họ</label>
-                        <input asp-for="Input.LastName"
-                               class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                        <span asp-validation-for="Input.LastName" class="text-sm text-danger"></span>
-                    </div>
-                </div>
-
+            <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label asp-for="Input.Email" class="mb-1 block text-sm font-semibold text-text">Địa chỉ Email</label>
-                    <input asp-for="Input.Email"
+                    <label asp-for="Input.FirstName" class="mb-1 block text-sm font-semibold text-text">Tên</label>
+                    <input asp-for="Input.FirstName"
                            class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                    <span asp-validation-for="Input.Email" class="text-sm text-danger"></span>
+                    <span asp-validation-for="Input.FirstName" class="text-sm text-danger"></span>
                 </div>
 
                 <div>
-                    <label asp-for="Input.Password" class="mb-1 block text-sm font-semibold text-text">Mật khẩu</label>
-                    <input asp-for="Input.Password" type="password"
+                    <label asp-for="Input.LastName" class="mb-1 block text-sm font-semibold text-text">Họ</label>
+                    <input asp-for="Input.LastName"
                            class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                    <span asp-validation-for="Input.Password" class="text-sm text-danger"></span>
+                    <span asp-validation-for="Input.LastName" class="text-sm text-danger"></span>
                 </div>
+            </div>
 
-                <div>
-                    <label asp-for="Input.ConfirmPassword" class="mb-1 block text-sm font-semibold text-text">Xác nhận mật
-                        khẩu</label>
-                        <input asp-for="Input.ConfirmPassword" type="password"
-                               class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                        <span asp-validation-for="Input.ConfirmPassword" class="text-sm text-danger"></span>
-                    </div>
+            <div>
+                <label asp-for="Input.Email" class="mb-1 block text-sm font-semibold text-text">Địa chỉ Email</label>
+                <input asp-for="Input.Email"
+                       class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
+                <span asp-validation-for="Input.Email" class="text-sm text-danger"></span>
+            </div>
 
-                    <div class="pt-4">
-                        <button type="submit"
-                                class="w-full rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">
-                            Tạo tài khoản
-                        </button>
-                    </div>
-                </form>
-            </section>
-        </div>
+            <div>
+                <label asp-for="Input.Password" class="mb-1 block text-sm font-semibold text-text">Mật khẩu</label>
+                <input asp-for="Input.Password" type="password"
+                       class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
+                <span asp-validation-for="Input.Password" class="text-sm text-danger"></span>
+            </div>
 
+            <div>
+                <label asp-for="Input.ConfirmPassword" class="mb-1 block text-sm font-semibold text-text">Xác nhận mật khẩu</label>
+                <input asp-for="Input.ConfirmPassword" type="password"
+                       class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-sm text-danger"></span>
+            </div>
+
+            <div class="pt-4">
+                <button type="submit"
+                        class="w-full rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7]">
+                    Tạo tài khoản
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

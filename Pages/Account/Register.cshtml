@@ -7,63 +7,58 @@
 <div class="mx-auto max-w-lg">
     <section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
         <h1 class="font-display text-3xl font-bold text-secondary text-center">Đăng ký tài khoản</h1>
-        <p class="mt-2 text-sm text-text/75 text-center">Tham gia cộng đồng ngân hàng thời gian và bắt đầu trao đổi kỹ
-            năng.</p>
+        <p class="mt-2 text-sm text-text/75 text-center">Tham gia cộng đồng ngân hàng thời gian và bắt đầu trao đổi kỹ năng.</p>
 
-            <form method="post" class="mt-6 space-y-4" novalidate>
-                <input type="hidden" asp-for="ReturnUrl" />
+        <form method="post" class="mt-6 space-y-4" novalidate>
+            <input type="hidden" asp-for="ReturnUrl" />
 
-                <div asp-validation-summary="ModelOnly" class="text-sm text-danger"></div>
+            <div asp-validation-summary="ModelOnly" class="text-sm text-danger"></div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
-                    <div>
-                        <label asp-for="Input.FirstName" class="mb-1 block text-sm font-semibold text-text">Tên</label>
-                        <input asp-for="Input.FirstName"
-                               class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                        <span asp-validation-for="Input.FirstName" class="text-sm text-danger"></span>
-                    </div>
-
-                    <div>
-                        <label asp-for="Input.LastName" class="mb-1 block text-sm font-semibold text-text">Họ</label>
-                        <input asp-for="Input.LastName"
-                               class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                        <span asp-validation-for="Input.LastName" class="text-sm text-danger"></span>
-                    </div>
-                </div>
-
+            <div class="grid gap-4 sm:grid-cols-2">
                 <div>
-                    <label asp-for="Input.Email" class="mb-1 block text-sm font-semibold text-text">Địa chỉ Email</label>
-                    <input asp-for="Input.Email"
+                    <label asp-for="Input.FirstName" class="mb-1 block text-sm font-semibold text-text">Tên</label>
+                    <input asp-for="Input.FirstName"
                            class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                    <span asp-validation-for="Input.Email" class="text-sm text-danger"></span>
+                    <span asp-validation-for="Input.FirstName" class="text-sm text-danger"></span>
                 </div>
 
                 <div>
-                    <label asp-for="Input.Password" class="mb-1 block text-sm font-semibold text-text">Mật khẩu</label>
-                    <input asp-for="Input.Password" type="password"
+                    <label asp-for="Input.LastName" class="mb-1 block text-sm font-semibold text-text">Họ</label>
+                    <input asp-for="Input.LastName"
                            class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                    <span asp-validation-for="Input.Password" class="text-sm text-danger"></span>
+                    <span asp-validation-for="Input.LastName" class="text-sm text-danger"></span>
                 </div>
+            </div>
 
-                <div>
-                    <label asp-for="Input.ConfirmPassword" class="mb-1 block text-sm font-semibold text-text">Xác nhận mật
-                        khẩu</label>
-                        <input asp-for="Input.ConfirmPassword" type="password"
-                               class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
-                        <span asp-validation-for="Input.ConfirmPassword" class="text-sm text-danger"></span>
-                    </div>
+            <div>
+                <label asp-for="Input.Email" class="mb-1 block text-sm font-semibold text-text">Địa chỉ Email</label>
+                <input asp-for="Input.Email"
+                       class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
+                <span asp-validation-for="Input.Email" class="text-sm text-danger"></span>
+            </div>
 
-                    <button type="submit"
-                            class="w-full rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
-                        Đăng ký
-                    </button>
-                </form>
+            <div>
+                <label asp-for="Input.Password" class="mb-1 block text-sm font-semibold text-text">Mật khẩu</label>
+                <input asp-for="Input.Password" type="password"
+                       class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
+                <span asp-validation-for="Input.Password" class="text-sm text-danger"></span>
+            </div>
 
-                <p class="mt-6 text-center text-sm text-text/75">
-                    Đã có tài khoản? <a asp-page="/Account/Login" class="font-semibold text-primary hover:underline">Đăng nhập
-                    tại đây</a>
-                </p>
-            </section>
-        </div>
+            <div>
+                <label asp-for="Input.ConfirmPassword" class="mb-1 block text-sm font-semibold text-text">Xác nhận mật khẩu</label>
+                <input asp-for="Input.ConfirmPassword" type="password"
+                       class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-secondary focus:outline-none" />
+                <span asp-validation-for="Input.ConfirmPassword" class="text-sm text-danger"></span>
+            </div>
 
+            <button type="submit"
+                    class="w-full rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
+                Đăng ký
+            </button>
+        </form>
 
+        <p class="mt-6 text-center text-sm text-text/75">
+            Đã có tài khoản? <a asp-page="/Account/Login" class="font-semibold text-primary hover:underline">Đăng nhập tại đây</a>
+        </p>
+    </section>
+</div>

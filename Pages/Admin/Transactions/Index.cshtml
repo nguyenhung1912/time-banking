@@ -1,0 +1,163 @@
+@page
+@model time_banking.Pages.Admin.Transactions.IndexModel
+@using time_banking.Models.Enums
+@{
+    ViewData["Title"] = "Lịch sử biến động số dư";
+}
+
+<section class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
+    <form id="searchForm" method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-5 items-end">
+        <div class="flex flex-col gap-1">
+            <label asp-for="UserKeyword" class="text-xs font-bold text-secondary">Tìm kiếm</label>
+            <input asp-for="UserKeyword" type="search" placeholder="Tìm tên, ID, Email..."
+                   class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        </div>
+        <div class="flex flex-col gap-1">
+            <label asp-for="Type" class="text-xs font-bold text-secondary">Loại giao dịch</label>
+            <select asp-for="Type" asp-items="Html.GetEnumSelectList<TransactionType>()"
+                    class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none">
+                <option value="">Tất cả loại GD</option>
+            </select>
+        </div>
+        <div class="flex flex-col gap-1">
+            <label asp-for="DateFrom" class="text-xs font-bold text-secondary">Ngày bắt đầu</label>
+            <input asp-for="DateFrom" type="date"
+                   class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        </div>
+        <div class="flex flex-col gap-1">
+            <label asp-for="DateTo" class="text-xs font-bold text-secondary">Ngày kết thúc</label>
+            <input asp-for="DateTo" type="date"
+                   class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
+        </div>
+        <button type="button" id="clearFiltersBtn"
+                class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7] h-[42px]">
+            Xóa bộ lọc
+        </button>
+    </form>
+</section>
+
+<section id="tableContainer" class="mt-5 overflow-hidden rounded-xl border-2 border-secondary bg-white shadow-[6px_6px_0_0_#2C40A7]">
+    <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+            <thead class="bg-secondary/10">
+                <tr>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Ngày Giao dịch</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Người dùng</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Loại Giao dịch</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Số giờ</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Số dư cũ</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Số dư mới</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Yêu cầu</th>
+                    <th class="px-4 py-3 text-left font-semibold text-secondary">Mô tả chi tiết</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Transactions.Count == 0)
+                {
+                    <tr>
+                        <td colspan="8" class="px-4 py-8 text-center text-text/70">Không tìm thấy giao dịch nào.</td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var row in Model.Transactions)
+                    {
+                        <tr class="border-t border-secondary/10">
+                            <td class="px-4 py-3 font-mono text-xs">@row.CreatedAt.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td class="px-4 py-3 text-xs">
+                                <div>@row.User.FirstName @row.User.LastName</div>
+                                <div class="font-mono text-text/70">@row.User.Email</div>
+                                <div class="font-mono text-text/70">@row.UserId</div>
+                            </td>
+                            <td class="px-4 py-3">@row.Type</td>
+                            <td class="px-4 py-3">@row.Hours.ToString("0.##")</td>
+                            <td class="px-4 py-3">@row.BalanceBefore.ToString("0.##")</td>
+                            <td class="px-4 py-3">@row.BalanceAfter.ToString("0.##")</td>
+                            <td class="px-4 py-3">
+                                @if (row.RequestId.HasValue)
+                                {
+                                    <a asp-page="/Requests/Detail" asp-route-id="@row.RequestId.Value"
+                                       class="rounded-md border-2 border-secondary bg-surface px-1.5 py-0.5 text-xs font-bold text-secondary shadow-[2px_2px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#2C40A7]">#@row.RequestId</a>
+                                }
+                                else
+                                {
+                                    <span class="text-text/60">-</span>
+                                }
+                            </td>
+                            <td class="px-4 py-3 text-text/80">@row.Description</td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section id="paginationContainer" class="mt-4 flex flex-col sm:flex-row items-center justify-between text-sm gap-4">
+    <p class="text-text/70">Trang @Model.CurrentPage / @Model.TotalPages (Tổng @Model.TotalCount lịch sử)</p>
+    <partial name="_Pagination" />
+</section>
+
+@section Scripts {
+    <script>
+        const keywordInput = document.getElementById('UserKeyword');
+        const typeSelect = document.getElementById('Type');
+        const dateFromInput = document.getElementById('DateFrom');
+        const dateToInput = document.getElementById('DateTo');
+        const tableContainer = document.getElementById('tableContainer');
+        const paginationContainer = document.getElementById('paginationContainer');
+        const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+
+        function debounce(func, wait) {
+            let timeout;
+            return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+
+        const performSearch = async () => {
+            const url = new URL(window.location.href);
+            url.searchParams.set('UserKeyword', keywordInput.value);
+            url.searchParams.set('Type', typeSelect.value);
+
+            if (dateFromInput.value) url.searchParams.set('DateFrom', dateFromInput.value);
+            else url.searchParams.delete('DateFrom');
+
+            if (dateToInput.value) url.searchParams.set('DateTo', dateToInput.value);
+            else url.searchParams.delete('DateTo');
+
+            url.searchParams.set('page', 1);
+            url.searchParams.delete('CurrentPage');
+
+            try {
+                const response = await fetch(url);
+                const html = await response.text();
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+
+                const newTable = doc.getElementById('tableContainer');
+                if (newTable) tableContainer.innerHTML = newTable.innerHTML;
+
+                const newPagination = doc.getElementById('paginationContainer');
+                if (newPagination) paginationContainer.innerHTML = newPagination.innerHTML;
+
+                window.history.replaceState({}, '', url);
+            } catch (error) {
+                console.error("Lỗi khi tìm kiếm:", error);
+            }
+        };
+
+        clearFiltersBtn.addEventListener('click', () => {
+            keywordInput.value = '';
+            typeSelect.value = '';
+            dateFromInput.value = '';
+            dateToInput.value = '';
+            performSearch();
+        });
+
+        keywordInput.addEventListener('input', debounce(performSearch, 300));
+        typeSelect.addEventListener('change', performSearch);
+        dateFromInput.addEventListener('change', performSearch);
+        dateToInput.addEventListener('change', performSearch);
+    </script>
+}

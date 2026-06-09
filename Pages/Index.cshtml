@@ -1,10 +1,72 @@
-﻿@page
+@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "Bảng điều khiển";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+@if (Model.Profile is not null && Model.Stats is not null)
+{
+    <section class="mx-auto max-w-6xl space-y-6">
+        <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7] sm:p-7">
+            <h1 class="font-display text-3xl font-bold text-secondary">
+                Chào mừng trở lại, @Model.Profile.User.FirstName!
+            </h1>
+            <p class="mt-2 text-sm text-text/75">
+                Theo dõi hoạt động và bắt đầu yêu cầu hoặc nhận việc ngay hôm nay.
+            </p>
+            <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div class="rounded-xl border-2 border-secondary bg-slate-50 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <p class="text-xs font-bold uppercase tracking-wide text-secondary">Số giờ của bạn</p>
+                    <p class="mt-1 font-display text-3xl font-black text-secondary">@Model.Profile.User.AvailableHours.ToString("0.##")</p>
+                </div>
+                <div class="rounded-xl border-2 border-secondary bg-slate-50 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <p class="text-xs font-bold uppercase tracking-wide text-secondary">Điểm đánh giá</p>
+                    <p class="mt-1 font-display text-3xl font-black text-secondary">@Model.Profile.AverageRating.ToString("0.0")</p>
+                </div>
+                <div class="rounded-xl border-2 border-secondary bg-slate-50 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <p class="text-xs font-bold uppercase tracking-wide text-secondary">Yêu cầu đang mở</p>
+                    <p class="mt-1 font-display text-3xl font-black text-secondary">@Model.Stats.OpenRequestsCreated</p>
+                </div>
+                <div class="rounded-xl border-2 border-secondary bg-slate-50 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <p class="text-xs font-bold uppercase tracking-wide text-secondary">Yêu cầu đã hỗ trợ</p>
+                    <p class="mt-1 font-display text-3xl font-black text-secondary">@Model.TasksHelpedTotal</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+            <div class="lg:col-span-2 rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                <h2 class="font-display text-xl font-bold text-secondary">Thống kê hoạt động</h2>
+                <dl class="mt-4 grid gap-4 sm:grid-cols-2">
+                    <div class="rounded-xl border-2 border-secondary bg-slate-50 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                        <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Yêu cầu đang mở</dt>
+                        <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.Stats.OpenRequestsCreated</dd>
+                    </div>
+                    <div class="rounded-xl border-2 border-secondary bg-slate-50 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                        <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Yêu cầu đang làm</dt>
+                        <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.Stats.InProgressRequestsCreated</dd>
+                    </div>
+                    <div class="rounded-xl border-2 border-secondary bg-slate-50 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                        <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Yêu cầu đã hoàn tất</dt>
+                        <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.Stats.CompletedRequestsCreated</dd>
+                    </div>
+                    <div class="rounded-xl border-2 border-secondary bg-slate-50 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                        <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Yêu cầu đã hỗ trợ</dt>
+                        <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.TasksHelpedTotal</dd>
+                    </div>
+                </dl>
+            </div>
+
+            <aside class="space-y-3 rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                <a asp-page="/Requests/Create"
+                   class="block rounded-md border-2 border-primary bg-primary px-4 py-3 text-center text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
+                    Tạo yêu cầu giúp đỡ
+                </a>
+                <a asp-page="/Requests/Index"
+                   class="block rounded-md border-2 border-secondary bg-white px-4 py-3 text-center text-sm font-semibold text-secondary shadow-[4px_4px_0_0_#2C40A7]">
+                    Tìm việc để hỗ trợ
+                </a>
+            </aside>
+        </div>
+    </section>
+}

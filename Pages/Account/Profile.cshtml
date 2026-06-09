@@ -1,0 +1,164 @@
+@page "{userId?}"
+@model time_banking.Pages.Account.ProfileModel
+@{
+    ViewData["Title"] = "Trang cá nhân";
+}
+
+@if (Model.Profile is null)
+{
+    <div class="rounded-md border-2 border-danger bg-danger/10 p-4 text-danger">
+        Không thể tải hồ sơ người dùng.
+    </div>
+}
+else
+{
+    var user = Model.Profile.User;
+    var fullName = string.Join(" ", new[] { user.FirstName, user.LastName }.Where(x => !string.IsNullOrWhiteSpace(x)));
+    var initials = string.Concat(user.FirstName.FirstOrDefault(), user.LastName.FirstOrDefault()).ToUpperInvariant();
+    var joined = user.CreatedAt.ToLocalTime().ToString("MM/yyyy");
+    var phone = string.IsNullOrWhiteSpace(user.PhoneNumber) ? "Chưa cập nhật" : user.PhoneNumber;
+
+    <section class="space-y-6">
+        <div class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+            <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+                <div class="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-secondary bg-surface">
+                    @if (!string.IsNullOrWhiteSpace(user.AvatarUrl))
+                    {
+                        <img src="@user.AvatarUrl" alt="@fullName avatar" class="h-full w-full object-cover" />
+                    }
+                    else
+                    {
+                        <div class="flex h-full w-full items-center justify-center bg-primary/10 font-display text-2xl font-black text-secondary">
+                            @initials
+                        </div>
+                    }
+                </div>
+
+                <div class="min-w-0 flex-1">
+                    <h1 class="truncate font-display text-3xl font-black text-secondary">@fullName</h1>
+                    <p class="mt-1 text-sm text-text/75">@user.Email</p>
+                    <p class="text-sm text-text/70">Tham gia từ @joined</p>
+                </div>
+            </div>
+
+            <dl class="mt-5 grid gap-4 sm:grid-cols-3">
+                <div class="rounded-xl border-2 border-secondary bg-purple-200 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Điểm uy tín</dt>
+                    <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.Profile.AverageRating.ToString("0.0")</dd>
+                </div>
+                <div class="rounded-xl border-2 border-secondary bg-green-200 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Lượt nhờ hỗ trợ thành công</dt>
+                    <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.TasksCompleted</dd>
+                </div>
+                <div class="rounded-xl border-2 border-secondary bg-blue-200 p-4 shadow-[4px_4px_0_0_#2C40A7]">
+                    <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Nhiệm vụ đã hỗ trợ</dt>
+                    <dd class="mt-1 font-display text-3xl font-black text-secondary">@Model.TasksHelped</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="grid gap-6 lg:grid-cols-3">
+            <div class="space-y-6 lg:col-span-2">
+                @if (Model.IsSelfProfile)
+                {
+                    <section class="rounded-2xl border-2 border-primary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                        <h2 class="font-display text-xl font-bold text-secondary">Chỉnh sửa hồ sơ</h2>
+
+                        <form method="post" enctype="multipart/form-data" class="mt-4 grid gap-4" novalidate>
+                            <div asp-validation-summary="ModelOnly" class="text-sm text-danger"></div>
+
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label asp-for="Input.FirstName" class="mb-1 block text-sm font-semibold text-text">Tên</label>
+                                    <input asp-for="Input.FirstName"
+                                           class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+                                    <span asp-validation-for="Input.FirstName" class="text-sm text-danger"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="Input.LastName" class="mb-1 block text-sm font-semibold text-text">Họ</label>
+                                    <input asp-for="Input.LastName"
+                                           class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+                                    <span asp-validation-for="Input.LastName" class="text-sm text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label asp-for="Input.PhoneNumber" class="mb-1 block text-sm font-semibold text-text">Số điện thoại</label>
+                                    <input asp-for="Input.PhoneNumber"
+                                           class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+                                    <span asp-validation-for="Input.PhoneNumber" class="text-sm text-danger"></span>
+                                </div>
+                                <div>
+                                    <label asp-for="Input.Address" class="mb-1 block text-sm font-semibold text-text">Địa chỉ</label>
+                                    <input asp-for="Input.Address"
+                                           class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm focus:border-primary focus:outline-none" />
+                                    <span asp-validation-for="Input.Address" class="text-sm text-danger"></span>
+                                </div>
+                            </div>
+
+                            <div class="grid gap-4 sm:grid-cols-2">
+                                <div>
+                                    <label asp-for="AvatarFile" class="mb-1 block text-sm font-semibold text-text">Ảnh đại diện</label>
+                                    <input asp-for="AvatarFile" accept="image/png,image/jpeg,image/webp"
+                                           class="w-full rounded-md border-2 border-secondary/25 px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:font-semibold file:text-white focus:border-primary focus:outline-none" />
+                                    <p class="mt-1 text-xs text-text/60">JPG/PNG/WEBP, tối đa 5MB.</p>
+                                </div>
+                            </div>
+
+                            <button type="submit"
+                                    class="inline-flex w-fit rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-semibold text-white shadow-[4px_4px_0_0_#2C40A7]">
+                                Lưu thay đổi
+                            </button>
+                        </form>
+                    </section>
+                }
+
+                <section class="rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                    <h2 class="font-display text-xl font-bold text-secondary">Đánh giá gần đây</h2>
+                    @if (Model.RecentRatings.Count == 0)
+                    {
+                        <p class="mt-4 text-sm text-text/70">Chưa có đánh giá nào.</p>
+                    }
+                    else
+                    {
+                        <div class="mt-4 space-y-3">
+                            @foreach (var rating in Model.RecentRatings)
+                            {
+                                <article class="rounded-md border border-secondary/20 bg-surface p-4">
+                                    <div class="flex items-center justify-between gap-3">
+                                        <p class="font-semibold text-text">Từ @rating.Reviewer.FirstName @rating.Reviewer.LastName</p>
+                                        <p class="font-mono text-sm text-secondary">@rating.Score/5</p>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(rating.Comment))
+                                    {
+                                        <p class="mt-2 text-sm text-text/85">@rating.Comment</p>
+                                    }
+                                    <p class="mt-2 text-xs text-text/60">@rating.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy")</p>
+                                </article>
+                            }
+                        </div>
+                    }
+                </section>
+            </div>
+
+            <aside class="h-fit rounded-2xl border-2 border-secondary bg-white p-6 shadow-[8px_8px_0_0_#2C40A7]">
+                <h3 class="font-display text-lg font-bold text-secondary">Thông tin liên hệ</h3>
+                <dl class="mt-4 space-y-4 text-sm">
+                    <div class="rounded-xl border-2 border-secondary bg-yellow-200 p-4 shadow-[3px_3px_0_0_#2C40A7]">
+                        <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Email</dt>
+                        <dd class="mt-1 break-all font-semibold text-secondary text-base">@user.Email</dd>
+                    </div>
+                    <div class="rounded-xl border-2 border-secondary bg-blue-200 p-4 shadow-[3px_3px_0_0_#2C40A7]">
+                        <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Số điện thoại</dt>
+                        <dd class="mt-1 font-semibold text-secondary text-base">@phone</dd>
+                    </div>
+                    <div class="rounded-xl border-2 border-secondary bg-pink-200 p-4 shadow-[3px_3px_0_0_#2C40A7]">
+                        <dt class="text-xs font-bold uppercase tracking-wide text-secondary">Địa chỉ</dt>
+                        <dd class="mt-1 font-semibold text-secondary text-base">@(string.IsNullOrWhiteSpace(user.Address) ? "Chưa cập nhật" : user.Address)</dd>
+                    </div>
+                </dl>
+            </aside>
+        </div>
+    </section>
+}

@@ -547,3 +547,5 @@ wwwroot/css/output.css
 !.env.example
 
 appsettings.Development.json
+appsettings.json
+appsettings.*.json

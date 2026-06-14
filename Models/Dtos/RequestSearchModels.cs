@@ -11,8 +11,8 @@ public sealed class RequestSearchFilter
     public string? HelperId { get; init; }
     public string? UserKeyword { get; init; }
     public DateOnly? DateFrom { get; init; }
+
     public DateOnly? DateTo { get; init; }
-    public bool? IsRemoved { get; init; }
     public string? SortBy { get; init; } = "newest";
     public int Page { get; init; } = 1;
     public int PageSize { get; init; } = 10;

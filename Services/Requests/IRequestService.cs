@@ -12,7 +12,7 @@ public interface IRequestService
     Task CancelRequest(int requestId, string userId, CancellationToken cancellationToken = default);
     // cancel task
     Task WithdrawRequest(int requestId, string helperId, CancellationToken cancellationToken = default);
-    Task RemoveRequestAsync(int requestId, string reason, CancellationToken cancellationToken = default);
+    Task RemoveRequestAsync(int requestId, CancellationToken cancellationToken = default);
     Task<ServiceRequest> GetRequestDetails(int requestId, CancellationToken cancellationToken = default);
     Task<RequestSearchResult> GetFilteredRequests(RequestSearchFilter filter, CancellationToken cancellationToken = default);
 }

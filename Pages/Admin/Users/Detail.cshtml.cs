@@ -56,7 +56,7 @@ public class DetailModel : PageModel
         var queryParams = new List<string>();
         if (!string.IsNullOrWhiteSpace(UserId)) queryParams.Add($"userId={Uri.EscapeDataString(UserId)}");
 
-        var computedTotalPages = TotalTransactions == 0 ? 1 : (int)Math.Ceiling((double)TotalTransactions / pageSize);
+        var computedTotalPages = time_banking.Helpers.PaginationHelper.ComputeTotalPages(TotalTransactions, pageSize);
         ViewData["BaseUrl"] = "/Admin/Users/Detail" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
         ViewData["CurrentPage"] = CurrentPage;
         ViewData["TotalPages"] = computedTotalPages;

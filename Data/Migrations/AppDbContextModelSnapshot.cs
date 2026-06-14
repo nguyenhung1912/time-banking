@@ -168,6 +168,7 @@ namespace time_banking.Data.Migrations
                         .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal>("AvailableHours")
+                        .IsConcurrencyToken()
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -195,6 +196,7 @@ namespace time_banking.Data.Migrations
                         .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("FrozenHours")
+                        .IsConcurrencyToken()
                         .HasPrecision(18, 2)
                         .HasColumnType("decimal(18,2)");
 
@@ -355,16 +357,6 @@ namespace time_banking.Data.Migrations
 
                     b.Property<string>("HelperId")
                         .HasColumnType("nvarchar(450)");
-
-                    b.Property<bool>("IsRemoved")
-                        .HasColumnType("bit");
-
-                    b.Property<DateTime?>("RemovedAt")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("RemovedReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("nvarchar(500)");
 
                     b.Property<decimal>("RequiredHours")
                         .HasPrecision(18, 2)

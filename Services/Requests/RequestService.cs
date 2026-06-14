@@ -210,7 +210,7 @@ public class RequestService : IRequestService
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task RemoveRequestAsync(int requestId, string reason, CancellationToken cancellationToken = default)
+    public async Task RemoveRequestAsync(int requestId, CancellationToken cancellationToken = default)
     {
         var request = await _dbContext.ServiceRequests
             .AsTracking()
@@ -247,7 +247,7 @@ public class RequestService : IRequestService
             .Include(x => x.Category)
             .Include(x => x.Transactions)
             .Include(x => x.Ratings)
-            .SingleOrDefaultAsync(x => x.Id == requestId && !x.IsRemoved, cancellationToken)
+            .SingleOrDefaultAsync(x => x.Id == requestId, cancellationToken)
             ?? throw new InvalidOperationException("Request not found.");
     }
 
@@ -263,15 +263,6 @@ public class RequestService : IRequestService
             .Include(x => x.Helper)
             .Include(x => x.Category)
             .AsQueryable();
-
-        if (filter.IsRemoved.HasValue)
-        {
-            query = query.Where(x => x.IsRemoved == filter.IsRemoved.Value);
-        }
-        else
-        {
-            query = query.Where(x => !x.IsRemoved);
-        }
 
         if (!string.IsNullOrWhiteSpace(filter.Keyword))
         {

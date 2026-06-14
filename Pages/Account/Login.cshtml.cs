@@ -108,7 +108,7 @@ public class LoginModel : PageModel
             ModelState.AddModelError(string.Empty, "Không lấy được thông tin đăng nhập Google.");
             return Page();
         }
-
+        // user has logged in
         var signInResult = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
         if (signInResult.Succeeded)
         {
@@ -138,7 +138,7 @@ public class LoginModel : PageModel
             ModelState.AddModelError(string.Empty, "Không lấy được Email từ tài khoản Google của bạn.");
             return Page();
         }
-
+        // user already has an acc
         var userByEmail = await _signInManager.UserManager.FindByEmailAsync(email);
         if (userByEmail != null)
         {

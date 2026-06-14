@@ -44,12 +44,7 @@ public class ServiceRequest
 
     public DateTime? CompletionReportedAt { get; set; }
 
-    public bool IsRemoved { get; set; }
 
-    public DateTime? RemovedAt { get; set; }
-
-    [MaxLength(500)]
-    public string? RemovedReason { get; set; }
 
     [Timestamp]
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();

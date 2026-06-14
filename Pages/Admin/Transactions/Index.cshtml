@@ -6,7 +6,7 @@
 }
 
 <section class="rounded-xl border-2 border-secondary bg-white p-5 shadow-[6px_6px_0_0_#2C40A7]">
-    <form id="searchForm" method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-5 items-end">
+    <form id="searchForm" method="get" class="grid gap-3 md:grid-cols-2 xl:grid-cols-6 items-end">
         <div class="flex flex-col gap-1">
             <label asp-for="UserKeyword" class="text-xs font-bold text-secondary">Tìm kiếm</label>
             <input asp-for="UserKeyword" type="search" placeholder="Tìm tên, ID, Email..."
@@ -29,6 +29,10 @@
             <input asp-for="DateTo" type="date"
                    class="rounded-md border-2 border-secondary/30 px-3 py-2 focus:border-primary focus:outline-none" />
         </div>
+        <button type="submit" id="filterBtn"
+                class="rounded-md border-2 border-primary bg-primary px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7] h-[42px]">
+            Lọc dữ liệu
+        </button>
         <button type="button" id="clearFiltersBtn"
                 class="rounded-md border-2 border-danger bg-danger px-4 py-2 text-sm font-bold text-white shadow-[4px_4px_0_0_#2C40A7] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0_0_#2C40A7] h-[42px]">
             Xóa bộ lọc
@@ -107,6 +111,7 @@
         const tableContainer = document.getElementById('tableContainer');
         const paginationContainer = document.getElementById('paginationContainer');
         const clearFiltersBtn = document.getElementById('clearFiltersBtn');
+        const searchForm = document.getElementById('searchForm');
 
         function debounce(func, wait) {
             let timeout;
@@ -146,6 +151,11 @@
                 console.error("Lỗi khi tìm kiếm:", error);
             }
         };
+
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            performSearch();
+        });
 
         clearFiltersBtn.addEventListener('click', () => {
             keywordInput.value = '';

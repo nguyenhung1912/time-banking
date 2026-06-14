@@ -10,6 +10,7 @@ public interface IRequestService
     Task ReportCompletion(int requestId, string helperId, CancellationToken cancellationToken = default);
     Task ConfirmCompletion(int requestId, string creatorId, CancellationToken cancellationToken = default);
     Task CancelRequest(int requestId, string userId, CancellationToken cancellationToken = default);
+    // cancel task
     Task WithdrawRequest(int requestId, string helperId, CancellationToken cancellationToken = default);
     Task RemoveRequestAsync(int requestId, string reason, CancellationToken cancellationToken = default);
     Task<ServiceRequest> GetRequestDetails(int requestId, CancellationToken cancellationToken = default);

@@ -29,12 +29,6 @@ public sealed class AdminDashboardService : IAdminDashboardService
         var totalEscrowedHours = await _dbContext.Users.AsNoTracking()
             .SumAsync(x => x.FrozenHours, cancellationToken);
 
-        var sevenDaysAgo = DateTime.UtcNow.AddDays(-7);
-        var previousUsers = await _dbContext.Users.AsNoTracking()
-            .CountAsync(x => x.CreatedAt < sevenDaysAgo, cancellationToken);
-        var previousRequests = await _dbContext.ServiceRequests.AsNoTracking()
-            .CountAsync(x => x.CreatedAt < sevenDaysAgo, cancellationToken);
-
         var openCountsByCategory = await _dbContext.ServiceRequests
             .AsNoTracking()
             .Where(x => x.Status == RequestStatus.Open)
@@ -102,8 +96,6 @@ public sealed class AdminDashboardService : IAdminDashboardService
             CompletedRequests = completedRequests,
             CanceledRequests = canceledRequests,
             TotalEscrowedHours = totalEscrowedHours,
-            PreviousUsers = previousUsers,
-            PreviousRequests = previousRequests,
             CategoryMetrics = categoryMetrics,
             ChartLabels = labels,
             RequestChartData = requestData,

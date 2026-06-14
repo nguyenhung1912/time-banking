@@ -33,8 +33,7 @@ public class IndexModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? UserKeyword { get; set; }
 
-    [BindProperty(SupportsGet = true)]
-    public bool? IsRemoved { get; set; }
+
 
     [BindProperty(SupportsGet = true)]
     public int CurrentPage { get; set; } = 1;
@@ -53,7 +52,7 @@ public class IndexModel : PageModel
     {
         try
         {
-            await _requestService.RemoveRequestAsync(id, "Bị xóa khỏi DB bởi Admin", cancellationToken);
+            await _requestService.RemoveRequestAsync(id, cancellationToken);
             this.Success("Gỡ bài đăng thành công.");
         }
         catch (Exception ex)
@@ -61,7 +60,7 @@ public class IndexModel : PageModel
             this.Error(ex.Message);
         }
 
-        return RedirectToPage("/Admin/Requests/Index", new { Status, DateFrom, DateTo, UserKeyword, IsRemoved, page = CurrentPage });
+        return RedirectToPage("/Admin/Requests/Index", new { Status, DateFrom, DateTo, UserKeyword, page = CurrentPage });
     }
 
     private async Task LoadAsync(CancellationToken cancellationToken)
@@ -72,7 +71,6 @@ public class IndexModel : PageModel
             DateFrom = DateFrom,
             DateTo = DateTo,
             UserKeyword = UserKeyword,
-            IsRemoved = IsRemoved,
             Page = CurrentPage,
             PageSize = PageSize
         }, cancellationToken);
@@ -89,7 +87,6 @@ public class IndexModel : PageModel
                 DateFrom = DateFrom,
                 DateTo = DateTo,
                 UserKeyword = UserKeyword,
-                IsRemoved = IsRemoved,
                 Page = pageClamped,
                 PageSize = PageSize
             }, cancellationToken);
@@ -103,7 +100,6 @@ public class IndexModel : PageModel
         if (DateFrom.HasValue) queryParams.Add($"dateFrom={DateFrom.Value:yyyy-MM-dd}");
         if (DateTo.HasValue) queryParams.Add($"dateTo={DateTo.Value:yyyy-MM-dd}");
         if (!string.IsNullOrWhiteSpace(UserKeyword)) queryParams.Add($"userKeyword={Uri.EscapeDataString(UserKeyword)}");
-        if (IsRemoved.HasValue) queryParams.Add($"isRemoved={IsRemoved.Value}");
 
         ViewData["BaseUrl"] = "/Admin/Requests/Index" + (queryParams.Count > 0 ? "?" + string.Join("&", queryParams) : "");
         ViewData["CurrentPage"] = CurrentPage;

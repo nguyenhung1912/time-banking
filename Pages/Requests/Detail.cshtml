@@ -31,7 +31,18 @@
         </div>
         <div class="rounded-md border border-secondary/20 bg-surface p-3">
             <dt class="text-text/60">Người đăng</dt>
-            <dd class="font-semibold">@Model.RequestItem.Creator.FirstName @Model.RequestItem.Creator.LastName</dd>
+            <dd class="font-semibold">
+                @if (Model.IsHelper)
+                {
+                    <a asp-page="/Account/Profile" asp-route-userId="@Model.RequestItem.CreatorId" class="text-primary hover:underline">
+                        @Model.RequestItem.Creator.FirstName @Model.RequestItem.Creator.LastName
+                    </a>
+                }
+                else
+                {
+                    @($"{Model.RequestItem.Creator.FirstName} {Model.RequestItem.Creator.LastName}")
+                }
+            </dd>
         </div>
         <div class="rounded-md border border-secondary/20 bg-surface p-3">
             <dt class="text-text/60">Số điện thoại liên hệ</dt>

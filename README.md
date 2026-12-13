@@ -1,5 +1,14 @@
 ![Time Banking. Give an hour. Get an hour. Lan earns an hour by teaching Minh guitar.](docs/images/time-banking.png)
 
+<p align="center">
+  <img src="https://img.shields.io/badge/C%23-512BD4?style=flat-square" alt="C#" />
+  <img src="https://img.shields.io/badge/.NET_10-512BD4?style=flat-square" alt=".NET 10" />
+  <img src="https://img.shields.io/badge/Razor_Pages-2C40A7?style=flat-square" alt="Razor Pages" />
+  <img src="https://img.shields.io/badge/EF_Core-2C40A7?style=flat-square" alt="EF Core" />
+  <img src="https://img.shields.io/badge/SQL_Server-AD215D?style=flat-square" alt="SQL Server" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-096883?style=flat-square" alt="Tailwind CSS" />
+</p>
+
 **Time Banking** connects neighbors who want to exchange skills and everyday help. An hour of guitar lessons is worth an hour of gardening, language practice, or bike repair. You can earn time from one person and spend it with someone else.
 
 ## Project overview
